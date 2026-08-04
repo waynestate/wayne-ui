@@ -1,0 +1,67 @@
+Options -Indexes
+DirectoryIndex index.html
+
+AddType application/javascript .mjs
+AddType font/woff2 .woff2
+AddType image/svg+xml .svg
+
+# A directory asked for without its trailing slash gets sent to the canonical
+# URL by mod_dir, which builds that redirect out of the scheme Apache believes
+# it is serving. Something in front terminates TLS here, so Apache believes
+# http, and an https request for /components answers 301 to http://, which the
+# proxy then has to bounce back to https. The reader arrives in the right place
+# and nothing looks wrong, having made one unencrypted request on the way.
+#
+# Answering here instead, while the forwarded scheme is still readable, keeps
+# that hop off the wire. It cannot make things worse: if the proxy sends no such
+# header the condition never matches and mod_dir keeps doing exactly what it
+# does today. A URI that already ends in a slash fails the last condition, so
+# this cannot chase its own tail.
+#
+# Guarded for the same reason the header block below is. An unrecognised
+# Rewrite directive is a 500, and one saved round trip is not worth the site.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP:X-Forwarded-Proto} =https
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI}/ [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Fingerprinted by Vite, on both halves of the site. The name changes when
+    # the bytes change, so these never need revalidating.
+    #
+    # The exception is v2/, whose filenames are fixed because other people's
+    # applications link them by name. Those are versioned by the v2 prefix
+    # instead: a breaking change becomes v3 and the old URL keeps serving the
+    # old bytes, which is the same promise by a different mechanism.
+    <FilesMatch "\.(js|mjs|css|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # Documents are not fingerprinted and point at the assets above, so a
+    # stale one would keep serving assets that no longer exist. Every page on
+    # this site is an index.html inside a directory, showcase and documentation
+    # alike, so this one pattern covers all of them.
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+
+    # The site loads nothing from anywhere else. The template previews are
+    # same-origin iframes; frame-ancestors 'self' keeps it that way.
+    #
+    # font-src allows data: because Vite inlines a woff2 under its asset
+    # limit as a data URI, and 'self' alone blocks it. The page then renders
+    # in a fallback face in production and in Lato everywhere else, which is
+    # the sort of difference nobody notices until a screenshot arrives.
+    #
+    # script-src does NOT allow 'unsafe-eval', and that is load-bearing. Vue's
+    # runtime template compiler calls new Function, so the component gallery
+    # would be blank under this policy. The samples are compiled to render
+    # functions at build time instead. 'unsafe-inline' is still needed for the
+    # theme script that runs before first paint.
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+</IfModule>

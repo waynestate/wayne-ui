@@ -1,0 +1,42 @@
+{
+  "name": "wayne-ui",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Wayne State University design system. Brand tokens, CSS, Vue components and Laravel/PHP integrations.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter=./packages/* build",
+    "test": "pnpm -r test",
+    "test:php": "composer test",
+    "test:examples:php": "node apps/a11y/prepare-examples.mjs && composer test --working-dir=apps/examples/laravel-blade && composer test --working-dir=apps/examples/laravel-inertia",
+    "test:a11y": "pnpm --filter @waynestate/wayne-ui-a11y test:a11y",
+    "test:showcase": "pnpm --filter @waynestate/wayne-ui-a11y test:showcase",
+    "test:visual": "pnpm --filter @waynestate/wayne-ui-a11y test:visual",
+    "test:lighthouse": "pnpm --filter @waynestate/wayne-ui-a11y test:lighthouse",
+    "test:docs": "pnpm --filter @waynestate/wayne-ui-docs build && pnpm --filter @waynestate/wayne-ui-docs test:a11y && pnpm --filter @waynestate/wayne-ui-docs test:lighthouse",
+    "lint": "eslint . && stylelint \"packages/**/*.css\"",
+    "format": "prettier --write .",
+    "dev": "pnpm --filter @waynestate/wayne-ui-docs dev",
+    "verify": "pnpm check:contract && pnpm lint && pnpm build && pnpm check:assets && pnpm test && pnpm test:php && pnpm test:examples:php && pnpm test:a11y && pnpm test:showcase && pnpm test:visual && pnpm test:lighthouse && pnpm test:docs",
+    "check:contract": "node scripts/extract-contract.mjs --check",
+    "check:assets": "node scripts/sync-example-assets.mjs --check",
+    "sync:assets": "node scripts/sync-example-assets.mjs",
+    "browsers": "pnpm --filter @waynestate/wayne-ui-a11y browsers"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^9.39.0",
+    "eslint-plugin-vue": "^10.6.0",
+    "eslint-plugin-vuejs-accessibility": "^2.4.1",
+    "globals": "^17.8.0",
+    "prettier": "^3.6.2",
+    "stylelint": "^16.26.0",
+    "stylelint-config-standard": "^39.0.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

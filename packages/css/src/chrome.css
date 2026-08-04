@@ -1,0 +1,1477 @@
+/**
+ * WayneUI chrome, the university masthead, application bar, shell, sidebar,
+ * breadcrumbs, page header and footer.
+ *
+ * This is the layer that makes an application look like Wayne State, and it is
+ * written once here. The Vue components, the Blade components and the plain
+ * HTML partials all emit the same class names against this stylesheet, which is
+ * why the four consumer paths look identical rather than merely similar.
+ *
+ * Layout uses grid and sticky positioning. WayneUI 1.x used a fixed-position
+ * bar with a hardcoded `body { margin-top: 50px }` compensator and absolutely
+ * positioned sidebars at `top: 51px`; those numbers drift the moment anything
+ * wraps, and they break outright at large text sizes. Nothing here depends on a
+ * magic offset.
+ */
+
+/* ==================================================== Application layout */
+
+/**
+ * The shell is a five-row grid, one row per landmark it can ever hold: the
+ * ribbon, the masthead, the bar, the body, the footer. Each child is placed
+ * by what it is rather than by where it falls among its siblings, so the row
+ * that takes the slack is always the body, whichever of the optional rows
+ * above it are present.
+ *
+ * The internal template never has a masthead row and the public template
+ * never has a compact bar sharing space with one; the ribbon is conditional
+ * on the environment either way. A row nobody is placed in has nothing to
+ * measure and sizes to nothing, so an absent ribbon or masthead simply is not
+ * there rather than leaving a gap or shifting which row is 1fr.
+ *
+ * `min-block-size: 100svb` with the body row taking the remaining space keeps
+ * a short page's footer at the bottom of the viewport without the
+ * `position: absolute` footer tricks that break when content grows.
+ */
+.wsu-shell {
+  display: grid;
+  grid-template-areas:
+    'ribbon'
+    'masthead'
+    'bar'
+    'body'
+    'footer';
+  grid-template-rows: auto auto auto 1fr auto;
+  min-block-size: 100svb;
+}
+
+.wsu-shell > .wsu-env-ribbon {
+  grid-area: ribbon;
+}
+
+/* The native masthead and the official wayne.edu fragment are the two ways
+   this row is ever filled; never both on the same page. */
+.wsu-shell > :is(.wsu-masthead, .wsuheader) {
+  grid-area: masthead;
+}
+
+.wsu-shell > .wsu-app-bar {
+  grid-area: bar;
+}
+
+.wsu-shell > .wsu-shell__body {
+  grid-area: body;
+}
+
+/*
+ * The footer landmark, whichever component built it: WayneUI's own
+ * `.wsu-footer`, `.wsu-university-footer`, or the plain `<footer>` that wraps
+ * the official fragment. The tag is what makes it a footer regardless of
+ * which of those it wraps, so that is what is matched rather than a class
+ * that varies with which one is in use.
+ */
+.wsu-shell > footer {
+  grid-area: footer;
+}
+
+.wsu-shell__body {
+  display: grid;
+  inline-size: 100%;
+}
+
+/* With a sidebar, the body becomes two columns above the medium breakpoint. */
+.wsu-shell--sidebar .wsu-shell__body {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 48rem) {
+  .wsu-shell--sidebar .wsu-shell__body {
+    grid-template-columns: var(--wsu-size-sidebar) minmax(0, 1fr);
+  }
+}
+
+.wsu-shell__main {
+  min-inline-size: 0; /* lets long content shrink instead of forcing page scroll */
+  padding: var(--wsu-space-8) var(--wsu-size-gutter) var(--wsu-space-16);
+}
+
+/**
+ * Without a sidebar the main column carries the page's own container, so its
+ * content lines up with the wordmark in the header above rather than running to
+ * the full viewport width.
+ */
+.wsu-shell:not(.wsu-shell--sidebar) .wsu-shell__main {
+  inline-size: 100%;
+  max-inline-size: var(--wsu-size-content-max);
+  margin-inline: auto;
+}
+
+/** Centred shell, for sign-in and other single-purpose pages. */
+.wsu-shell--centered .wsu-shell__main {
+  display: grid;
+  place-items: center;
+  padding-block: var(--wsu-space-12);
+}
+
+.wsu-shell--centered .wsu-shell__panel {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+}
+
+/* ===================================================== University masthead */
+
+/**
+ * The official wayne.edu bar. Always green, in both themes: it is the
+ * university's signature rather than the application's furniture.
+ */
+.wsu-masthead {
+  color: var(--wsu-chrome-masthead-text);
+  background-color: var(--wsu-chrome-masthead);
+}
+
+.wsu-masthead__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-4);
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  max-inline-size: var(--wsu-size-content-max);
+  margin-inline: auto;
+  padding: var(--wsu-space-2) var(--wsu-size-gutter);
+}
+
+.wsu-masthead__wordmark {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--wsu-space-1);
+  margin-inline-start: calc(var(--wsu-space-1) * -1);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--wsu-radius-sm);
+}
+
+.wsu-masthead__wordmark :is(svg, img) {
+  block-size: 2rem;
+  inline-size: auto;
+  /* The lockup is wide; below the small breakpoint it must be allowed to shrink
+     rather than force the masthead to scroll sideways (1.4.10). */
+  max-inline-size: min(100%, 24rem);
+}
+
+@media (max-width: 39.999rem) {
+  .wsu-masthead__wordmark :is(svg, img) {
+    block-size: 1.5rem;
+  }
+}
+
+.wsu-masthead__utility {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-1);
+  align-items: center;
+}
+
+.wsu-masthead__link {
+  transition: background-color var(--wsu-duration-fast) ease-out;
+  display: inline-flex;
+  gap: var(--wsu-space-2);
+  align-items: center;
+  min-block-size: var(--wsu-size-tap-min);
+  padding-inline: var(--wsu-space-3);
+  font-size: var(--wsu-font-size-sm);
+  color: var(--wsu-chrome-masthead-text);
+  text-decoration: none;
+  border-radius: var(--wsu-radius-field);
+}
+
+.wsu-masthead__link:hover {
+  color: var(--wsu-chrome-masthead-text);
+  text-decoration: underline;
+  text-decoration-thickness: max(0.1em, 2px);
+  text-underline-offset: 0.2em;
+}
+
+/**
+ * Field and submit button are one seated control rather than an input with a
+ * button parked next to it. The wrapper owns the border, the background and the
+ * focus ring; the parts inside are transparent.
+ */
+.wsu-masthead__search {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--wsu-size-tap-min);
+  overflow: hidden;
+  background-color: var(--wsu-surface);
+  /* A control boundary, so it is held to 1.4.11's 3:1 rather than left as a
+     hairline that disappears against the green. */
+  border: var(--wsu-size-border-width) solid var(--wsu-border-strong);
+  border-radius: var(--wsu-radius-field);
+}
+
+.wsu-masthead__search-field {
+  min-inline-size: 0;
+  inline-size: clamp(7rem, 20vw, 13rem);
+  padding: var(--wsu-space-2) 0 var(--wsu-space-2) var(--wsu-space-3);
+  color: var(--wsu-text);
+  background-color: transparent;
+  border: none;
+}
+
+/**
+ * The wrapper owns the focus ring, so the field inside must draw neither an
+ * outline nor a shadow. Clearing only the outline leaves the chrome rule's
+ * box-shadow behind, which renders as a second ring in a different colour
+ * nested inside the first.
+ */
+.wsu-masthead__search-field:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/**
+ * The submit sits on the white field, not on the green bar, so it takes the page
+ * foreground. Qualified with the masthead class to outrank the blanket
+ * `color: inherit` given to controls inside the chrome, which would otherwise
+ * paint this white on white.
+ *
+ * `align-self: stretch` rather than a fixed height: the button fills the
+ * wrapper, keeping it a 44px target. Collapsing it to fit its icon would drop it
+ * to 22px, under the 24px floor in 2.5.8.
+ */
+.wsu-masthead .wsu-masthead__search .wsu-btn {
+  align-self: stretch;
+  min-block-size: var(--wsu-size-tap-min);
+  padding-inline: var(--wsu-space-3);
+  color: var(--wsu-text-muted);
+  border-radius: 0;
+}
+
+.wsu-masthead .wsu-masthead__search .wsu-btn:hover:not(:disabled) {
+  color: var(--wsu-brand);
+  background-color: var(--wsu-surface-sunken);
+}
+
+/**
+ * Focus is drawn on the wrapper, since that is the control the user perceives.
+ * `:focus-within` rather than `:focus-visible` because the ring has to appear
+ * when the input inside receives focus, not the wrapper itself.
+ */
+.wsu-masthead__search:focus-within {
+  outline: var(--wsu-size-focus-ring-width) solid var(--wsu-chrome-on-chrome-focus);
+  outline-offset: var(--wsu-size-focus-ring-offset);
+}
+
+/**
+ * The green chrome is a fixed dark surface, so anything placed inside it takes
+ * the chrome's own foreground rather than the page's. Without this a ghost
+ * button inside the masthead renders in --wsu-text, which in the light theme is
+ * near-black on dark green: a control that is technically present and
+ * practically invisible.
+ */
+.wsu-masthead :is(.wsu-btn, .wsu-btn--ghost),
+.wsu-app-bar :is(.wsu-btn, .wsu-btn--ghost) {
+  color: inherit;
+}
+
+.wsu-masthead .wsu-btn--ghost:hover:not(:disabled),
+.wsu-app-bar .wsu-btn--ghost:hover:not(:disabled) {
+  background-color: var(--wsu-chrome-bar-hover);
+}
+
+/**
+ * Focus inside the green chrome switches to gold. The page focus ring is
+ * PMS 561c, which against a PMS 561c bar is invisible: a focus indicator that
+ * exists in the stylesheet and not on screen.
+ */
+.wsu-masthead :focus-visible,
+.wsu-app-bar :focus-visible {
+  outline-color: var(--wsu-chrome-on-chrome-focus);
+  box-shadow: 0 0 0 var(--wsu-size-focus-ring-offset) var(--wsu-chrome-masthead);
+}
+
+.wsu-app-bar :focus-visible {
+  box-shadow: 0 0 0 var(--wsu-size-focus-ring-offset) var(--wsu-chrome-bar);
+}
+
+/* ======================================================== Application bar */
+
+.wsu-app-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--wsu-z-sticky);
+  color: var(--wsu-chrome-bar-text);
+  background-color: var(--wsu-chrome-bar);
+}
+
+/**
+ * `flex-wrap: wrap` is load-bearing rather than a precaution.
+ *
+ * A single-line flex row does not shrink below the sum of its items' minimum
+ * content sizes. It overflows instead, and a sticky bar that overflows takes the
+ * whole document's horizontal scrolling with it. At 320px the compact bar
+ * carries a menu toggle, the shield, the application name, a search toggle, a
+ * theme toggle and the user chip: around 500px of content in a 320px window,
+ * which is a 1.4.10 failure of the entire page rather than of one component.
+ *
+ * Wrapping makes the bar taller instead of wider. Nothing is hidden and nothing
+ * is truncated, and the layout below already survives a taller bar, because
+ * theme.js measures it and publishes --wsu-app-bar-height precisely so that
+ * nothing depends on the bar being one line high.
+ *
+ * This row only ever holds two things: the leading identity (menu toggle,
+ * mark, brand, nav) and the trailing controls, grouped as `.wsu-app-bar__end`
+ * below. Wrapping the leading and trailing content directly against each
+ * other, as siblings of one flat row, would let some trailing controls land
+ * on the leading group's line and the rest wrap away from it, so which of them
+ * ended up pushed to the trailing edge would depend on how many happened to
+ * fit next to the leading content at a given width, not on what they are.
+ * Grouping them means only one boundary can ever wrap, between the two
+ * groups, and whatever wraps inside the trailing group stays inside it.
+ */
+.wsu-app-bar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-3);
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: var(--wsu-size-content-max);
+  margin-inline: auto;
+  padding: var(--wsu-space-3) var(--wsu-size-gutter);
+}
+
+/**
+ * Controls inside the bar are 36px rather than the 44px used everywhere else.
+ *
+ * At 44px the search field fills the bar edge to edge, 8px of green above and
+ * below, which reads as cramped and makes the chrome taller on every page. At
+ * 36px with 12px of padding the bar is the same overall height but the controls
+ * sit in it rather than filling it.
+ *
+ * The trade-off is stated in the token: this clears the 24px AA requirement
+ * (2.5.8) by half again, while the 44px AAA figure stays the default for the
+ * rest of the system. See --wsu-size-tap-compact.
+ */
+.wsu-app-bar :is(.wsu-btn, .wsu-app-bar__search, .wsu-app-bar__toggle, .wsu-app-bar__user) {
+  min-block-size: var(--wsu-size-tap-compact);
+}
+
+/**
+ * Icon-only buttons carry no inline padding.
+ *
+ * .wsu-app-bar__toggle sets padding-inline for the labelled toggles, which on a
+ * square icon button leaves a 12px content box inside a 36px control, and the
+ * base reset's `max-inline-size: 100%` then clamps the glyph to fit, squashing
+ * it to 12x20 rather than scaling it. The icon is centred by the flex box, so it
+ * needs no padding of its own.
+ */
+.wsu-app-bar .wsu-btn--icon {
+  min-inline-size: var(--wsu-size-tap-compact);
+  inline-size: var(--wsu-size-tap-compact);
+  padding-inline: 0;
+}
+
+/**
+ * Compact bar: the default for internal applications.
+ *
+ * A public site stacks the university masthead above the site's own navigation,
+ * because the university's identity is the point. An internal tool is not a
+ * marketing surface: stacking a full masthead, a wayne.edu search box and an
+ * application bar spends roughly 140px of vertical space and a good deal of
+ * attention before the user reaches anything they came for, and a dashboard has
+ * neither to spare.
+ *
+ * So the two collapse into one bar: the shield establishes Wayne State, the
+ * application name establishes the tool, and everything else is the tool's.
+ * This is the "stripped" half of the flip.
+ */
+.wsu-app-bar--compact .wsu-app-bar__inner {
+  max-inline-size: none;
+  padding-inline: var(--wsu-space-4);
+}
+
+.wsu-app-bar__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  padding-inline: var(--wsu-space-1);
+  border-radius: var(--wsu-radius-sm);
+}
+
+.wsu-app-bar__mark :is(svg, img) {
+  block-size: 1.75rem;
+  inline-size: auto;
+}
+
+/**
+ * A hairline between the university mark and the application's own name, so the
+ * bar reads as two things joined rather than one run-on title.
+ */
+.wsu-app-bar__divider {
+  flex: none;
+  align-self: center;
+  inline-size: var(--wsu-size-border-width);
+  block-size: 1.5rem;
+  background-color: currentcolor;
+  opacity: 0.35;
+}
+
+/* ------------------------------------------------- Application search */
+
+/**
+ * Search within the application (records, students, courses) as distinct from
+ * the wayne.edu site search in the official masthead. Most internal tools need
+ * this, and it is the one control users reach for constantly, so it lives in the
+ * bar rather than buried on a page.
+ *
+ * A solid field rather than a translucent one. Alpha over a gradient makes the
+ * effective contrast depend on whatever sits behind it, which cannot be verified
+ * by the token gate.
+ */
+.wsu-app-bar__search {
+  display: flex;
+  flex: 0 1 22rem;
+  gap: var(--wsu-space-2);
+  align-items: center;
+  min-inline-size: 0;
+  padding-inline: var(--wsu-space-3);
+  color: var(--wsu-text-muted);
+  background-color: var(--wsu-surface);
+  border: var(--wsu-size-border-width) solid var(--wsu-border-strong);
+  border-radius: var(--wsu-radius-field);
+}
+
+.wsu-app-bar__search-field {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding-block: var(--wsu-space-1);
+  color: var(--wsu-text);
+  background-color: transparent;
+  border: none;
+}
+
+.wsu-app-bar__search-field::placeholder {
+  color: var(--wsu-text-subtle);
+}
+
+/* The wrapper draws the ring, since that is the control the user perceives. */
+.wsu-app-bar__search-field:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.wsu-app-bar__search:focus-within {
+  outline: var(--wsu-size-focus-ring-width) solid var(--wsu-chrome-on-chrome-focus);
+  outline-offset: var(--wsu-size-focus-ring-offset);
+}
+
+.wsu-app-bar__search .wsu-icon {
+  flex: none;
+  color: var(--wsu-text-subtle);
+}
+
+/**
+ * Keyboard hint. Decorative: the shortcut is announced by the input's own
+ * accessible description, so this is aria-hidden rather than read out as loose
+ * letters.
+ *
+ * Styled like `.wsu-kbd` but deliberately not carrying that class. The markup
+ * contract records required accessibility attributes per class as a union
+ * over every use it finds, and this is the one place a key cap is legitimately
+ * aria-hidden; wsu-kbd's other uses are real content and must never be. Wearing
+ * both classes on one element would have folded aria-hidden into what every
+ * `.wsu-kbd` is required to carry, which a meaningful use would then either
+ * have to fail or wrongly satisfy by hiding itself. The few declarations
+ * below are the cost of keeping the two apart; see `.wsu-kbd` in
+ * components.css for the shared shape.
+ */
+.wsu-app-bar__search-hint {
+  flex: none;
+  padding: 0 var(--wsu-space-1);
+  font-family: var(--wsu-font-family-mono);
+  font-size: var(--wsu-font-size-xs);
+  line-height: 1.6;
+  color: var(--wsu-text-muted);
+  background-color: var(--wsu-surface-sunken);
+  border: var(--wsu-size-border-width) solid var(--wsu-border);
+  border-radius: var(--wsu-radius-sm);
+}
+
+/**
+ * Below the medium breakpoint the field would crowd out the application name,
+ * so it collapses to a button that reveals a full-width search row beneath the
+ * bar. The row is `hidden` rather than shifted off-screen, so its input is
+ * genuinely out of the tab order while collapsed.
+ */
+.wsu-app-bar__search-toggle {
+  display: inline-flex;
+}
+
+/**
+ * The row unfolds from under the bar rather than appearing beneath it, which is
+ * what connects it to the icon that was just pressed.
+ *
+ * Same construction as the drawer: `display` is transitioned with
+ * `allow-discrete` because the row is `hidden` when collapsed, and without it
+ * the element is gone before anything can animate. `visibility` is deliberately
+ * not involved: the runtime focuses the field the moment the row opens, and a
+ * discrete flip does not commit synchronously.
+ */
+.wsu-app-bar__search-row {
+  padding: var(--wsu-space-2) var(--wsu-space-4);
+  background-color: var(--wsu-chrome-bar);
+  border-block-start: var(--wsu-size-border-width) solid var(--wsu-chrome-bar-hover);
+  transition:
+    opacity var(--wsu-duration-fast) ease-out,
+    translate var(--wsu-duration-fast) ease-out,
+    display var(--wsu-duration-fast) allow-discrete;
+}
+
+.wsu-app-bar__search-row[hidden] {
+  display: none;
+  opacity: 0;
+  translate: 0 -0.25rem;
+}
+
+@starting-style {
+  .wsu-app-bar__search-row:not([hidden]) {
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
+}
+
+.wsu-app-bar__search-row .wsu-app-bar__search {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 48rem) {
+  /*
+   * Qualified with the bar class so this outranks .wsu-app-bar__toggle's own
+   * display, which is declared later in this same layer. Without the qualifier
+   * the narrow-viewport search toggle stays visible on desktop, putting a second
+   * redundant magnifier next to the inline field.
+   */
+  .wsu-app-bar .wsu-app-bar__search-toggle {
+    display: none;
+  }
+
+  .wsu-app-bar__search-row {
+    display: none;
+  }
+}
+
+/**
+ * Expanding search.
+ *
+ * Used on publicly accessible applications, where the official masthead already
+ * carries a wayne.edu search field. Two search boxes side by side (different
+ * jobs, identical appearance) is a confusing thing to put in front of someone,
+ * so the application's own search rests as an icon and grows into a normal
+ * embedded field when reached for.
+ *
+ * The width animates rather than the field appearing instantly, because the
+ * growth is what communicates that the icon and the field are the same control.
+ * The global prefers-reduced-motion rule collapses it to near-instant.
+ */
+.wsu-app-bar__search--expandable {
+  flex: none;
+  inline-size: var(--wsu-size-tap-compact);
+  padding-inline: 0;
+  background-color: transparent;
+  border-color: transparent;
+  transition:
+    inline-size var(--wsu-duration-base) cubic-bezier(0.2, 0, 0, 1),
+    background-color var(--wsu-duration-base) ease-out,
+    border-color var(--wsu-duration-base) ease-out;
+}
+
+.wsu-app-bar__search--expandable[data-expanded] {
+  inline-size: min(22rem, 45vw);
+  padding-inline-end: var(--wsu-space-2);
+  background-color: var(--wsu-surface);
+  border-color: var(--wsu-border-strong);
+}
+
+/**
+ * The trigger is the icon, and stays a 36px target in both states.
+ *
+ * Collapsed it sits on the green bar and takes the bar's foreground; the
+ * wrapper's own colour is the muted grey a field's placeholder uses, which on
+ * green is a barely-visible icon.
+ */
+.wsu-app-bar__search-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--wsu-size-tap-compact);
+  min-inline-size: var(--wsu-size-tap-compact);
+  min-block-size: var(--wsu-size-tap-compact);
+  padding: 0;
+  color: var(--wsu-chrome-bar-text);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: var(--wsu-radius-field);
+}
+
+.wsu-app-bar__search--expandable:not([data-expanded]) .wsu-app-bar__search-trigger:hover {
+  background-color: var(--wsu-chrome-bar-hover);
+}
+
+/*
+ * The glyph follows the trigger rather than the field. `.wsu-app-bar__search
+ * .wsu-icon` sets the muted placeholder grey for the icon that sits inside an
+ * always-open field, and at equal specificity it would otherwise win here,
+ * leaving a grey magnifier on the green bar.
+ */
+.wsu-app-bar__search-trigger .wsu-icon {
+  color: inherit;
+}
+
+/* Once expanded the icon sits on the white field, not the green bar. */
+.wsu-app-bar__search--expandable[data-expanded] .wsu-app-bar__search-trigger {
+  color: var(--wsu-text-subtle);
+}
+
+/**
+ * Collapsed, the field is `visibility: hidden` rather than merely zero-width.
+ * A zero-width input is still focusable, so tabbing would land on something
+ * invisible: a 2.4.3 failure that is easy to ship and hard to notice.
+ * `allow-discrete` lets visibility participate in the transition so the field
+ * does not vanish before the width has finished animating.
+ */
+.wsu-app-bar__search--expandable .wsu-app-bar__search-field {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--wsu-duration-fast) ease-out;
+}
+
+/**
+ * `visibility` is deliberately NOT transitioned.
+ *
+ * It carries the accessibility behaviour: hidden keeps the collapsed field out
+ * of the tab order, so nobody lands on an invisible control (2.4.3). But the
+ * script focuses the field the instant it expands, and a discrete property with
+ * `allow-discrete` does not commit its flip synchronously: the focus call then
+ * runs against a still-hidden element and is silently ignored. Leaving
+ * visibility untransitioned makes the flip immediate in both directions.
+ *
+ * Nothing is lost visually: opacity still fades, and the shrinking box clips the
+ * field anyway.
+ */
+.wsu-app-bar__search--expandable[data-expanded] .wsu-app-bar__search-field {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 60ms;
+}
+
+.wsu-app-bar__search--expandable:focus-within {
+  outline: var(--wsu-size-focus-ring-width) solid var(--wsu-chrome-on-chrome-focus);
+  outline-offset: var(--wsu-size-focus-ring-offset);
+}
+
+/**
+ * Only the plain, always-open field collapses to nothing here. That variant
+ * has its own compensator further up this file, a toggle button plus a row
+ * that unfolds beneath the bar, so nothing is lost.
+ *
+ * The expandable variant is excluded on purpose. It already collapses to its
+ * own 36px icon through the rules above, so it costs nothing at this width,
+ * and it carries no equivalent toggle of its own: hiding it here as well left
+ * the public template, which only ever uses the expandable variant, with no
+ * search control at all below this width rather than a narrower one.
+ */
+@media (max-width: 47.999rem) {
+  .wsu-app-bar__end > .wsu-app-bar__search:not(.wsu-app-bar__search--expandable) {
+    display: none;
+  }
+}
+
+.wsu-app-bar__brand {
+  transition: background-color var(--wsu-duration-fast) ease-out;
+  display: inline-flex;
+  gap: var(--wsu-space-3);
+  align-items: center;
+  min-block-size: var(--wsu-size-tap-min);
+  padding-inline: var(--wsu-space-2);
+  margin-inline-start: calc(var(--wsu-space-2) * -1);
+  font-family: var(--wsu-font-family-display);
+  font-size: var(--wsu-font-size-lg);
+  font-weight: var(--wsu-font-weight-black);
+  color: var(--wsu-chrome-bar-text);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: var(--wsu-radius-field);
+}
+
+.wsu-app-bar__brand:hover {
+  color: var(--wsu-chrome-bar-text);
+  background-color: var(--wsu-chrome-bar-hover);
+}
+
+/**
+ * The application name is allowed to wrap on a narrow viewport.
+ *
+ * `white-space: nowrap` keeps a short name on one line where there is room for
+ * it, but an application called something like "Graduate Admissions Application
+ * Review" is wider than 320px on its own, and a nowrap flex item cannot shrink.
+ * It pushes the document into horizontal scrolling (1.4.10). Wrapping is the
+ * only option here that loses nothing: truncating with an ellipsis would hide
+ * the name, and shrinking the type would fail 1.4.4.
+ */
+@media (max-width: 47.999rem) {
+  .wsu-app-bar__brand {
+    min-inline-size: 0;
+    white-space: normal;
+  }
+}
+
+/**
+ * The bar's trailing controls: search, the search toggle, any actions a page
+ * adds, the theme toggle, the user chip. One cluster with one job, staying at
+ * the trailing edge of the bar whatever room is left for it.
+ *
+ * `margin-inline-start: auto` claims the row's free space the way a spacer
+ * element used to, but a spacer is a sibling, and a sibling can only push
+ * whatever happens to share its own line. Once the bar wrapped, some of these
+ * controls could land on the spacer's line and get pushed while the rest
+ * wrapped onto a line with nothing pushing them, so where they landed was an
+ * accident of how many fit rather than a decision. Grouping them removes the
+ * accident: the cluster itself is what wraps or does not, so it is always
+ * either beside the leading content, flush with the trailing edge, or alone on
+ * its own line, still flush with the trailing edge, and its own children wrap
+ * inside it under the same `justify-content` rather than escaping it.
+ */
+.wsu-app-bar__end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-3);
+  align-items: center;
+  justify-content: flex-end;
+  min-inline-size: 0;
+  margin-inline-start: auto;
+}
+
+/**
+ * None of this cluster's own controls shrink; they wrap onto a second line of
+ * the cluster instead, the same choice `.wsu-app-bar__inner` already makes for
+ * the bar as a whole, and for the same reason: a squeezed search field or a
+ * squashed user chip is a worse outcome than a taller bar.
+ *
+ * This also keeps the cluster's own width honest. A shrinkable child changes
+ * what a browser measures as this flex item's content size while the bar is
+ * deciding whether the cluster fits beside the leading content, so a control
+ * could be measured as narrower than it will actually render and be pushed
+ * onto a second line it did not need. Non-shrinking children measure the same
+ * whether they end up beside the leading content or wrapped below it.
+ */
+.wsu-app-bar__end > * {
+  flex-shrink: 0;
+}
+
+.wsu-app-bar__nav {
+  display: none;
+  gap: var(--wsu-space-1);
+  align-items: center;
+}
+
+@media (min-width: 48rem) {
+  .wsu-app-bar__nav {
+    display: flex;
+  }
+}
+
+.wsu-app-bar__item {
+  transition: background-color var(--wsu-duration-fast) ease-out;
+  display: inline-flex;
+  gap: var(--wsu-space-2);
+  align-items: center;
+  min-block-size: var(--wsu-size-tap-min);
+  padding-inline: var(--wsu-space-3);
+  font-size: var(--wsu-font-size-sm);
+  font-weight: var(--wsu-font-weight-bold);
+  color: var(--wsu-chrome-bar-muted);
+  text-decoration: none;
+  border-radius: var(--wsu-radius-field);
+}
+
+.wsu-app-bar__item:hover {
+  color: var(--wsu-chrome-bar-text);
+  background-color: var(--wsu-chrome-bar-hover);
+}
+
+/**
+ * The glyph beside a bar item's label.
+ *
+ * Sized in em rather than rem so it tracks the label it belongs to: an item is
+ * a lockup of a word and a mark, and the mark should not stay put when the
+ * reader scales the text (1.4.4).
+ *
+ * `flex-shrink: 0` because the icon is the part with no reading order to lose.
+ * When the bar runs short of room the label wraps or the item scrolls; the
+ * glyph never squashes into an ellipse.
+ *
+ * It carries slightly less weight than the label at rest, and comes up to full
+ * strength alongside it. Colour is never the only thing distinguishing the
+ * current item, so this is emphasis rather than state.
+ */
+.wsu-app-bar__item-icon {
+  flex-shrink: 0;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  opacity: 0.85;
+  transition: opacity var(--wsu-duration-fast) ease-out;
+}
+
+.wsu-app-bar__item:hover .wsu-app-bar__item-icon,
+.wsu-app-bar__item[aria-current='page'] .wsu-app-bar__item-icon {
+  opacity: 1;
+}
+
+/**
+ * The current page is marked with aria-current in the markup; the underline is
+ * driven off that attribute rather than a separate `.active` class, so the
+ * visual state and the accessible state cannot drift apart.
+ */
+/**
+ * A seated pill rather than an underline.
+ *
+ * An underline drawn inside a control that is 44px tall to meet the target-size
+ * requirement sits well below its own text, reading as a stray mark rather than
+ * as state. Filling the control keeps the indicator attached to the thing it
+ * describes.
+ *
+ * Weight carries the state as well as fill, so it does not rely on colour
+ * perception (1.4.1). The attribute drives the styling, so the visual and
+ * accessible states cannot drift apart.
+ */
+.wsu-app-bar__item[aria-current='page'] {
+  font-weight: var(--wsu-font-weight-black);
+  color: var(--wsu-chrome-bar-text);
+  background-color: var(--wsu-chrome-bar-hover);
+}
+
+.wsu-app-bar__user {
+  display: inline-flex;
+  gap: var(--wsu-space-2);
+  align-items: center;
+  min-block-size: var(--wsu-size-tap-min);
+  padding-inline: var(--wsu-space-3);
+  font-size: var(--wsu-font-size-sm);
+  color: var(--wsu-chrome-bar-text);
+  background: none;
+  border: none;
+  border-radius: var(--wsu-radius-field);
+}
+
+.wsu-app-bar__toggle {
+  transition: background-color var(--wsu-duration-fast) ease-out;
+  display: inline-flex;
+  gap: var(--wsu-space-2);
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--wsu-space-3);
+  color: var(--wsu-chrome-bar-text);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: var(--wsu-radius-field);
+}
+
+.wsu-app-bar__toggle:hover {
+  background-color: var(--wsu-chrome-bar-hover);
+}
+
+@media (min-width: 48rem) {
+  .wsu-app-bar__toggle--nav {
+    display: none;
+  }
+}
+
+/* ================================================ Environment indication */
+
+/**
+ * Non-production banner. WayneUI 1.x signalled this by recolouring the whole
+ * navbar maroon, which conveyed the state by colour alone: a 1.4.1 failure,
+ * and invisible to anyone who could not see the difference. Here the colour is
+ * retained as a familiar cue but it is a labelled strip with text, so the
+ * information survives without colour vision.
+ */
+.wsu-env-ribbon {
+  display: flex;
+  gap: var(--wsu-space-2);
+  align-items: center;
+  justify-content: center;
+  padding: var(--wsu-space-1) var(--wsu-space-4);
+  font-size: var(--wsu-font-size-sm);
+  font-weight: var(--wsu-font-weight-bold);
+  color: var(--wsu-on-nonproduction);
+  text-align: center;
+  letter-spacing: var(--wsu-font-letterSpacing-wide);
+  background-color: var(--wsu-nonproduction);
+}
+
+/* ================================================================ Sidebar */
+
+/**
+ * The sidebar element is the full-height column: it owns the background and
+ * the dividing rule, so the surface runs the whole length of the page rather
+ * than stopping wherever the navigation happens to end.
+ *
+ * The navigation inside it is what sticks. Sticking the column itself would
+ * force `block-size: fit-content`, which is what leaves the tell-tale gap of
+ * page background below a short menu.
+ */
+.wsu-sidebar {
+  background-color: var(--wsu-surface-sunken);
+  border-inline-end: var(--wsu-size-border-width) solid var(--wsu-border);
+}
+
+.wsu-sidebar__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wsu-space-4);
+  padding: var(--wsu-space-4) var(--wsu-space-3);
+}
+
+@media (min-width: 48rem) {
+  .wsu-sidebar__inner {
+    position: sticky;
+    /* Sits below the app bar without hardcoding its height: theme.js measures
+       the bar and publishes it, so this survives wrapping and large text. */
+    inset-block-start: var(--wsu-app-bar-height, 3.5rem);
+    max-block-size: calc(100svb - var(--wsu-app-bar-height, 3.5rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/**
+ * The heading owns the space above its group.
+ *
+ * It sat flush on the first navigation item, a measured 0px gap, so the label
+ * looked attached to the item beneath rather than describing the group. Obvious
+ * in dark mode, where the active item is a filled pill butting straight up
+ * against the text.
+ */
+/**
+ * The drawer's own copy of the bar's primary navigation.
+ *
+ * `.wsu-app-bar__nav` is `display: none` below the medium breakpoint, and
+ * nothing else on the page reaches those links at that width: the sections,
+ * filters or other groups the drawer already carries are a different set of
+ * links entirely. So the same primary links are repeated here, which is what
+ * makes the drawer toggle's "Open navigation menu" true rather than aspirational.
+ *
+ * Hidden again once the sidebar docks (`min-width: 48rem`), where the bar's
+ * own copy is showing again and repeating the same links a second time on the
+ * same page would serve nobody.
+ */
+.wsu-sidebar__primary-nav {
+  padding-block-end: var(--wsu-space-2);
+  margin-block-end: var(--wsu-space-2);
+  border-block-end: var(--wsu-size-border-width) solid var(--wsu-border);
+}
+
+@media (min-width: 48rem) {
+  .wsu-sidebar__primary-nav {
+    display: none;
+  }
+}
+
+.wsu-sidebar__heading {
+  margin-block-end: var(--wsu-space-2);
+  padding-inline: var(--wsu-space-3);
+  font-size: var(--wsu-font-size-xs);
+  font-weight: var(--wsu-font-weight-bold);
+  color: var(--wsu-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--wsu-font-letterSpacing-caps);
+}
+
+.wsu-sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wsu-space-px);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.wsu-sidebar__link {
+  transition: background-color var(--wsu-duration-fast) ease-out;
+  display: flex;
+  gap: var(--wsu-space-3);
+  align-items: center;
+  min-block-size: var(--wsu-size-tap-min);
+  padding: var(--wsu-space-2) var(--wsu-space-3);
+  font-size: var(--wsu-font-size-sm);
+  font-weight: var(--wsu-font-weight-bold);
+  color: var(--wsu-text);
+  text-decoration: none;
+  border-radius: var(--wsu-radius-selector);
+}
+
+.wsu-sidebar__link:hover {
+  color: var(--wsu-text);
+  background-color: var(--wsu-brand-subtle);
+}
+
+/**
+ * One indicator, not two. A tinted pill and an inset rail together read as
+ * indecision; the filled pill alone is calmer and just as clear.
+ *
+ * The heavier weight is what keeps this from depending on colour perception
+ * (1.4.1) now that the rail is gone.
+ */
+.wsu-sidebar__link[aria-current='page'] {
+  font-weight: var(--wsu-font-weight-black);
+  color: var(--wsu-brand);
+  background-color: var(--wsu-brand-subtle);
+}
+
+.wsu-sidebar__link .wsu-icon {
+  flex: none;
+  color: var(--wsu-text-muted);
+  transition: color var(--wsu-duration-fast) ease-out;
+}
+
+.wsu-sidebar__link[aria-current='page'] .wsu-icon {
+  color: var(--wsu-brand);
+}
+
+/* Nested navigation, one level. */
+.wsu-sidebar__sublist {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: var(--wsu-space-px) 0 0;
+  margin-inline-start: var(--wsu-space-5);
+  list-style: none;
+  border-inline-start: var(--wsu-size-border-width) solid var(--wsu-border);
+}
+
+.wsu-sidebar__sublist .wsu-sidebar__link {
+  font-weight: var(--wsu-font-weight-regular);
+}
+
+/* ---------------------------------------------------- Sidebar as a drawer */
+
+/**
+ * Below the medium breakpoint the sidebar becomes an overlay drawer. It is
+ * hidden with `display: none` rather than a transform, so that its links are
+ * genuinely absent from the tab order when closed: moving focus into an
+ * off-screen menu is a 2.4.3 failure that transform-based drawers make easy to
+ * ship. The drawer script adds `inert` to the rest of the page while open.
+ */
+@media (max-width: 47.999rem) {
+  .wsu-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: var(--wsu-z-drawer);
+    inline-size: min(20rem, 85vw);
+    overflow-y: auto;
+    border-inline-end: var(--wsu-size-border-width) solid var(--wsu-border);
+    box-shadow: var(--wsu-shadow-overlay);
+  }
+
+  .wsu-sidebar[hidden] {
+    display: none;
+  }
+
+  .wsu-sidebar__inner {
+    min-block-size: 100%;
+  }
+
+  /**
+   * The drawer slides from the edge it is docked to, so it reads as having come
+   * from the side rather than appearing on top. `display` is transitioned with
+   * `allow-discrete` because the drawer is `hidden` when closed: without it the
+   * element vanishes before the slide can run.
+   *
+   * `visibility` is deliberately not involved: the script focuses inside the
+   * drawer on open, and a discrete flip does not commit synchronously.
+   */
+  .wsu-sidebar {
+    transition:
+      translate var(--wsu-duration-base) cubic-bezier(0.2, 0, 0, 1),
+      display var(--wsu-duration-base) allow-discrete;
+  }
+
+  .wsu-sidebar[hidden] {
+    display: none;
+    translate: -100% 0;
+  }
+
+  @starting-style {
+    .wsu-sidebar:not([hidden]) {
+      translate: -100% 0;
+    }
+  }
+
+  .wsu-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--wsu-z-drawer) - 1);
+    background-color: rgb(0 0 0 / 0.5);
+    transition:
+      opacity var(--wsu-duration-base) ease-out,
+      display var(--wsu-duration-base) allow-discrete;
+  }
+
+  .wsu-drawer-backdrop[hidden] {
+    display: none;
+    opacity: 0;
+  }
+
+  @starting-style {
+    .wsu-drawer-backdrop:not([hidden]) {
+      opacity: 0;
+    }
+  }
+}
+
+@media (min-width: 48rem) {
+  /* The drawer's own [hidden] must not hide the docked sidebar. */
+  .wsu-sidebar[hidden] {
+    display: block;
+  }
+
+  .wsu-drawer-backdrop {
+    display: none;
+  }
+}
+
+.wsu-sidebar__close {
+  align-self: flex-end;
+}
+
+@media (min-width: 48rem) {
+  /* Docked, so there is nothing to close. This beats .wsu-btn's
+     display:inline-flex because chrome sits in a later cascade layer than
+     components, not because of a specificity fight. */
+  .wsu-sidebar__close {
+    display: none;
+  }
+}
+
+/* ============================================================ Breadcrumbs */
+
+/**
+ * Breadcrumbs own the space beneath them.
+ *
+ * They sat flush against the page header, a 0px gap, so the header's action
+ * buttons crowded the trail directly above them. It only became obvious in dark
+ * mode, where the filled buttons read as solid blocks; in light mode the
+ * outlined buttons blended into the page and hid the problem.
+ */
+.wsu-breadcrumbs {
+  display: block;
+  margin-block-end: var(--wsu-space-4);
+}
+
+.wsu-breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-1);
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  font-size: var(--wsu-font-size-sm);
+  list-style: none;
+}
+
+.wsu-breadcrumbs__item {
+  display: inline-flex;
+  gap: var(--wsu-space-1);
+  align-items: center;
+}
+
+/**
+ * The separator is generated content and marked aria-hidden in the markup, so
+ * it is not announced. 1.x rendered separators as real text inside the list,
+ * which screen readers read out between every crumb.
+ */
+.wsu-breadcrumbs__separator {
+  color: var(--wsu-text-subtle);
+}
+
+.wsu-breadcrumbs__link {
+  transition: color var(--wsu-duration-fast) ease-out;
+  display: inline-flex;
+  gap: var(--wsu-space-1);
+  align-items: center;
+  padding: var(--wsu-space-1);
+  color: var(--wsu-text-muted);
+  border-radius: var(--wsu-radius-sm);
+}
+
+.wsu-breadcrumbs__item [aria-current='page'] {
+  padding: var(--wsu-space-1);
+  font-weight: var(--wsu-font-weight-bold);
+  color: var(--wsu-text);
+}
+
+/* ============================================================ Page header */
+
+.wsu-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-4);
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-block-end: var(--wsu-space-4);
+  margin-block-end: var(--wsu-space-6);
+  border-block-end: var(--wsu-size-border-width) solid var(--wsu-border);
+}
+
+.wsu-page-header__title {
+  font-size: var(--wsu-font-size-3xl);
+}
+
+.wsu-page-header__subtitle {
+  margin-block-start: var(--wsu-space-2);
+  font-family: var(--wsu-font-family-body);
+  font-size: var(--wsu-font-size-base);
+  font-weight: var(--wsu-font-weight-regular);
+  line-height: var(--wsu-font-lineHeight-base);
+  color: var(--wsu-text-muted);
+}
+
+.wsu-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-2);
+  align-items: center;
+}
+
+/* ================================================================= Footer */
+
+.wsu-footer {
+  padding-block: var(--wsu-space-8);
+  color: var(--wsu-text-muted);
+  background-color: var(--wsu-surface-sunken);
+  border-block-start: var(--wsu-size-border-width) solid var(--wsu-border);
+}
+
+.wsu-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-6);
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  max-inline-size: var(--wsu-size-content-max);
+  margin-inline: auto;
+  padding-inline: var(--wsu-size-gutter);
+}
+
+/**
+ * The Warrior Strong mark, drawn as a CSS mask rather than an image.
+ *
+ * It is monochrome, and it has to be green on a light footer and white on a dark
+ * one. An <img> cannot do that: it has no parent colour to inherit, which is
+ * exactly the trap that left the wordmark rendering dark-on-dark earlier. A mask
+ * takes the element's background-color, so the mark follows the theme token and
+ * switches with `data-theme` rather than only with the OS.
+ *
+ * The element needs role="img" and an accessible name in the markup, since a
+ * mask carries no alt text.
+ */
+/**
+ * Width leads and height follows, rather than the other way round.
+ *
+ * The lockup is 380x30, so a fixed `block-size: 1.75rem` resolves the width to
+ * about 355px through the aspect ratio, and a 355px box does not fit in a 320px
+ * viewport. Because that width is derived rather than declared it has no
+ * max-inline-size to clamp it, so the footer forced the whole document into
+ * horizontal scrolling at 320px (1.4.10) while looking perfectly correct on a
+ * desktop. Driving the inline size instead keeps the mark at its intended
+ * 1.75rem height wherever there is room, and lets it scale down proportionally
+ * where there is not.
+ */
+.wsu-footer__mark {
+  display: block;
+  inline-size: min(calc(1.75rem * 380 / 30), 100%);
+  block-size: auto;
+  /* From the mark's own viewBox, so it scales without distortion. */
+  aspect-ratio: 380 / 30;
+  /*
+   * Two coloured variants rather than one masked file.
+   *
+   * A mask resolves an SVG source by luminance, so a mark filled in PMS 561c
+   * masks to almost nothing and renders as hairline outlines. That was wrong in
+   * both themes; the dark footer is simply where it became visible.
+   *
+   * Same conclusion as the wordmark and the WayneUI mark: anything with a fixed
+   * colour needs a reversed file, not a clever single-asset trick.
+   */
+  background-image: url('../assets/marks/warrior-strong.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+[data-theme='wsu-dark'] .wsu-footer__mark,
+.dark .wsu-footer__mark {
+  background-image: url('../assets/marks/warrior-strong-reverse.svg');
+}
+
+/* Forced-colors mode replaces the mask with a system colour, since a masked
+   element would otherwise disappear entirely. */
+@media (forced-colors: active) {
+  .wsu-footer__mark {
+    background-color: CanvasText;
+  }
+}
+
+.wsu-footer__links a,
+.wsu-university-footer__list a {
+  transition: color var(--wsu-duration-fast) ease-out;
+}
+
+.wsu-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-4);
+  padding: 0;
+  margin: 0;
+  font-size: var(--wsu-font-size-sm);
+  list-style: none;
+}
+
+.wsu-footer__meta {
+  font-size: var(--wsu-font-size-sm);
+  color: var(--wsu-text-subtle);
+}
+
+/* ================================================== University footer */
+
+/**
+ * The full university footer, for publicly accessible sites.
+ *
+ * WayneUI 1.x had a `use-wsu-header` switch that overlaid the official
+ * wayne.edu masthead, which is the right idea: a public site should be
+ * unmistakably Wayne State, an internal tool does not need to be. But 1.x only
+ * ever did the header; its "footer" was a Warrior Strong image and a credit
+ * link back to the package. A public site with official branding at the top and
+ * nothing at the bottom is missing the contact, accessibility and
+ * non-discrimination information the university is expected to publish.
+ *
+ * So the pairing is explicit here:
+ *   internal application  -> .wsu-app-bar  + .wsu-footer
+ *   publicly accessible   -> .wsu-masthead + .wsu-university-footer
+ *
+ * Both are green, fixed identity, and unaffected by the light/dark theme.
+ */
+.wsu-university-footer {
+  padding-block: var(--wsu-space-10) var(--wsu-space-6);
+  color: var(--wsu-chrome-masthead-text);
+  background-color: var(--wsu-chrome-masthead);
+}
+
+.wsu-university-footer__inner {
+  inline-size: 100%;
+  max-inline-size: var(--wsu-size-content-max);
+  margin-inline: auto;
+  padding-inline: var(--wsu-size-gutter);
+}
+
+.wsu-university-footer__top {
+  display: grid;
+  gap: var(--wsu-space-8);
+  grid-template-columns: 1fr;
+  padding-block-end: var(--wsu-space-8);
+  /* The lighter green of the app bar, used here as a divider against the darker
+     footer, a semantic token, not the raw ramp value behind it. */
+  border-block-end: var(--wsu-size-border-width) solid var(--wsu-chrome-bar);
+}
+
+@media (min-width: 48rem) {
+  .wsu-university-footer__top {
+    grid-template-columns: minmax(0, 1.4fr) repeat(auto-fit, minmax(9rem, 1fr));
+  }
+}
+
+.wsu-university-footer__mark :is(svg, img) {
+  block-size: 2.25rem;
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+
+.wsu-university-footer__address {
+  margin-block-start: var(--wsu-space-4);
+  font-size: var(--wsu-font-size-sm);
+  font-style: normal;
+  line-height: var(--wsu-font-lineHeight-relaxed);
+  color: var(--wsu-chrome-masthead-muted);
+}
+
+.wsu-university-footer__heading {
+  margin-block-end: var(--wsu-space-3);
+  font-family: var(--wsu-font-family-body);
+  font-size: var(--wsu-font-size-xs);
+  font-weight: var(--wsu-font-weight-bold);
+  color: var(--wsu-chrome-masthead-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--wsu-font-letterSpacing-caps);
+}
+
+.wsu-university-footer__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wsu-space-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.wsu-university-footer__list a,
+.wsu-university-footer__legal a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--wsu-size-tap-min);
+  font-size: var(--wsu-font-size-sm);
+  color: var(--wsu-chrome-masthead-text);
+  text-decoration: none;
+}
+
+.wsu-university-footer__list a:hover,
+.wsu-university-footer__legal a:hover {
+  color: var(--wsu-chrome-masthead-text);
+  text-decoration: underline;
+  text-decoration-thickness: max(0.1em, 2px);
+  text-underline-offset: 0.2em;
+}
+
+.wsu-university-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-2) var(--wsu-space-5);
+  align-items: center;
+  justify-content: space-between;
+  padding-block-start: var(--wsu-space-4);
+}
+
+.wsu-university-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-2) var(--wsu-space-5);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.wsu-university-footer__copyright {
+  font-size: var(--wsu-font-size-sm);
+  color: var(--wsu-chrome-masthead-muted);
+}
+
+/* Focus inside the green footer uses the gold ring, as elsewhere in the chrome. */
+.wsu-university-footer :focus-visible {
+  outline-color: var(--wsu-chrome-on-chrome-focus);
+  box-shadow: 0 0 0 var(--wsu-size-focus-ring-offset) var(--wsu-chrome-masthead);
+}

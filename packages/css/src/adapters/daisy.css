@@ -1,0 +1,138 @@
+/**
+ * daisyUI adapter.
+ *
+ * Registers "wsu" and "wsu-dark" as daisyUI themes whose colours are aliases of
+ * the WayneUI semantic layer. Nothing is redefined here: every value points at
+ * a --wsu-* token, so a change to the brand propagates to daisyUI components
+ * without anyone editing this file.
+ *
+ * The effect is that `<button class="btn btn-primary">` comes out in PMS 561c,
+ * and a daisyUI card sits on the same surface as a WSU page header, without
+ * daisyUI knowing anything about Wayne State.
+ *
+ * Usage in an application stylesheet:
+ *
+ *   @import "tailwindcss";
+ *   @plugin "daisyui" { themes: wsu --default, wsu-dark --prefersdark; }
+ *   @import "@waynestate/wayne-ui-css";
+ *
+ * Requires Tailwind CSS v4 and daisyUI 5. Projects with no build step should
+ * use the prebuilt dist/wayne-ui-daisy.css instead, which has this already
+ * compiled in.
+ */
+
+@plugin "daisyui/theme" {
+  name: "wsu";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: var(--wsu-surface);
+  --color-base-200: var(--wsu-surface-sunken);
+  --color-base-300: var(--wsu-border);
+  --color-base-content: var(--wsu-text);
+
+  --color-primary: var(--wsu-brand);
+  --color-primary-content: var(--wsu-on-brand);
+
+  /* daisyUI's "secondary" is the second brand colour, which for Wayne State is
+     gold. Its content token is ink, never white: PMS 1225c sits at 1.51:1
+     against white. */
+  --color-secondary: var(--wsu-accent);
+  --color-secondary-content: var(--wsu-on-accent);
+
+  --color-accent: var(--wsu-accent);
+  --color-accent-content: var(--wsu-on-accent);
+
+  --color-neutral: var(--wsu-surface-inverse);
+  --color-neutral-content: var(--wsu-on-inverse);
+
+  --color-info: var(--wsu-info);
+  --color-info-content: var(--wsu-on-info);
+  --color-success: var(--wsu-success);
+  --color-success-content: var(--wsu-on-success);
+  --color-warning: var(--wsu-warning);
+  --color-warning-content: var(--wsu-on-warning);
+  --color-error: var(--wsu-danger);
+  --color-error-content: var(--wsu-on-danger);
+
+  --radius-selector: var(--wsu-radius-selector);
+  --radius-field: var(--wsu-radius-field);
+  --radius-box: var(--wsu-radius-box);
+
+  /* daisyUI sizes its controls from these. 0.3125rem lands its default button
+     on the 44px AAA target size rather than daisyUI's stock 40px. */
+  --size-selector: 0.28125rem;
+  --size-field: 0.3125rem;
+
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "wsu-dark";
+  default: false;
+  /* daisyUI applies this theme itself when prefers-color-scheme is dark and no
+     other theme has been set, which is one of the five places ADR-0005 needs
+     agreeing: the token CSS media block, color-scheme on :root, resolveTheme()
+     in theme.js, the inline pre-paint snippet and this flag. If this drifts
+     from the others, daisyUI resolves one theme while the rest of the page
+     resolves another. */
+  prefersdark: true;
+  color-scheme: dark;
+
+  /* The same aliases. The values differ because the --wsu-* tokens themselves
+     are redefined under [data-theme='wsu-dark'], so the dark theme is derived
+     rather than restated: there is no second palette to keep in sync. */
+  --color-base-100: var(--wsu-surface);
+  --color-base-200: var(--wsu-surface-sunken);
+  --color-base-300: var(--wsu-border);
+  --color-base-content: var(--wsu-text);
+
+  --color-primary: var(--wsu-brand);
+  --color-primary-content: var(--wsu-on-brand);
+  --color-secondary: var(--wsu-accent);
+  --color-secondary-content: var(--wsu-on-accent);
+  --color-accent: var(--wsu-accent);
+  --color-accent-content: var(--wsu-on-accent);
+  --color-neutral: var(--wsu-surface-inverse);
+  --color-neutral-content: var(--wsu-on-inverse);
+
+  --color-info: var(--wsu-info);
+  --color-info-content: var(--wsu-on-info);
+  --color-success: var(--wsu-success);
+  --color-success-content: var(--wsu-on-success);
+  --color-warning: var(--wsu-warning);
+  --color-warning-content: var(--wsu-on-warning);
+  --color-error: var(--wsu-danger);
+  --color-error-content: var(--wsu-on-danger);
+
+  --radius-selector: var(--wsu-radius-selector);
+  --radius-field: var(--wsu-radius-field);
+  --radius-box: var(--wsu-radius-box);
+  --size-selector: 0.28125rem;
+  --size-field: 0.3125rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/**
+ * daisyUI draws focus rings from --color-base-content at partial opacity, which
+ * is weaker than WCAG 2.4.13 requires and is not guaranteed to contrast with the
+ * control it surrounds. WayneUI's single focus treatment wins.
+ */
+@layer components {
+  .btn:focus-visible,
+  .input:focus-visible,
+  .select:focus-visible,
+  .textarea:focus-visible,
+  .checkbox:focus-visible,
+  .radio:focus-visible,
+  .toggle:focus-visible,
+  .tab:focus-visible {
+    outline: var(--wsu-size-focus-ring-width) solid var(--wsu-focus-ring);
+    outline-offset: var(--wsu-size-focus-ring-offset);
+  }
+}

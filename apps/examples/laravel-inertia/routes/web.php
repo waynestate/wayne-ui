@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\CourseCatalogController;
+use App\Http\Controllers\CourseRegistrationController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Two routes, because WayneUI has two templates
+|--------------------------------------------------------------------------
+|
+|   /          internal application   compact bar, WSU shield, full-bleed
+|   /catalog   publicly reachable     official wayne.edu masthead and footer
+|
+| Both are application templates. The difference is who can reach them, and
+| therefore how much university identity they carry, not what they are for.
+|
+| POST /override gives the Vue form a real server to fail against. Laravel
+| flashes the messages, Inertia shares them as the `errors` prop, and
+| provideFormErrors() hands them to every field below the form.
+|
+*/
+
+Route::get('/', [CourseRegistrationController::class, 'index'])->name('registration.index');
+Route::post('/override', [CourseRegistrationController::class, 'store'])->name('registration.override');
+
+Route::get('/catalog', [CourseCatalogController::class, 'index'])->name('catalog.index');

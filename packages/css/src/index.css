@@ -1,0 +1,21 @@
+/**
+ * WayneUI stylesheet, entry point for projects with a bundler.
+ *
+ * Projects with no build step should link the prebuilt dist/wayne-ui.css
+ * instead, which is this file with the imports already resolved and the fonts
+ * and marks alongside it.
+ *
+ * The framework adapters are deliberately NOT imported here. A project uses
+ * daisyUI or shadcn-vue or neither, and pulling in a daisyUI theme registration
+ * on a project without daisyUI installed is a build error rather than a
+ * no-op. Import the one you need:
+ *
+ *   @import "@waynestate/wayne-ui-css/daisy";
+ *   @import "@waynestate/wayne-ui-css/shadcn";
+ */
+
+@import "@waynestate/wayne-ui-tokens/css";
+@import "./fonts.css";
+@import "./base.css";
+@import "./chrome.css";
+@import "./components.css";

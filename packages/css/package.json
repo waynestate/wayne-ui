@@ -1,0 +1,52 @@
+{
+  "name": "@waynestate/wayne-ui-css",
+  "version": "2.0.0",
+  "description": "Wayne State University stylesheet. Semantic layer, WSU chrome, components, and daisyUI and shadcn-vue adapters.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "src",
+    "assets"
+  ],
+  "exports": {
+    ".": "./src/index.css",
+    "./daisy": "./src/adapters/daisy.css",
+    "./shadcn": "./src/adapters/shadcn.css",
+    "./theme": "./src/theme.js",
+    "./dist/wayne-ui.css": "./dist/wayne-ui.css",
+    "./package.json": "./package.json",
+    "./official": "./src/adapters/official.css",
+    "./dist/wayne-ui-official.css": "./dist/wayne-ui-official.css"
+  },
+  "comments": {
+    "test": "There is no test script, because this package has no unit tests and an empty vitest run exits 1, which broke `pnpm -r test` for everyone. What it would assert is asserted elsewhere and more precisely: build.mjs fails the build on an external URL, a component reaching past the semantic token layer, an undefined --wsu-* reference, or Foundation appearing in the official chrome; and apps/a11y measures the rendered result of this stylesheet in both themes at three viewports. Add the script back with the first real spec file."
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@waynestate/wayne-ui-tokens": "workspace:*",
+    "@waynestate/wsuheader": "^2.2.2",
+    "@waynestate/wsufooter": "^1.1.1"
+  },
+  "devDependencies": {
+    "lucide-static": "^0.545.0",
+    "vitest": "^3.2.4"
+  },
+  "peerDependencies": {
+    "daisyui": "^5.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "daisyui": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

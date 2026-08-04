@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Registration | WayneUI Vue example</title>
+<meta name="description" content="WayneUI 2.0 as a Vite + Vue 3 single-page application.">
+
+<link rel="icon" href="/assets/wayne-ui/marks/wsu-wordmark.svg">
+
+<!--
+  Apply the resolved theme before first paint.
+
+  A stored choice under wsu-theme always wins. Failing that, the page follows
+  prefers-color-scheme, and falls back to light only when neither is present.
+  An unrecognised stored value is discarded and falls through to the OS check
+  rather than straight to light.
+
+  Inline and synchronous on purpose, and it has to be here rather than in
+  main.js: a module script is deferred, so by the time the bundle runs the page
+  has already painted light and anyone who chose dark watches it flip. That is
+  an unpleasant flash and a real problem for anyone sensitive to sudden
+  luminance changes.
+-->
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('wsu-theme')
+      var dark = stored === 'wsu-dark' || (stored !== 'wsu' &&
+          matchMedia('(prefers-color-scheme: dark)').matches)
+      var root = document.documentElement
+      root.setAttribute('data-theme', dark ? 'wsu-dark' : 'wsu')
+      root.classList.add(dark ? 'dark' : 'light')
+      root.style.colorScheme = dark ? 'dark' : 'light'
+    } catch (e) {}
+  })()
+</script>
+</head>
+
+<body>
+<div id="app"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

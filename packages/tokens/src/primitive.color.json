@@ -1,0 +1,195 @@
+{
+  "$description": "Layer 0, the raw ramps. These match the official Wayne State Tailwind scale used by waynestate/base-site and wayne.edu, stop for stop, so that `green-400` means the same colour to a C&IT developer as it does to a marketing developer. Do not reference these directly from components; use the semantic layer.\n\nThe official scale is reproduced verbatim. A small number of WayneUI extension stops are added where the official ramp does not reach far enough for an accessible application UI; each is marked and justified individually, and each uses a stop number the official scale does not define, so nothing is ever silently redefined.",
+  "color": {
+    "$type": "color",
+    "green": {
+      "$description": "Official WSU green. Stop 400 is the brand colour, PMS 561c. Note the scale runs light-to-dark with the brand at 400, NOT at 700 as a stock Tailwind palette would. This is the university's convention and it is followed here deliberately.",
+      "25": {
+        "$value": "#F2F7F6",
+        "$description": "WAYNE UI EXTENSION, not in base-site. The official ramp's lightest green (#cedddb at stop 50) is a mid-light tint, too dark to sit behind body text as a subtle surface: brand-on-50 measures 6.30:1, short of the 7:1 this system holds body copy to. This near-white stop gives selected rows, hovered navigation and callout backgrounds a tint that still clears AAA."
+      },
+      "50": {
+        "$value": "#cedddb"
+      },
+      "100": {
+        "$value": "#9ebbb6"
+      },
+      "200": {
+        "$value": "#6d9892"
+      },
+      "300": {
+        "$value": "#3d766d"
+      },
+      "400": {
+        "$value": "#0c5449",
+        "$extensions": {
+          "wsu.brand": "Green, PMS 561c"
+        }
+      },
+      "500": {
+        "$value": "#0b4a40"
+      },
+      "600": {
+        "$value": "#094038"
+      },
+      "700": {
+        "$value": "#08352f"
+      },
+      "800": {
+        "$value": "#062b27"
+      },
+      "900": {
+        "$value": "#05211e"
+      }
+    },
+    "gold": {
+      "$description": "Official WSU gold. Stop 400 is the brand colour, PMS 1225c. Gold is an accent and never carries white text at any stop.",
+      "50": {
+        "$value": "#fff5d6"
+      },
+      "100": {
+        "$value": "#ffebad"
+      },
+      "200": {
+        "$value": "#ffe085"
+      },
+      "300": {
+        "$value": "#ffd65c"
+      },
+      "400": {
+        "$value": "#ffcc33",
+        "$extensions": {
+          "wsu.brand": "Gold, PMS 1225c"
+        }
+      },
+      "500": {
+        "$value": "#edbd2c"
+      },
+      "600": {
+        "$value": "#dbae25"
+      },
+      "700": {
+        "$value": "#c89f1f"
+      },
+      "800": {
+        "$value": "#b69018"
+      },
+      "900": {
+        "$value": "#a48111"
+      },
+      "950": {
+        "$value": "#634D00",
+        "$description": "WAYNE UI EXTENSION, not in base-site. The official gold ramp bottoms out at #a48111, which is 3.67:1 on white and therefore cannot legally carry text. Applications need a gold that can: this is the colour a warning message is written in. Without it, 'warning' would have to borrow another hue and stop reading as gold."
+      }
+    },
+    "neutral": {
+      "$description": "Tailwind zinc, matching base-site's `gray` scale exactly. WayneUI keeps the name `neutral` because `gray` collides with the CSS named colour, but the values are identical.",
+      "50": {
+        "$value": "#fafafa"
+      },
+      "100": {
+        "$value": "#f4f4f5"
+      },
+      "200": {
+        "$value": "#e4e4e7"
+      },
+      "300": {
+        "$value": "#d4d4d8"
+      },
+      "400": {
+        "$value": "#a1a1aa"
+      },
+      "500": {
+        "$value": "#71717a"
+      },
+      "600": {
+        "$value": "#52525b"
+      },
+      "700": {
+        "$value": "#3f3f46"
+      },
+      "800": {
+        "$value": "#27272a"
+      },
+      "900": {
+        "$value": "#18181b"
+      },
+      "950": {
+        "$value": "#09090b"
+      }
+    },
+    "ink": {
+      "$description": "WAYNE UI EXTENSION, the dark-theme surfaces. A distinct family name, not a stop added to an official ramp, because base-site is light-only and defines no dark surfaces at all: there is nothing official to conflict with here.\n\nGenerated in OKLCH at the brand hue (180) with low chroma (~0.025), so these read as neutral charcoals that belong to the Wayne State palette rather than as Tailwind zinc, which is a cold blue-grey with no relationship to the brand. Plain near-black is not what makes a dark theme; a dark theme should still look like the product it belongs to.",
+      "700": {
+        "$value": "#314842",
+        "$description": "Borders and dividers on dark surfaces."
+      },
+      "800": {
+        "$value": "#1F322E",
+        "$description": "Raised surfaces: cards, popovers, table headers."
+      },
+      "900": {
+        "$value": "#142521",
+        "$description": "The dark page surface."
+      },
+      "950": {
+        "$value": "#0A1916",
+        "$description": "Sunken surfaces: wells and insets."
+      },
+      "975": {
+        "$value": "#050D0B",
+        "$description": "WAYNE UI EXTENSION, one stop past 950, reserved for semantic.mockup.panel. Every other ink stop already names a real dark-theme surface (900 the page, 950 sunken, 800 raised), so a mockup fixed to any of them goes invisible the moment it sits on that surface: the terminal panel measured exactly equal to the dark page background at 900 before this stop existed. 975 is darker than all three and is not assigned to any surface, so a mockup fixed to it stays visibly a panel sitting on the page rather than a hole cut into it, in both themes."
+      }
+    },
+    "white": {
+      "$value": "#FFFFFF"
+    },
+    "black": {
+      "$value": "#09090b"
+    },
+    "functional": {
+      "$description": "Status colours. base-site does not define these, because it is a marketing template, and marketing pages rarely render a validation error. Applications do constantly, so WayneUI supplies them. Two variants per role: a dark one for light themes and a light one for dark themes, each tuned to clear 7:1 against its intended surface.",
+      "danger": {
+        "dark": {
+          "$value": "#9B1C2E"
+        },
+        "light": {
+          "$value": "#FFB4AB"
+        }
+      },
+      "success": {
+        "dark": {
+          "$value": "#0F5132"
+        },
+        "light": {
+          "$value": "#8FE0AE"
+        }
+      },
+      "warning": {
+        "dark": {
+          "$value": "#634D00"
+        },
+        "light": {
+          "$value": "#FFD65C"
+        }
+      },
+      "info": {
+        "dark": {
+          "$value": "#0E5A7D"
+        },
+        "light": {
+          "$value": "#8CC8E8"
+        }
+      },
+      "nonproduction": {
+        "$description": "Carried over from WayneUI 1.x, where a maroon top bar signalled a non-production environment. Retained because the cue is already learned across C&IT applications.",
+        "dark": {
+          "$value": "#8B2145"
+        },
+        "light": {
+          "$value": "#F5A3B8"
+        }
+      }
+    }
+  }
+}

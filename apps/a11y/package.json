@@ -1,0 +1,31 @@
+{
+  "name": "@waynestate/wayne-ui-a11y",
+  "version": "2.0.0",
+  "private": true,
+  "description": "The accessibility gate for WayneUI. axe-core, reflow, zoom, text spacing, target size, keyboard and focus management, run against every example app and the showcase site in both themes.",
+  "license": "MIT",
+  "type": "module",
+  "comments": {
+    "test": "There is deliberately no plain `test` script. `pnpm -r test` runs every workspace package at once, and these suites each start their own web servers on fixed ports; run in parallel with the unit suites they collide and time out. The root package.json drives this package through test:a11y, test:showcase, test:visual and test:lighthouse, in that order, so the browser gates stay a stage of their own.",
+    "showcase": "The showcase runs from its own Playwright configuration because playwright.config.mjs starts all five example applications for any project in it, two of which need Composer and a PHP interpreter. The tests are not a second suite: they drive the same probes, the same open() and the same themes and viewports as the example gate."
+  },
+  "scripts": {
+    "pretest:a11y": "pnpm run examples",
+    "test:a11y": "playwright test --project=a11y",
+    "pretest:showcase": "pnpm run showcase",
+    "test:showcase": "playwright test --config playwright.showcase.config.mjs",
+    "pretest:visual": "pnpm run examples",
+    "test:visual": "playwright test --project=visual",
+    "pretest:lighthouse": "pnpm run examples",
+    "test:lighthouse": "node lighthouse.mjs",
+    "examples": "node prepare-examples.mjs",
+    "showcase": "node prepare-showcase.mjs",
+    "browsers": "playwright install --with-deps chromium"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.12.1",
+    "@playwright/test": "^1.62.1",
+    "axe-core": "^4.12.1",
+    "lighthouse": "^13.4.1"
+  }
+}

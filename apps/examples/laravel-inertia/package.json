@@ -1,0 +1,26 @@
+{
+  "name": "@waynestate/wayne-ui-example-laravel-inertia",
+  "version": "2.0.0",
+  "private": true,
+  "description": "WayneUI 2.0 in a Laravel 12 + Inertia + Vue 3 application.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@waynestate/wayne-ui-vue": "workspace:*",
+    "@inertiajs/vue3": "^2.0.0",
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^28.0.0",
+    "laravel-vite-plugin": "^2.0.0",
+    "vite": "^7.1.7",
+    "vitest": "^3.2.4"
+  }
+}

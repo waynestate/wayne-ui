@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Templates | WayneUI</title>
+<meta name="description" content="The internal and publicly accessible application templates, running at full size. They are the markup contract every consumer path is tested against.">
+
+<link rel="icon" href="/brand/mark.svg">
+
+<!--
+  Resolve the theme before first paint.
+
+  A stored choice wins, then the operating system preference, then light. An
+  unrecognised stored value falls back to the operating system rather than to
+  light, so a corrupted preference cannot strand anyone in a theme they did not
+  choose.
+
+  Inline and synchronous on purpose, and it has to be here rather than in the
+  bundle: a module script is deferred, so by the time it runs the page has
+  already painted light and anyone who chose dark watches it flip. That is an
+  unpleasant flash and a real problem for anyone sensitive to sudden luminance
+  changes.
+-->
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem("wsu-theme")
+      var dark = stored === "wsu-dark" || (stored !== "wsu" &&
+        matchMedia("(prefers-color-scheme: dark)").matches)
+      var root = document.documentElement
+      root.setAttribute("data-theme", dark ? "wsu-dark" : "wsu")
+      root.classList.add(dark ? "dark" : "light")
+      root.style.colorScheme = dark ? "dark" : "light"
+    } catch (e) {}
+  })()
+</script>
+</head>
+
+<body>
+<div id="app"></div>
+<script type="module" src="/src/entries/templates.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+node_modules/
+vendor/
+dist/
+.turbo/
+.vitepress/cache/
+.vitepress/dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+*.log
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+.phpunit.result.cache
+.pest/
+
+# PHPUnit/Pest result cache, dirtied by every test run.
+.phpunit.cache/
+
+CONVENTIONS.md
+scripts/check-copy.mjs
+
+# Working notes on defects found by operating the system. TASKS.md carries what
+# the project owes; this carries what was measured on the way there.
+FINDINGS.md
+
+.claude/
+
+# Editor and assistant tooling. Same reason .claude is ignored: it configures a
+# tool, not the design system.
+.codex/
+
+# Lighthouse writes its reports here on every `pnpm test:lighthouse`. The scores
+# are the gate; the HTML is a local artefact of one run.
+.lighthouseci/
+lighthouserc.json
+
+# QA pass results, one file per atomic task so parallel agents never share a file.
+qa/

@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Registration | WayneUI static example</title>
+<meta name="description" content="WayneUI 2.0 with no build step: one stylesheet, one module, plain HTML.">
+
+<link rel="icon" href="assets/wayne-ui/marks/wsu-wordmark.svg">
+<link rel="stylesheet" href="assets/wayne-ui/wayne-ui.css">
+
+<!--
+  Apply the resolved theme before first paint.
+
+  A stored choice under wsu-theme always wins. Failing that, the page follows
+  prefers-color-scheme, and falls back to light only when neither is present.
+  An unrecognised stored value is discarded and falls through to the OS check
+  rather than straight to light.
+
+  Inline and synchronous on purpose: without it the page renders whichever
+  theme comes first and then flips once the stored or OS preference is read,
+  which is an unpleasant flash and a real problem for anyone sensitive to
+  sudden luminance changes.
+-->
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('wsu-theme')
+      var dark = stored === 'wsu-dark' || (stored !== 'wsu' &&
+          matchMedia('(prefers-color-scheme: dark)').matches)
+      var root = document.documentElement
+      root.setAttribute('data-theme', dark ? 'wsu-dark' : 'wsu')
+      root.classList.add(dark ? 'dark' : 'light')
+      root.style.colorScheme = dark ? 'dark' : 'light'
+    } catch (e) {}
+  })()
+</script>
+
+<script type="module" src="assets/wayne-ui/wayne-ui-theme.js"></script>
+</head>
+
+<body>
+
+<!-- 2.4.1. First thing in the tab order, visible once focused. -->
+<a class="wsu-skip-link" href="#main">Skip to main content</a>
+
+<div class="wsu-shell wsu-shell--sidebar">
+
+  <!--
+    Non-production indicator.
+
+    1.x signalled this by turning the whole navigation bar maroon. Information
+    by colour alone. Here the colour is kept as the familiar cue but the strip
+    says what it means, so it survives without colour vision.
+  -->
+  <div class="wsu-env-ribbon" role="status">
+    <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-triangle-alert"/></svg>
+    Staging. Data here is not real
+  </div>
+
+  <!--
+    One bar, not three.
+
+    A public site stacks the university masthead above the site's own
+    navigation. See public-site.html, which uses the real @waynestate/wsuheader.
+    An internal tool is not a marketing surface. Stacking a full masthead, a
+    wayne.edu search box and an application bar spends around 140px and a good
+    deal of attention before the user reaches what they came for.
+
+    So the shield establishes Wayne State, the application name establishes the
+    tool, and the rest of the bar belongs to the tool.
+  -->
+  <header class="wsu-app-bar wsu-app-bar--compact">
+    <div class="wsu-app-bar__inner">
+
+      <button class="wsu-btn wsu-btn--icon wsu-app-bar__toggle wsu-app-bar__toggle--nav"
+              type="button" data-wsu-drawer-toggle="app-sidebar">
+        <span class="wsu-sr-only">Open navigation menu</span>
+        <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-menu"/></svg>
+      </button>
+
+      <a class="wsu-app-bar__mark" href="https://wayne.edu/">
+        <img src="assets/wayne-ui/marks/wsu-shield.svg" alt="Wayne State University" width="72" height="65">
+      </a>
+      <span class="wsu-app-bar__divider" aria-hidden="true"></span>
+
+      <a class="wsu-app-bar__brand" href="/">Course Registration</a>
+
+      <nav class="wsu-app-bar__nav" aria-label="Primary">
+        <a class="wsu-app-bar__item" href="#" aria-current="page">Term</a>
+        <a class="wsu-app-bar__item" href="#">Catalog</a>
+        <a class="wsu-app-bar__item" href="#">Advising</a>
+      </nav>
+
+      <!--
+        The trailing controls, grouped rather than left as loose siblings of
+        the spacer that used to sit here. A spacer only pushes whatever shares
+        its own line, so once the bar wrapped, some of these could land on the
+        spacer's line and the rest would wrap away from it with nothing
+        pushing them. Grouped, this cluster wraps or does not as one thing,
+        always flush with the trailing edge.
+      -->
+      <div class="wsu-app-bar__end">
+        <label class="wsu-sr-only" for="app-search">Search courses and students</label>
+        <form class="wsu-app-bar__search" role="search" action="#" method="get">
+          <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-search"/></svg>
+          <input class="wsu-app-bar__search-field" id="app-search" name="q" type="search"
+                 placeholder="Search courses, students, sections"
+                 aria-describedby="app-search-hint" data-wsu-search-hotkey>
+          <span class="wsu-sr-only" id="app-search-hint">Press Command or Control plus K to search</span>
+          <kbd class="wsu-app-bar__search-hint" aria-hidden="true">&#8984;K</kbd>
+        </form>
+
+        <button class="wsu-btn wsu-btn--icon wsu-app-bar__toggle wsu-app-bar__search-toggle"
+                type="button" data-wsu-search-toggle="app-search-row">
+          <span class="wsu-sr-only">Search this application</span>
+          <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-search"/></svg>
+        </button>
+
+        <button class="wsu-btn wsu-btn--icon wsu-app-bar__toggle" type="button" data-wsu-theme-toggle>
+          <svg class="wsu-icon" aria-hidden="true" data-wsu-theme-icon="light"><use href="assets/wayne-ui/icons.svg#wsu-moon"/></svg>
+          <svg class="wsu-icon" aria-hidden="true" data-wsu-theme-icon="dark" hidden><use href="assets/wayne-ui/icons.svg#wsu-sun"/></svg>
+        </button>
+
+        <span class="wsu-app-bar__user">
+          <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-user"/></svg>
+          <span>ee6515</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Revealed by the search toggle below the medium breakpoint. -->
+    <div class="wsu-app-bar__search-row" id="app-search-row" hidden>
+      <label class="wsu-sr-only" for="app-search-narrow">Search courses and students</label>
+      <form class="wsu-app-bar__search" role="search" action="#" method="get">
+        <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-search"/></svg>
+        <input class="wsu-app-bar__search-field" id="app-search-narrow" name="q" type="search"
+               placeholder="Search courses, students, sections">
+      </form>
+    </div>
+  </header>
+
+  <div class="wsu-shell__body">
+
+    <!-- ==================================================== Sidebar -->
+    <div class="wsu-drawer-backdrop" data-wsu-drawer-backdrop="app-sidebar" hidden></div>
+
+    <nav class="wsu-sidebar" id="app-sidebar" aria-label="Sections" hidden tabindex="-1">
+      <div class="wsu-sidebar__inner">
+        <button class="wsu-btn wsu-btn--icon wsu-btn--ghost wsu-sidebar__close" type="button" data-wsu-drawer-close>
+          <span class="wsu-sr-only">Close navigation menu</span>
+          <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-x"/></svg>
+        </button>
+
+        <!--
+          The bar's own navigation (Term, Catalog, Advising) is display:none
+          below the medium breakpoint, and the drawer is the only place left to
+          reach it, so it is repeated here. chrome.css hides this copy again
+          once the sidebar docks, where the bar's own copy is back and showing
+          the same three links twice would serve nobody.
+        -->
+        <div class="wsu-sidebar__primary-nav">
+          <ul class="wsu-sidebar__list" aria-label="Primary">
+            <li><a class="wsu-sidebar__link" href="#" aria-current="page">Term</a></li>
+            <li><a class="wsu-sidebar__link" href="#">Catalog</a></li>
+            <li><a class="wsu-sidebar__link" href="#">Advising</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="wsu-sidebar__heading" id="nav-registration">Registration</p>
+          <ul class="wsu-sidebar__list" aria-labelledby="nav-registration">
+            <li><a class="wsu-sidebar__link" href="#" aria-current="page">
+              <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-clipboard-list"/></svg>
+              Select courses</a></li>
+            <li><a class="wsu-sidebar__link" href="#">
+              <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-calendar"/></svg>
+              My schedule</a></li>
+            <li><a class="wsu-sidebar__link" href="#">
+              <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-book-open"/></svg>
+              Course catalog</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="wsu-sidebar__heading" id="nav-records">Records</p>
+          <ul class="wsu-sidebar__list" aria-labelledby="nav-records">
+            <li><a class="wsu-sidebar__link" href="#">
+              <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-graduation-cap"/></svg>
+              Degree progress</a></li>
+            <li><a class="wsu-sidebar__link" href="#">
+              <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-file-text"/></svg>
+              Transcripts</a></li>
+          </ul>
+        </div>
+    </div>
+    </nav>
+
+    <!-- ======================================================= Main -->
+    <main class="wsu-shell__main" id="main" tabindex="-1">
+
+      <nav class="wsu-breadcrumbs" aria-label="Breadcrumb">
+        <ol class="wsu-breadcrumbs__list">
+          <li class="wsu-breadcrumbs__item">
+            <a class="wsu-breadcrumbs__link" href="#">Home</a>
+            <svg class="wsu-icon wsu-breadcrumbs__separator" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-chevron-right"/></svg>
+          </li>
+          <li class="wsu-breadcrumbs__item">
+            <a class="wsu-breadcrumbs__link" href="#">Registration</a>
+            <svg class="wsu-icon wsu-breadcrumbs__separator" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-chevron-right"/></svg>
+          </li>
+          <li class="wsu-breadcrumbs__item"><span aria-current="page">Select courses</span></li>
+        </ol>
+      </nav>
+
+      <div class="wsu-page-header">
+        <div>
+          <h1 class="wsu-page-header__title">Select courses</h1>
+          <p class="wsu-page-header__subtitle">Winter 2027 &middot; registration closes 8 November</p>
+        </div>
+        <div class="wsu-page-header__actions">
+          <button class="wsu-btn wsu-btn--outline" type="button">
+            <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-download"/></svg>
+            Export
+          </button>
+          <button class="wsu-btn wsu-btn--primary" type="button">
+            <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-plus"/></svg>
+            Add course
+          </button>
+        </div>
+      </div>
+
+      <!-- Rotator. Every item stays in the document; data-wsu-rotate hands the
+           timing to the shared runtime, which also owns the pause control
+           WCAG 2.2.2 requires for content that moves on its own past five
+           seconds. -->
+      <div class="wsu-rotator" data-wsu-rotate data-wsu-rotate-interval="6000" style="margin-block-end:var(--wsu-space-6)">
+        <p class="wsu-rotator__label" id="announcements-label">Announcements</p>
+        <ul class="wsu-rotator__list" aria-labelledby="announcements-label">
+          <li class="wsu-rotator__item" data-wsu-rotate-active>2 seats just opened in CSC 2110.</li>
+          <li class="wsu-rotator__item">Advising hours are extended through Friday.</li>
+          <li class="wsu-rotator__item">Financial aid disbursements begin January 15.</li>
+        </ul>
+        <button type="button" class="wsu-btn wsu-btn--icon wsu-btn--ghost wsu-rotator__pause" data-wsu-rotate-pause aria-pressed="false">
+          <span class="wsu-rotator__pause-state" data-wsu-rotate-pause-state="running">
+            <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-pause"/></svg>
+            <span class="wsu-sr-only">Pause announcements</span>
+          </span>
+          <span class="wsu-rotator__pause-state" data-wsu-rotate-pause-state="paused" hidden>
+            <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-play"/></svg>
+            <span class="wsu-sr-only">Resume announcements</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div style="display:grid;gap:var(--wsu-space-4);grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin-block-end:var(--wsu-space-6)">
+        <div class="wsu-stat"><span class="wsu-stat__label">Credits enrolled</span><span class="wsu-stat__value">12</span></div>
+        <div class="wsu-stat"><span class="wsu-stat__label">Credits required</span><span class="wsu-stat__value">15</span></div>
+        <div class="wsu-stat"><span class="wsu-stat__label">Holds</span><span class="wsu-stat__value">1</span></div>
+        <div class="wsu-stat"><span class="wsu-stat__label">Waitlisted</span><span class="wsu-stat__value">2</span></div>
+      </div>
+
+      <progress class="wsu-progress wsu-progress--brand" value="12" max="15" aria-label="Credits enrolled toward the 15 required" style="margin-block-end:var(--wsu-space-6)">12/15</progress>
+
+      <!-- Alerts -->
+      <div class="wsu-stack" style="margin-block-end:var(--wsu-space-6)">
+        <div class="wsu-alert wsu-alert--warning" role="status">
+          <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-triangle-alert"/></svg>
+          <div class="wsu-alert__body">
+            <p class="wsu-alert__title">Advising hold</p>
+            <p>You must meet with an advisor before registering for more than 12 credits.</p>
+          </div>
+        </div>
+        <div class="wsu-alert wsu-alert--success" role="status">
+          <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-circle-check"/></svg>
+          <div class="wsu-alert__body">
+            <p class="wsu-alert__title">Tuition assessed</p>
+            <p>Your winter balance is available in Academica.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="wsu-table-wrap" tabindex="0" role="region" aria-labelledby="courses-caption">
+        <table class="wsu-table wsu-table--zebra">
+          <caption id="courses-caption">Available courses for Winter 2027</caption>
+          <thead>
+            <tr>
+              <th scope="col"><button class="wsu-table__sort" type="button">Course
+                <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-arrow-up-down"/></svg></button></th>
+              <th scope="col">Title</th>
+              <th scope="col">Credits</th>
+              <th scope="col">Seats</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">CSC 2110</th><td>Computer Science I</td><td>4</td><td>12 of 40</td>
+              <td><span class="wsu-badge wsu-badge--success">Open</span></td>
+            </tr>
+            <tr>
+              <th scope="row">MAT 2010</th><td>Calculus I</td><td>4</td><td>0 of 35</td>
+              <td><span class="wsu-badge wsu-badge--danger">Closed</span></td>
+            </tr>
+            <tr>
+              <th scope="row">ENG 3050</th><td>Technical Communication</td><td>3</td><td>4 of 25</td>
+              <td><span class="wsu-badge wsu-badge--accent">Waitlist</span></td>
+            </tr>
+            <tr>
+              <th scope="row">HIS 1300</th><td>The American Experience</td><td>3</td><td>22 of 60</td>
+              <td><span class="wsu-badge wsu-badge--success">Open</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tabs. Real panels, all in the document; data-wsu-tabs hands the
+           keyboard pattern to the shared runtime rather than claiming it. -->
+      <div class="wsu-tabs" data-wsu-tabs style="margin-block-start:var(--wsu-space-8);max-inline-size:34rem">
+        <div class="wsu-tabs__list" role="tablist" aria-label="Course details">
+          <button class="wsu-tabs__tab" type="button" role="tab" id="tab-schedule" aria-controls="panel-schedule" aria-selected="true" tabindex="0">Schedule</button>
+          <button class="wsu-tabs__tab" type="button" role="tab" id="tab-prerequisites" aria-controls="panel-prerequisites" aria-selected="false" tabindex="-1">Prerequisites</button>
+          <button class="wsu-tabs__tab" type="button" role="tab" id="tab-seats" aria-controls="panel-seats" aria-selected="false" tabindex="-1">Seats</button>
+        </div>
+        <div class="wsu-tabs__panel" role="tabpanel" id="panel-schedule" aria-labelledby="tab-schedule" tabindex="0">
+          <p class="wsu-prose">Monday and Wednesday, 10:30 to 11:45.</p>
+        </div>
+        <div class="wsu-tabs__panel" role="tabpanel" id="panel-prerequisites" aria-labelledby="tab-prerequisites" tabindex="0" hidden>
+          <p class="wsu-prose">CSC 1100 with a grade of C or better.</p>
+        </div>
+        <div class="wsu-tabs__panel" role="tabpanel" id="panel-seats" aria-labelledby="tab-seats" tabindex="0" hidden>
+          <p class="wsu-prose">12 of 40 seats remain.</p>
+        </div>
+      </div>
+
+      <!-- Countdown. The digits are decorative; the labelled <time> is what a
+           screen reader user needs, read on request rather than announced
+           every second. The pause button is the WCAG 2.2.2 mechanism for a
+           display that moves on its own past five seconds. -->
+      <div class="wsu-countdown" data-wsu-countdown data-wsu-countdown-target="2027-11-08T23:59:00-05:00" data-wsu-countdown-label="Registration" style="margin-block:var(--wsu-space-8) var(--wsu-space-4)">
+        <p class="wsu-countdown__label" id="countdown-registration-label">Registration closes in</p>
+        <time class="wsu-countdown__value" role="timer" aria-live="off" aria-labelledby="countdown-registration-label" data-wsu-countdown-time datetime="P0DT0H0M0S">
+          <span class="wsu-countdown__segment"><span class="wsu-countdown__number" data-wsu-countdown-days>00</span><span class="wsu-countdown__unit">days</span></span>
+          <span class="wsu-countdown__segment"><span class="wsu-countdown__number" data-wsu-countdown-hours>00</span><span class="wsu-countdown__unit">hours</span></span>
+          <span class="wsu-countdown__segment"><span class="wsu-countdown__number" data-wsu-countdown-minutes>00</span><span class="wsu-countdown__unit">minutes</span></span>
+          <span class="wsu-countdown__segment"><span class="wsu-countdown__number" data-wsu-countdown-seconds>00</span><span class="wsu-countdown__unit">seconds</span></span>
+        </time>
+        <button type="button" class="wsu-btn wsu-btn--outline wsu-btn--sm wsu-countdown__pause" data-wsu-countdown-pause aria-pressed="false">
+          <span class="wsu-countdown__pause-state" data-wsu-countdown-pause-state="running">
+            <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-pause"/></svg>
+            Pause
+          </span>
+          <span class="wsu-countdown__pause-state" data-wsu-countdown-pause-state="paused" hidden>
+            <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-play"/></svg>
+            Resume
+          </span>
+        </button>
+        <p class="wsu-countdown__status wsu-sr-only" role="status" data-wsu-countdown-status></p>
+      </div>
+
+      <!-- Timeline -->
+      <h2 style="margin-block:var(--wsu-space-8) var(--wsu-space-4)">Registration timeline</h2>
+      <ol class="wsu-timeline">
+        <li class="wsu-timeline__item">
+          <span class="wsu-timeline__marker" aria-hidden="true"></span>
+          <time class="wsu-timeline__time" datetime="2026-10-13">Oct 13</time>
+          <p class="wsu-timeline__title">Priority registration opened</p>
+        </li>
+        <li class="wsu-timeline__item">
+          <span class="wsu-timeline__marker" aria-hidden="true"></span>
+          <time class="wsu-timeline__time" datetime="2027-01-11">Jan 11</time>
+          <p class="wsu-timeline__title">Winter term begins</p>
+        </li>
+        <li class="wsu-timeline__item">
+          <span class="wsu-timeline__marker" aria-hidden="true"></span>
+          <time class="wsu-timeline__time" datetime="2027-01-25">Jan 25</time>
+          <p class="wsu-timeline__title">Last day to add or drop without a grade</p>
+        </li>
+        <li class="wsu-timeline__item">
+          <span class="wsu-timeline__marker" aria-hidden="true"></span>
+          <time class="wsu-timeline__time" datetime="2027-11-08">Nov 8</time>
+          <p class="wsu-timeline__title">Registration closes</p>
+        </li>
+      </ol>
+
+      <p class="wsu-prose" style="margin-block-start:var(--wsu-space-4)">Subscribe to these dates in your own calendar app:</p>
+      <div class="wsu-codeblock" data-wsu-codeblock data-wsu-codeblock-label="calendar subscription link" style="max-inline-size:34rem">
+        <div class="wsu-codeblock__head">
+          <span class="wsu-codeblock__lang">webcal</span>
+          <button class="wsu-btn wsu-btn--outline wsu-btn--sm wsu-codeblock__copy" type="button" data-wsu-codeblock-copy>
+            <span class="wsu-codeblock__copy-state" data-wsu-codeblock-state="idle">
+              <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-copy"/></svg>
+              Copy
+            </span>
+            <span class="wsu-codeblock__copy-state" data-wsu-codeblock-state="copied" hidden>
+              <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-check"/></svg>
+              Copied
+            </span>
+            <span class="wsu-codeblock__copy-state" data-wsu-codeblock-state="failed" hidden>
+              <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-circle-alert"/></svg>
+              Press Control or Command C
+            </span>
+            <span class="wsu-sr-only">the calendar subscription link</span>
+          </button>
+        </div>
+        <p class="wsu-codeblock__status wsu-sr-only" role="status" data-wsu-codeblock-status></p>
+        <pre class="wsu-codeblock__pre" tabindex="0" role="region" aria-label="calendar subscription link"><code class="wsu-codeblock__code">webcal://calendar.wayne.edu/registration/ee6515.ics</code></pre>
+      </div>
+
+      <!-- Mockup frames: the same subscription, shown the way each surface
+           actually presents it rather than described in prose. -->
+      <h2 style="margin-block:var(--wsu-space-8) var(--wsu-space-4)">What subscribing looks like</h2>
+
+      <p class="wsu-prose" style="margin-block-end:var(--wsu-space-2)">Running the command:</p>
+      <pre class="wsu-terminal" tabindex="0" role="region" aria-label="Subscribing to the calendar feed" style="margin-block-end:var(--wsu-space-6);max-inline-size:34rem"><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">$</span>curl -O webcal://calendar.wayne.edu/registration/ee6515.ics</code><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">&gt;</span>Downloading ee6515.ics...</code><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">&gt;</span>Done.</code></pre>
+
+      <p class="wsu-prose" style="margin-block-end:var(--wsu-space-2)">A window frame around a small application:</p>
+      <div class="wsu-window" style="margin-block-end:var(--wsu-space-6);max-inline-size:34rem">
+        <div class="wsu-window__bar">
+          <span class="wsu-window__dots" aria-hidden="true"></span>
+          <span class="wsu-window__title">Exam prep</span>
+        </div>
+        <div class="wsu-window__content">
+          <div style="inline-size:100%;box-sizing:border-box;padding:var(--wsu-space-6) var(--wsu-space-4)">
+            <p style="margin:0 0 var(--wsu-space-3);font-weight:var(--wsu-font-weight-bold)">Before the exam</p>
+            <div style="display:grid;gap:var(--wsu-space-1);margin-block-end:var(--wsu-space-3)">
+              <label class="wsu-checkbox">
+                <input type="checkbox" id="wt-task-1" name="task-1" checked>
+                <span>Review lecture notes</span>
+              </label>
+              <label class="wsu-checkbox">
+                <input type="checkbox" id="wt-task-2" name="task-2">
+                <span>Print the formula sheet</span>
+              </label>
+              <label class="wsu-checkbox">
+                <input type="checkbox" id="wt-task-3" name="task-3">
+                <span>Confirm the room number</span>
+              </label>
+            </div>
+            <div class="wsu-field">
+              <label class="wsu-field__label" for="wt-new-task">New task</label>
+              <input class="wsu-input" id="wt-new-task" name="new-task" placeholder="Add a task">
+            </div>
+            <button class="wsu-btn wsu-btn--primary wsu-btn--sm" type="button" style="margin-block-start:var(--wsu-space-2)">Add task</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="wsu-prose" style="margin-block-end:var(--wsu-space-2)">Sharing the schedule with an advisor, in a browser:</p>
+      <div class="wsu-browser" style="margin-block-end:var(--wsu-space-6);max-inline-size:34rem">
+        <div class="wsu-browser__bar" aria-hidden="true">
+          <span class="wsu-browser__dots"></span>
+          <span class="wsu-browser__url">reg.wayne.edu/schedule/share/9f2a1c</span>
+        </div>
+        <div class="wsu-browser__content">
+          <div style="inline-size:100%;box-sizing:border-box;padding:var(--wsu-space-6) var(--wsu-space-4)">
+            <p style="margin:0 0 var(--wsu-space-3);font-weight:var(--wsu-font-weight-bold);font-size:var(--wsu-font-size-lg)">Winter 2027 registration</p>
+            <p class="wsu-prose" style="margin:0 0 var(--wsu-space-3)">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            <p class="wsu-prose">Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="wsu-prose" style="margin-block-end:var(--wsu-space-2)">And on a phone:</p>
+      <div class="wsu-phone" role="group" aria-label="Phone preview" style="margin-block-end:var(--wsu-space-8)">
+        <span class="wsu-phone__notch" aria-hidden="true"></span>
+        <div class="wsu-phone__screen">
+          <p class="wsu-prose" style="padding:var(--wsu-space-4)">Next class: CSC 2110 at 10:30</p>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="wsu-card" style="margin-block-start:var(--wsu-space-8);max-inline-size:34rem">
+        <!--
+          A real <form>: labelled fields are only a group to assistive
+          technology, Enter only submits, and native validation only runs
+          inside one of these. aria-labelledby points at the heading so the
+          form landmark and the card title are the same fact rather than two
+          names for the same thing.
+        -->
+        <form aria-labelledby="override-title" action="#" method="post">
+          <h2 class="wsu-card__title" id="override-title">Request an override</h2>
+
+          <div class="wsu-field">
+            <label class="wsu-field__label" for="course">Course number
+              <span class="wsu-field__required">(required)</span></label>
+            <input class="wsu-input" id="course" name="course" required autocomplete="off" value="MAT 2010">
+          </div>
+
+          <div class="wsu-field">
+            <label class="wsu-field__label" for="reason">Reason
+              <span class="wsu-field__required">(required)</span></label>
+            <textarea class="wsu-textarea" id="reason" name="reason" required
+                      aria-invalid="true" aria-describedby="reason-error"></textarea>
+            <!--
+              The error is text, has an icon, and is wired to the field with
+              aria-describedby. Never the red border alone (1.4.1, 3.3.1).
+            -->
+            <p class="wsu-field__error" id="reason-error">
+              <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-circle-alert"/></svg>
+              Tell us why you need this override.
+            </p>
+          </div>
+
+          <div class="wsu-field">
+            <label class="wsu-field__label" for="term">Term</label>
+            <select class="wsu-select" id="term" name="term">
+              <option>Winter 2027</option>
+              <option>Spring/Summer 2027</option>
+              <option>Fall 2027</option>
+            </select>
+          </div>
+
+          <label class="wsu-checkbox">
+            <input type="checkbox" id="advisor" name="advisor">
+            <span>I have spoken with my advisor</span>
+          </label>
+
+          <div class="wsu-card__footer">
+            <button class="wsu-btn wsu-btn--primary" type="submit">Submit request</button>
+            <button class="wsu-btn wsu-btn--ghost" type="button">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Buttons and badges -->
+      <h2 style="margin-block:var(--wsu-space-8) var(--wsu-space-4)">Controls</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--wsu-space-2);align-items:center">
+        <button class="wsu-btn wsu-btn--primary" type="button">Primary</button>
+        <button class="wsu-btn wsu-btn--accent" type="button">Accent</button>
+        <button class="wsu-btn wsu-btn--outline" type="button">Outline</button>
+        <button class="wsu-btn wsu-btn--ghost" type="button">Ghost</button>
+        <button class="wsu-btn wsu-btn--danger" type="button">Danger</button>
+        <button class="wsu-btn wsu-btn--primary" type="button" disabled>Disabled</button>
+        <span class="wsu-badge wsu-badge--neutral">Neutral</span>
+        <span class="wsu-badge wsu-badge--brand">Brand</span>
+        <span class="wsu-badge wsu-badge--accent">Accent</span>
+        <span>Press <kbd class="wsu-kbd">Esc</kbd> to close an open drawer or dialog</span>
+        <span class="wsu-status-dot wsu-status-dot--success">
+          <span class="wsu-status-dot__dot" aria-hidden="true"></span>
+          Registration open
+        </span>
+        <span class="wsu-loading wsu-loading--brand" role="status">
+          <span class="wsu-loading__spinner" aria-hidden="true"></span>
+          Saving changes…
+        </span>
+        <span class="wsu-avatar wsu-avatar--sm" role="img" aria-label="Jane Rivera">JR</span>
+      </div>
+
+      <p style="margin-block-start:var(--wsu-space-8)" class="wsu-prose">
+        Everything on this page is plain HTML against one stylesheet and one
+        module. There is no build step, no framework, no jQuery, and no network
+        request to anything outside this folder. Try tabbing through it, or
+        narrowing the window to 320&nbsp;pixels.
+      </p>
+
+      <h2 style="margin-block:var(--wsu-space-8) var(--wsu-space-4)">Frequently asked questions</h2>
+      <div class="wsu-accordion">
+        <details class="wsu-accordion__item" open>
+          <summary class="wsu-accordion__summary">
+            Why do I have an advising hold?
+            <svg class="wsu-icon wsu-accordion__icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-chevron-down"/></svg>
+          </summary>
+          <div class="wsu-accordion__panel">
+            <p class="wsu-prose">A hold is placed automatically once you register for more than 12 credits, so an advisor can confirm the load before it is billed.</p>
+          </div>
+        </details>
+        <details class="wsu-accordion__item">
+          <summary class="wsu-accordion__summary">
+            Can I register for a closed section?
+            <svg class="wsu-icon wsu-accordion__icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-chevron-down"/></svg>
+          </summary>
+          <div class="wsu-accordion__panel">
+            <p class="wsu-prose">Only with an override from the department offering it. Use the form above to request one.</p>
+          </div>
+        </details>
+      </div>
+
+      <h2 style="margin-block:var(--wsu-space-8) var(--wsu-space-4)">Ask your advisor</h2>
+      <ol class="wsu-chat" aria-live="polite" aria-label="Conversation with your advisor">
+        <li class="wsu-chat__message">
+          <span class="wsu-chat__avatar">
+            <span class="wsu-avatar wsu-avatar--sm" role="img" aria-label="Pat Nguyen">PN</span>
+          </span>
+          <div class="wsu-chat__content">
+            <div class="wsu-chat__header">
+              <span class="wsu-chat__name">Pat Nguyen</span>
+              <time class="wsu-chat__time" datetime="2026-11-02T09:14">9:14 AM</time>
+            </div>
+            <p class="wsu-chat__bubble">Your advising hold clears once you're under 12 credits or I approve the overload. Which did you want to do?</p>
+          </div>
+        </li>
+        <li class="wsu-chat__message wsu-chat__message--sent">
+          <span class="wsu-chat__avatar">
+            <span class="wsu-avatar wsu-avatar--sm" role="img" aria-label="You">EE</span>
+          </span>
+          <div class="wsu-chat__content">
+            <div class="wsu-chat__header">
+              <span class="wsu-chat__name">You</span>
+              <time class="wsu-chat__time" datetime="2026-11-02T09:20">9:20 AM</time>
+            </div>
+            <p class="wsu-chat__bubble">Please approve the overload, I need CSC 2110 this term.</p>
+            <span class="wsu-chat__status">Delivered</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="wsu-divider" role="separator" style="margin-block:var(--wsu-space-8)">Saved plans</div>
+
+      <div class="wsu-empty" style="margin-block-start:var(--wsu-space-6)">
+        <svg class="wsu-icon" aria-hidden="true" style="inline-size:2rem;block-size:2rem"><use href="assets/wayne-ui/icons.svg#wsu-book-open"/></svg>
+        <p>No saved course plans yet.</p>
+        <button class="wsu-btn wsu-btn--outline wsu-btn--sm" type="button">Create a plan</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================== Footer -->
+  <footer class="wsu-footer">
+    <div class="wsu-footer__inner">
+      <!-- Masked, so it takes the theme colour; the name lives on the element. -->
+      <div class="wsu-footer__mark" role="img" aria-label="Warrior Strong"></div>
+      <ul class="wsu-footer__links">
+        <li><a href="https://wayne.edu/">wayne.edu</a></li>
+        <li><a href="https://tech.wayne.edu/">Help Desk</a></li>
+        <li><a href="https://wayne.edu/accessibility/">Accessibility</a></li>
+        <li><a href="https://wayne.edu/privacy/">Privacy</a></li>
+      </ul>
+      <p class="wsu-footer__meta">&copy; 2026 Wayne State University</p>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>

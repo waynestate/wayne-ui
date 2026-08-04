@@ -1,0 +1,24 @@
+{
+  "name": "@waynestate/wayne-ui-example-vue-spa",
+  "version": "2.0.0",
+  "private": true,
+  "description": "WayneUI 2.0 as a Vite + Vue 3 single-page application. The internal application template and the publicly accessible one, as two routes.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/copy-assets.mjs",
+    "dev": "pnpm assets && vite",
+    "build": "pnpm assets && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@waynestate/wayne-ui-css": "workspace:*",
+    "@waynestate/wayne-ui-vue": "workspace:*",
+    "vue": "^3.5.22",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "vite": "^7.1.7"
+  }
+}

@@ -1,0 +1,466 @@
+/**
+ * Tier 1 chrome.
+ *
+ * These assertions are the contract between this package and
+ * @waynestate/wayne-ui-css: the class names, the ARIA that the stylesheet
+ * keys off (aria-current in particular), and the data attributes the shared
+ * runtime binds to. If any of them changes here without changing there, one of
+ * the four consumer paths stops matching the others.
+ */
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { auditComponent, mountInPage } from './helpers.js'
+
+import AppBar from '../src/components/AppBar.vue'
+import AppSearch from '../src/components/AppSearch.vue'
+import AppShell from '../src/components/AppShell.vue'
+import Breadcrumbs from '../src/components/Breadcrumbs.vue'
+import EnvRibbon from '../src/components/EnvRibbon.vue'
+import Footer from '../src/components/Footer.vue'
+import Icon from '../src/components/Icon.vue'
+import Masthead from '../src/components/Masthead.vue'
+import PageHeader from '../src/components/PageHeader.vue'
+import Sidebar from '../src/components/Sidebar.vue'
+import SidebarNav from '../src/components/SidebarNav.vue'
+import SkipLink from '../src/components/SkipLink.vue'
+import UniversityFooter from '../src/components/UniversityFooter.vue'
+
+describe('Icon', () => {
+  it('is decorative by default', () => {
+    const icon = mount(Icon, { props: { name: 'menu' } })
+    expect(icon.classes()).toContain('wsu-icon')
+    expect(icon.attributes('aria-hidden')).toBe('true')
+    expect(icon.attributes('role')).toBeUndefined()
+    expect(icon.find('use').attributes('href')).toBe('/assets/wayne-ui/icons.svg#wsu-menu')
+  })
+
+  it('becomes an image with a name when labelled', () => {
+    const icon = mount(Icon, { props: { name: 'search', label: 'Search' } })
+    expect(icon.attributes('aria-hidden')).toBeUndefined()
+    expect(icon.attributes('role')).toBe('img')
+    expect(icon.find('title').text()).toBe('Search')
+    expect(icon.attributes('aria-labelledby')).toBe(icon.find('title').attributes('id'))
+  })
+
+  it('reads the sprite location from provide()', () => {
+    const icon = mount(Icon, {
+      props: { name: 'menu' },
+      global: { provide: { [Symbol.for('wsu-icon-sprite')]: '/x.svg' } },
+    })
+    // The real key is a module-local Symbol, so this only checks the default
+    // survives an unrelated provide rather than being overwritten by one.
+    expect(icon.find('use').attributes('href')).toBe('/assets/wayne-ui/icons.svg#wsu-menu')
+  })
+})
+
+describe('SkipLink', () => {
+  it('points at the shell main region', () => {
+    const link = mount(SkipLink)
+    expect(link.classes()).toContain('wsu-skip-link')
+    expect(link.attributes('href')).toBe('#main')
+    expect(link.text()).toBe('Skip to main content')
+  })
+})
+
+describe('EnvRibbon', () => {
+  it('renders nothing in production', () => {
+    expect(mount(EnvRibbon, { props: { environment: 'production' } }).html()).toBe('<!--v-if-->')
+  })
+
+  it('states the environment in words, not just colour', () => {
+    const ribbon = mount(EnvRibbon, { props: { environment: 'Staging' } })
+    expect(ribbon.classes()).toContain('wsu-env-ribbon')
+    expect(ribbon.attributes('role')).toBe('status')
+    expect(ribbon.text()).toContain('Staging')
+  })
+})
+
+describe('AppBar', () => {
+  const props = {
+    variant: 'compact',
+    title: 'Course Registration',
+    mark: '/marks/wsu-shield.svg',
+    user: 'ee6515',
+    search: true,
+    nav: [
+      { label: 'Term', href: '/term', current: true },
+      { label: 'Catalog', href: '/catalog' },
+    ],
+  }
+
+  it('emits the compact bar markup from the static example', () => {
+    const bar = mountInPage(AppBar, { props })
+
+    expect(bar.classes()).toEqual(expect.arrayContaining(['wsu-app-bar', 'wsu-app-bar--compact']))
+    expect(bar.find('.wsu-app-bar__inner').exists()).toBe(true)
+    expect(bar.find('.wsu-app-bar__mark img').attributes('alt')).toBe('Wayne State University')
+    expect(bar.find('.wsu-app-bar__divider').attributes('aria-hidden')).toBe('true')
+    expect(bar.find('.wsu-app-bar__brand').text()).toBe('Course Registration')
+    expect(bar.find('.wsu-app-bar__end').exists()).toBe(true)
+    expect(bar.find('.wsu-app-bar__user').text()).toContain('ee6515')
+  })
+
+  it('marks the current nav item with aria-current, which is what the CSS styles', () => {
+    const bar = mountInPage(AppBar, { props })
+    const items = bar.findAll('.wsu-app-bar__item')
+
+    expect(items).toHaveLength(2)
+    expect(items[0].attributes('aria-current')).toBe('page')
+    expect(items[1].attributes('aria-current')).toBeUndefined()
+  })
+
+  it('wires the drawer and search through the shared runtime attributes', () => {
+    const bar = mountInPage(AppBar, { props })
+
+    expect(bar.find('[data-wsu-drawer-toggle]').attributes('data-wsu-drawer-toggle')).toBe(
+      'app-sidebar',
+    )
+    expect(bar.find('.wsu-app-bar__toggle--nav').text()).toContain('Open navigation menu')
+
+    const row = bar.find('.wsu-app-bar__search-row')
+    expect(row.attributes('hidden')).toBeDefined()
+    expect(bar.find('.wsu-app-bar__search-toggle').attributes('data-wsu-search-toggle')).toBe(
+      row.attributes('id'),
+    )
+  })
+
+  it('labels the theme toggle before the runtime has run', () => {
+    const bar = mountInPage(AppBar, { props })
+    const toggle = bar.find('[data-wsu-theme-toggle]')
+
+    expect(toggle.attributes('aria-label')).toMatch(/Switch to (light|dark) theme/)
+    expect(toggle.attributes('aria-pressed')).toMatch(/true|false/)
+  })
+
+  it('rests search as an expanding field beneath a masthead', () => {
+    const bar = mountInPage(AppBar, {
+      props: {
+        ...props,
+        variant: 'default',
+        searchVariant: 'expandable',
+        mark: '',
+        searchHint: 'Searches this catalog, not wayne.edu.',
+      },
+    })
+
+    expect(bar.classes()).not.toContain('wsu-app-bar--compact')
+
+    const form = bar.find('.wsu-app-bar__search')
+    expect(form.classes()).toContain('wsu-app-bar__search--expandable')
+    // The runtime owns the expand/collapse behaviour, keyed off this attribute.
+    expect(form.attributes('data-wsu-search-expand')).toBeDefined()
+    expect(form.find('.wsu-app-bar__search-trigger').text()).toContain('Search this application')
+
+    // Nothing to reveal below the bar, and no second icon button beside it.
+    expect(bar.find('.wsu-app-bar__search-row').exists()).toBe(false)
+    expect(bar.find('.wsu-app-bar__search-toggle').exists()).toBe(false)
+  })
+
+  it('has no accessibility violations', async () => {
+    expect(await auditComponent(AppBar, { props, host: 'div' })).toHaveNoViolations()
+  })
+})
+
+describe('AppSearch', () => {
+  it('is a named search landmark with a labelled field', () => {
+    const search = mountInPage(AppSearch, { props: { label: 'Search courses' } })
+    const form = search.find('form')
+
+    expect(form.classes()).toContain('wsu-app-bar__search')
+    expect(form.attributes('role')).toBe('search')
+
+    const input = search.find('input')
+    expect(input.classes()).toContain('wsu-app-bar__search-field')
+    expect(search.find('label').attributes('for')).toBe(input.attributes('id'))
+    expect(search.find('label').classes()).toContain('wsu-sr-only')
+  })
+
+  it('describes the keyboard shortcut in words and hides the glyph', () => {
+    const search = mountInPage(AppSearch, { props: { hotkey: true } })
+    const input = search.find('input')
+
+    expect(input.attributes('data-wsu-search-hotkey')).toBeDefined()
+    const hintId = input.attributes('aria-describedby')
+    expect(document.getElementById(hintId).textContent).toContain('Command or Control plus K')
+    expect(search.find('kbd').attributes('aria-hidden')).toBe('true')
+    expect(search.find('kbd').classes()).toContain('wsu-app-bar__search-hint')
+  })
+
+  it('emits its query when there is no form action to navigate to', async () => {
+    const search = mountInPage(AppSearch, { props: { modelValue: 'calculus' } })
+    await search.find('form').trigger('submit')
+    expect(search.emitted('submit')[0]).toEqual(['calculus'])
+  })
+
+  it('names the trigger and the field when it expands', () => {
+    const search = mountInPage(AppSearch, {
+      props: { expandable: true, hotkey: true, label: 'Search the course catalog' },
+    })
+
+    expect(search.classes()).toContain('wsu-app-bar__search--expandable')
+    // The trigger is the control while collapsed, so it carries the name too.
+    expect(search.find('.wsu-app-bar__search-trigger').text()).toBe('Search the course catalog')
+    // No glyph hint: there is nowhere to put it while the field is an icon.
+    expect(search.find('kbd').exists()).toBe(false)
+  })
+
+  it('has no accessibility violations', async () => {
+    expect(
+      await auditComponent(AppSearch, { props: { hotkey: true } }),
+    ).toHaveNoViolations()
+
+    expect(
+      await auditComponent(AppSearch, {
+        props: { expandable: true, hotkey: true, hint: 'Searches this catalog, not wayne.edu.' },
+      }),
+    ).toHaveNoViolations()
+  })
+})
+
+describe('Masthead', () => {
+  it('is a div, not a second banner landmark', () => {
+    const masthead = mountInPage(Masthead, { props: { links: [{ label: 'Login', href: '/in' }] } })
+    expect(masthead.element.tagName).toBe('DIV')
+    expect(masthead.classes()).toContain('wsu-masthead')
+    expect(masthead.find('.wsu-masthead__inner').exists()).toBe(true)
+    expect(masthead.find('.wsu-masthead__link').text()).toBe('Login')
+  })
+
+  it('is still a landmark, just not banner, so the wordmark and links are reachable', () => {
+    const masthead = mountInPage(Masthead, { props: { links: [{ label: 'Login', href: '/in' }] } })
+    expect(masthead.attributes('role')).toBe('region')
+    expect(masthead.attributes('aria-label')).toBeTruthy()
+    // Distinct from AppBar's own nav, which is labelled "Primary" by default.
+    expect(masthead.attributes('aria-label')).not.toBe('Primary')
+  })
+
+  it('seats the search submit inside the field wrapper', () => {
+    const masthead = mountInPage(Masthead, { props: { search: true } })
+    const form = masthead.find('.wsu-masthead__search')
+
+    expect(form.attributes('role')).toBe('search')
+    expect(form.find('.wsu-masthead__search-field').exists()).toBe(true)
+    // The wrapper owns the focus ring, so the button must be inside it.
+    expect(form.find('.wsu-btn').exists()).toBe(true)
+  })
+
+  it('has no accessibility violations', async () => {
+    expect(
+      await auditComponent(Masthead, {
+        props: { search: true, wordmark: '/wordmark.svg', links: [{ label: 'Login', href: '/in' }] },
+        host: 'div',
+      }),
+    ).toHaveNoViolations()
+  })
+})
+
+describe('Sidebar', () => {
+  it('is hidden in markup so its links are out of the tab order while collapsed', () => {
+    const sidebar = mountInPage(Sidebar, { props: { id: 'app-sidebar', label: 'Sections' } })
+    const nav = sidebar.find('nav')
+
+    expect(nav.classes()).toContain('wsu-sidebar')
+    expect(nav.attributes('hidden')).toBeDefined()
+    expect(nav.attributes('tabindex')).toBe('-1')
+    expect(nav.attributes('aria-label')).toBe('Sections')
+    expect(sidebar.find('.wsu-sidebar__inner').exists()).toBe(true)
+  })
+
+  it('pairs with a backdrop the runtime can toggle', () => {
+    const sidebar = mountInPage(Sidebar, { props: { id: 'app-sidebar' } })
+    const backdrop = sidebar.find('.wsu-drawer-backdrop')
+
+    expect(backdrop.attributes('data-wsu-drawer-backdrop')).toBe('app-sidebar')
+    expect(backdrop.attributes('hidden')).toBeDefined()
+    expect(sidebar.find('[data-wsu-drawer-close]').text()).toContain('Close navigation menu')
+  })
+
+  it('renders no primary-nav group when the slot is empty', () => {
+    const sidebar = mountInPage(Sidebar, { props: { id: 'app-sidebar' } })
+    expect(sidebar.find('.wsu-sidebar__primary-nav').exists()).toBe(false)
+  })
+
+  it('repeats the bar nav for the width at which the bar hides its own copy', () => {
+    const sidebar = mountInPage(Sidebar, {
+      props: { id: 'app-sidebar' },
+      slots: {
+        'primary-nav': '<li><a class="wsu-sidebar__link" href="/" aria-current="page">Term</a></li>',
+      },
+    })
+    const group = sidebar.find('.wsu-sidebar__primary-nav')
+    const list = group.find('.wsu-sidebar__list')
+
+    expect(group.exists()).toBe(true)
+    expect(list.attributes('aria-label')).toBe('Primary')
+    expect(list.find('[aria-current="page"]').text()).toBe('Term')
+  })
+})
+
+describe('SidebarNav', () => {
+  const items = [
+    { label: 'Select courses', href: '/courses', icon: 'clipboard-list', current: true },
+    {
+      label: 'My schedule',
+      href: '/schedule',
+      icon: 'calendar',
+      children: [{ label: 'Winter 2027', href: '/schedule/w27' }],
+    },
+  ]
+
+  it('names the list with a real heading rather than an aria-label string', () => {
+    const nav = mountInPage(SidebarNav, { props: { heading: 'Registration', items } })
+    const heading = nav.find('.wsu-sidebar__heading')
+    const list = nav.find('.wsu-sidebar__list')
+
+    expect(heading.text()).toBe('Registration')
+    expect(list.attributes('aria-labelledby')).toBe(heading.attributes('id'))
+  })
+
+  it('marks the current page and nests one level', () => {
+    const nav = mountInPage(SidebarNav, { props: { heading: 'Registration', items } })
+    const links = nav.findAll('.wsu-sidebar__link')
+
+    expect(links[0].attributes('aria-current')).toBe('page')
+    expect(links[1].attributes('aria-current')).toBeUndefined()
+    expect(nav.find('.wsu-sidebar__sublist').exists()).toBe(true)
+  })
+
+  it('has no accessibility violations', async () => {
+    expect(
+      await auditComponent(SidebarNav, { props: { heading: 'Registration', items }, host: 'nav' }),
+    ).toHaveNoViolations()
+  })
+})
+
+describe('Breadcrumbs', () => {
+  const items = [
+    { label: 'Home', href: '/' },
+    { label: 'Registration', href: '/registration' },
+    { label: 'Select courses', href: '/registration/courses' },
+  ]
+
+  it('ends in a non-link marked aria-current', () => {
+    const crumbs = mountInPage(Breadcrumbs, { props: { items } })
+
+    expect(crumbs.attributes('aria-label')).toBe('Breadcrumb')
+    expect(crumbs.findAll('.wsu-breadcrumbs__link')).toHaveLength(2)
+
+    const current = crumbs.find('[aria-current="page"]')
+    expect(current.element.tagName).toBe('SPAN')
+    expect(current.text()).toBe('Select courses')
+  })
+
+  it('hides its separators from assistive technology', () => {
+    const crumbs = mountInPage(Breadcrumbs, { props: { items } })
+    const separators = crumbs.findAll('.wsu-breadcrumbs__separator')
+
+    expect(separators).toHaveLength(2)
+    separators.forEach((separator) => expect(separator.attributes('aria-hidden')).toBe('true'))
+  })
+
+  it('has no accessibility violations', async () => {
+    expect(await auditComponent(Breadcrumbs, { props: { items } })).toHaveNoViolations()
+  })
+})
+
+describe('PageHeader', () => {
+  it('renders the title at the requested heading level', () => {
+    const header = mountInPage(PageHeader, {
+      props: { title: 'Select courses', subtitle: 'Winter 2027', level: 2 },
+    })
+
+    expect(header.classes()).toContain('wsu-page-header')
+    expect(header.find('h2').classes()).toContain('wsu-page-header__title')
+    // The subtitle is a description, not a rung in the heading outline.
+    expect(header.find('p').classes()).toContain('wsu-page-header__subtitle')
+  })
+
+  it('renders actions only when given', () => {
+    expect(mountInPage(PageHeader, { props: { title: 'x' } }).find('.wsu-page-header__actions').exists()).toBe(false)
+
+    const withActions = mountInPage(PageHeader, {
+      props: { title: 'x' },
+      slots: { actions: '<button type="button">Export</button>' },
+    })
+    expect(withActions.find('.wsu-page-header__actions').exists()).toBe(true)
+  })
+})
+
+describe('Footer', () => {
+  it('emits the internal-application footer contract', () => {
+    const footer = mountInPage(Footer, {
+      props: { mark: '/warrior-strong.svg', links: [{ label: 'wayne.edu', href: 'https://wayne.edu/' }] },
+    })
+
+    expect(footer.element.tagName).toBe('FOOTER')
+    expect(footer.classes()).toContain('wsu-footer')
+    expect(footer.find('.wsu-footer__inner').exists()).toBe(true)
+    expect(footer.find('.wsu-footer__mark img').exists()).toBe(true)
+    expect(footer.find('.wsu-footer__links a').text()).toBe('wayne.edu')
+    expect(footer.find('.wsu-footer__meta').text()).toContain('Wayne State University')
+  })
+})
+
+describe('UniversityFooter', () => {
+  const props = {
+    mark: '/wordmark-reverse.svg',
+    address: ['42 W. Warren Ave.', 'Detroit, MI 48202'],
+    columns: [{ heading: 'Resources', links: [{ label: 'Academica', href: 'https://academica.aws.wayne.edu/' }] }],
+  }
+
+  it('carries the obligations a public page must publish, by default', () => {
+    const footer = mountInPage(UniversityFooter, { props })
+    const legal = footer.findAll('.wsu-university-footer__legal a').map((a) => a.text())
+
+    expect(legal).toContain('Accessibility')
+    expect(legal).toContain('Notice of non-discrimination')
+  })
+
+  it('labels each link group with its visible heading', () => {
+    const footer = mountInPage(UniversityFooter, { props })
+    const heading = footer.find('.wsu-university-footer__heading')
+    const list = footer.find('.wsu-university-footer__list')
+
+    expect(heading.text()).toBe('Resources')
+    expect(list.attributes('aria-labelledby')).toBe(heading.attributes('id'))
+    expect(footer.find('address').classes()).toContain('wsu-university-footer__address')
+  })
+
+  it('has no accessibility violations', async () => {
+    expect(await auditComponent(UniversityFooter, { props, host: 'div' })).toHaveNoViolations()
+  })
+})
+
+describe('AppShell', () => {
+  it('lays out the four rows and gives main a focusable target for the skip link', () => {
+    const shell = mountInPage(AppShell, {
+      slots: {
+        bar: '<header class="wsu-app-bar"></header>',
+        sidebar: '<nav class="wsu-sidebar" aria-label="Sections"></nav>',
+        footer: '<footer class="wsu-footer"></footer>',
+        default: '<p>Content</p>',
+      },
+    })
+
+    expect(shell.classes()).toEqual(expect.arrayContaining(['wsu-shell', 'wsu-shell--sidebar']))
+    const main = shell.find('main')
+    expect(main.classes()).toContain('wsu-shell__main')
+    expect(main.attributes('id')).toBe('main')
+    expect(main.attributes('tabindex')).toBe('-1')
+    expect(shell.find('.wsu-shell__body').exists()).toBe(true)
+  })
+
+  it('drops the sidebar modifier when there is no sidebar slot', () => {
+    const shell = mountInPage(AppShell, { slots: { default: '<p>Content</p>' } })
+    expect(shell.classes()).not.toContain('wsu-shell--sidebar')
+  })
+
+  it('wraps content in a panel only when centred', () => {
+    const shell = mountInPage(AppShell, {
+      props: { centered: true, panel: true },
+      slots: { default: '<p>Sign in</p>' },
+    })
+    expect(shell.classes()).toContain('wsu-shell--centered')
+    expect(shell.find('.wsu-shell__panel').exists()).toBe(true)
+  })
+})

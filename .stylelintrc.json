@@ -1,0 +1,47 @@
+{
+  "extends": "stylelint-config-standard",
+  "ignoreFiles": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/vendor/**",
+    "**/assets/**",
+    "apps/examples/*/assets/**"
+  ],
+  "rules": {
+    "selector-class-pattern": null,
+    "no-descending-specificity": null,
+    "declaration-property-value-no-unknown": null,
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "plugin",
+          "theme",
+          "layer",
+          "starting-style",
+          "supports",
+          "apply",
+          "tailwind",
+          "utility",
+          "variant",
+          "source"
+        ]
+      }
+    ],
+    "comment-empty-line-before": null,
+    "declaration-empty-line-before": null,
+    "value-keyword-case": null,
+    "custom-property-empty-line-before": null,
+    "comment-whitespace-inside": null,
+    "media-feature-range-notation": null,
+    "alpha-value-notation": null,
+    "color-function-notation": null,
+    "property-no-vendor-prefix": null,
+    "selector-not-notation": null,
+    "import-notation": null,
+    "declaration-block-single-line-max-declarations": null,
+    "custom-property-pattern": null,
+    "number-max-precision": null,
+    "no-duplicate-selectors": null
+  }
+}

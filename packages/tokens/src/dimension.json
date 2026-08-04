@@ -1,0 +1,189 @@
+{
+  "$description": "Spacing, radii, sizing and elevation. Every length is expressed in rem so that browser font-size settings and the 200%/400% zoom requirements (WCAG 1.4.4) are honoured without component-level work.",
+  "space": {
+    "$type": "dimension",
+    "0": {
+      "$value": "0rem"
+    },
+    "px": {
+      "$value": "0.0625rem"
+    },
+    "1": {
+      "$value": "0.25rem"
+    },
+    "2": {
+      "$value": "0.5rem"
+    },
+    "3": {
+      "$value": "0.75rem"
+    },
+    "4": {
+      "$value": "1rem"
+    },
+    "5": {
+      "$value": "1.25rem"
+    },
+    "6": {
+      "$value": "1.5rem"
+    },
+    "8": {
+      "$value": "2rem"
+    },
+    "10": {
+      "$value": "2.5rem"
+    },
+    "12": {
+      "$value": "3rem"
+    },
+    "16": {
+      "$value": "4rem"
+    },
+    "20": {
+      "$value": "5rem"
+    },
+    "24": {
+      "$value": "6rem"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "none": {
+      "$value": "0rem"
+    },
+    "sm": {
+      "$value": "0.25rem"
+    },
+    "field": {
+      "$value": "0.375rem",
+      "$description": "Inputs, buttons, selects. Maps to daisyUI --radius-field and shadcn --radius."
+    },
+    "box": {
+      "$value": "0.75rem",
+      "$description": "Cards, modals, panels. Maps to daisyUI --radius-box."
+    },
+    "selector": {
+      "$value": "0.5rem",
+      "$description": "Checkboxes, toggles, menu items. Maps to daisyUI --radius-selector."
+    },
+    "full": {
+      "$value": "9999rem"
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "tap-min": {
+      "$value": "2.75rem",
+      "$description": "44px. WCAG 2.2 AA (2.5.8) requires 24px and AAA (2.5.5) requires 44px, and every interactive target in WayneUI meets the AAA figure. Applied as min-block-size/min-inline-size, not a fixed height, so controls still grow with content."
+    },
+    "tap-compact": {
+      "$value": "2.25rem",
+      "$description": "36px, for controls inside the application bar only.\n\nAn honest trade-off, stated rather than buried. WCAG 2.2 AA (2.5.8) requires 24px and this clears it by half again. The 44px AAA figure in tap-min remains the default everywhere else. The bar is the one place where density genuinely matters. A 44px search field fills the bar edge to edge, leaving it looking cramped and pushing the whole chrome taller on every page of the application. Nothing here is a pointer-only target: every bar control is also reachable by keyboard and by the shortcut."
+    },
+    "focus-ring-width": {
+      "$value": "0.1875rem",
+      "$description": "3px. WCAG 2.4.13 requires at least a 2px-thick perimeter; 3px keeps it visible at 400% zoom."
+    },
+    "focus-ring-offset": {
+      "$value": "0.125rem",
+      "$description": "2px gap between the control and its ring, so the ring contrasts with the control as well as the page."
+    },
+    "border-width": {
+      "$value": "0.0625rem"
+    },
+    "border-width-strong": {
+      "$value": "0.125rem"
+    },
+    "content-max": {
+      "$value": "75rem",
+      "$description": "1200px, deliberately the same as the official header's .wsuheaderwrap max-width. Application content has to line up with the university wordmark above it, and 1200px is the width every Wayne State public site already uses."
+    },
+    "gutter": {
+      "$value": "0.9375rem",
+      "$description": "15px, matching the official header's wrapper padding exactly. An almost-right gutter reads as a misalignment against the wordmark, so this is not rounded to 1rem."
+    },
+    "prose-max": {
+      "$value": "42rem",
+      "$description": "~70 characters. WCAG 1.4.8 (AAA) caps line length at 80."
+    },
+    "sidebar": {
+      "$value": "17rem"
+    },
+    "sidebar-collapsed": {
+      "$value": "4rem"
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "none": {
+      "$value": "none"
+    },
+    "sm": {
+      "$value": "0 1px 2px 0 rgb(16 18 18 / 0.06)"
+    },
+    "md": {
+      "$value": "0 2px 4px -1px rgb(16 18 18 / 0.08), 0 1px 2px -1px rgb(16 18 18 / 0.06)"
+    },
+    "lg": {
+      "$value": "0 8px 16px -4px rgb(16 18 18 / 0.10), 0 2px 4px -2px rgb(16 18 18 / 0.06)"
+    },
+    "overlay": {
+      "$value": "0 16px 40px -8px rgb(16 18 18 / 0.24)"
+    }
+  },
+  "breakpoint": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "20rem",
+      "$description": "320px, the WCAG 1.4.10 reflow floor. Nothing may scroll horizontally at or above this width."
+    },
+    "sm": {
+      "$value": "40rem"
+    },
+    "md": {
+      "$value": "48rem"
+    },
+    "lg": {
+      "$value": "64rem"
+    },
+    "xl": {
+      "$value": "80rem"
+    }
+  },
+  "duration": {
+    "$type": "duration",
+    "instant": {
+      "$value": "0ms"
+    },
+    "fast": {
+      "$value": "120ms"
+    },
+    "base": {
+      "$value": "200ms"
+    },
+    "slow": {
+      "$value": "320ms"
+    }
+  },
+  "z": {
+    "$type": "number",
+    "base": {
+      "$value": 0
+    },
+    "sticky": {
+      "$value": 100
+    },
+    "drawer": {
+      "$value": 200
+    },
+    "overlay": {
+      "$value": 300
+    },
+    "toast": {
+      "$value": 400
+    },
+    "skip-link": {
+      "$value": 500,
+      "$description": "Above everything. A skip link that renders behind the masthead fails 2.4.1 in practice."
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$description": "Type system. The Identity Style Guide names Stratium 1 Black for headlines and Lato for body copy, and calls Lato out as web-friendly and already in use on digital platforms. Stratium is proprietary and is not redistributed with this package, so --wsu-font-display resolves to Lato's heaviest weight until a web-licensed Stratium is dropped in. Swapping it is a one-token change and touches no component.",
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "display": {
+        "$value": ["Stratium 1", "Lato", "Lato Fallback", "Calibri", "Helvetica Neue", "Arial", "sans-serif"],
+        "$description": "Headlines. Falls through to Lato Black until Stratium is licensed for web."
+      },
+      "body": {
+        "$value": ["Lato", "Lato Fallback", "Calibri", "Helvetica Neue", "Arial", "sans-serif"]
+      },
+      "mono": {
+        "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "monospace"]
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "light": { "$value": 300 },
+      "regular": { "$value": 400 },
+      "bold": { "$value": 700 },
+      "black": { "$value": 900 }
+    },
+    "size": {
+      "$type": "dimension",
+      "$description": "rem throughout, never px, so that user font-size preferences and zoom scale the whole system (WCAG 1.4.4).",
+      "xs": { "$value": "0.75rem" },
+      "sm": { "$value": "0.875rem" },
+      "base": { "$value": "1rem", "$description": "16px at default settings. The 14px body size WayneUI 1.x inherited from Bootstrap 3 is not carried forward." },
+      "lg": { "$value": "1.125rem" },
+      "xl": { "$value": "1.25rem" },
+      "2xl": { "$value": "1.5rem" },
+      "3xl": { "$value": "1.875rem" },
+      "4xl": { "$value": "2.25rem" },
+      "5xl": { "$value": "3rem" }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "tight": { "$value": 1.2 },
+      "snug": { "$value": 1.35 },
+      "base": { "$value": 1.5, "$description": "WCAG 1.4.12 requires content to survive a user override of 1.5x line height; shipping 1.5 by default means that override is a no-op." },
+      "relaxed": { "$value": 1.75 }
+    },
+    "letterSpacing": {
+      "$type": "dimension",
+      "tight": { "$value": "-0.015em" },
+      "normal": { "$value": "0em" },
+      "wide": { "$value": "0.025em" },
+      "caps": { "$value": "0.06em" }
+    }
+  }
+}

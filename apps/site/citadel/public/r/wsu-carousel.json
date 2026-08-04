@@ -1,0 +1,26 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "wsu-carousel",
+  "type": "registry:component",
+  "title": "Carousel",
+  "description": "A set of slides, moved between with Previous, Next or a row of dots. Never advances on its own.",
+  "categories": [
+    "content",
+    "wayne-state"
+  ],
+  "dependencies": [
+    "@waynestate/wayne-ui-vue"
+  ],
+  "registryDependencies": [
+    "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
+  ],
+  "docs": "A one-file forward to Carousel in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+  "files": [
+    {
+      "path": "src/wsu/generated/WsuCarousel.vue",
+      "type": "registry:component",
+      "target": "components/wsu/WsuCarousel.vue",
+      "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Carousel lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Carousel } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Carousel } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Carousel v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Carousel>\n</template>\n"
+    }
+  ]
+}

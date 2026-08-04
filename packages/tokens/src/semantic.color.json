@@ -1,0 +1,858 @@
+{
+  "$description": "Layer 1, the only colour tokens components are allowed to reference. Each token that participates in a contrast requirement declares it inline under $extensions['wsu.contrast']; the test suite reads these declarations and fails the build if any pair drifts below its stated minimum. Changing a value here without satisfying its declared minimum will not merge.",
+  "semantic": {
+    "$type": "color",
+    "light": {
+      "$description": "Default theme. Applied at :root.",
+      "surface": {
+        "base": {
+          "$value": "{color.white}"
+        },
+        "sunken": {
+          "$value": "{color.neutral.50}"
+        },
+        "raised": {
+          "$value": "{color.white}"
+        },
+        "overlay": {
+          "$value": "{color.white}"
+        },
+        "inverse": {
+          "$value": "{color.neutral.900}"
+        }
+      },
+      "text": {
+        "base": {
+          "$value": "{color.neutral.900}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 7,
+                "note": "AAA body text"
+              },
+              {
+                "against": "semantic.light.surface.sunken",
+                "min": 7
+              },
+              {
+                "against": "semantic.light.surface.raised",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "muted": {
+          "$value": "{color.neutral.700}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 7,
+                "note": "muted is still body copy, held to AAA rather than AA"
+              },
+              {
+                "against": "semantic.light.surface.sunken",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "subtle": {
+          "$value": "{color.neutral.500}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 4.5,
+                "note": "AA. Captions and helper text only, never primary content"
+              }
+            ]
+          }
+        },
+        "on-inverse": {
+          "$value": "{color.neutral.100}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.inverse",
+                "min": 7
+              }
+            ]
+          }
+        }
+      },
+      "brand": {
+        "base": {
+          "$value": "{color.green.400}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 7,
+                "note": "used as link and icon colour"
+              },
+              {
+                "against": "semantic.light.brand.subtle",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "hover": {
+          "$value": "{color.green.500}"
+        },
+        "active": {
+          "$value": "{color.green.600}"
+        },
+        "subtle": {
+          "$value": "{color.green.25}",
+          "$description": "WayneUI's green-25 extension. The official ramp's lightest green is too dark to sit behind body copy at AAA."
+        },
+        "on": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.brand.base",
+                "min": 7
+              },
+              {
+                "against": "semantic.light.brand.hover",
+                "min": 7
+              }
+            ]
+          }
+        }
+      },
+      "accent": {
+        "base": {
+          "$value": "{color.gold.400}"
+        },
+        "subtle": {
+          "$value": "{color.gold.100}"
+        },
+        "on": {
+          "$value": "{color.neutral.950}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.accent.base",
+                "min": 7,
+                "note": "gold is 1.51:1 against white, so the foreground on gold is ALWAYS ink"
+              }
+            ]
+          }
+        }
+      },
+      "border": {
+        "base": {
+          "$value": "{color.neutral.300}",
+          "$description": "Decorative dividers only, exempt from 1.4.11."
+        },
+        "strong": {
+          "$value": "{color.neutral.500}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 3,
+                "note": "WCAG 1.4.11, the visible boundary of inputs and controls"
+              },
+              {
+                "against": "semantic.light.surface.sunken",
+                "min": 3
+              }
+            ]
+          }
+        },
+        "brand": {
+          "$value": "{color.green.400}",
+          "$description": "An accent border for chrome that wants to read as branded rather than neutral, e.g. wsu-browser--bordered and wsu-window--bordered. Never the default border colour: that stays border.strong, so an ordinary frame does not read as branded by accident.",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 3,
+                "note": "WCAG 1.4.11, the visible boundary of a bordered mockup frame"
+              },
+              {
+                "against": "semantic.light.surface.raised",
+                "min": 3
+              }
+            ]
+          }
+        }
+      },
+      "focus": {
+        "ring": {
+          "$value": "{color.green.400}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.focus.offset",
+                "min": 3,
+                "note": "WCAG 2.4.13, ring against its own offset"
+              },
+              {
+                "against": "semantic.light.surface.base",
+                "min": 3
+              }
+            ]
+          }
+        },
+        "offset": {
+          "$value": "{color.white}"
+        }
+      },
+      "chrome": {
+        "$description": "The university masthead and application bar are fixed identity. They stay WSU green in both themes rather than inverting, because they are the brand signature rather than page furniture, so these tokens hold identical values in light and dark, and are gated identically in both.",
+        "masthead": {
+          "$value": "{color.green.600}"
+        },
+        "masthead-text": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.chrome.masthead",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "masthead-muted": {
+          "$value": "{color.green.25}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.chrome.masthead",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "bar": {
+          "$value": "{color.green.400}"
+        },
+        "bar-hover": {
+          "$value": "{color.green.500}"
+        },
+        "bar-text": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.chrome.bar",
+                "min": 7
+              },
+              {
+                "against": "semantic.light.chrome.bar-hover",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "bar-muted": {
+          "$value": "{color.green.25}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.chrome.bar",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "on-chrome-focus": {
+          "$value": "{color.gold.300}",
+          "$description": "Focus ring used inside the green chrome. The page focus ring is PMS 561c, which is invisible against a PMS 561c bar.",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.chrome.bar",
+                "min": 3
+              },
+              {
+                "against": "semantic.light.chrome.masthead",
+                "min": 3
+              }
+            ]
+          }
+        },
+        "mark": {
+          "$value": "{color.green.400}",
+          "$description": "The monochrome Warrior Strong mark. It is rendered as a CSS mask rather than an <img>, precisely so it can take a token colour: an <img> has no parent colour to inherit, which is the same trap that left the wordmark dark-on-dark. PMS 561c on a light footer",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.sunken",
+                "min": 4.5,
+                "note": "a graphical object identifying the university. 1.4.11 asks 3:1, held higher"
+              }
+            ]
+          }
+        }
+      },
+      "mockup": {
+        "$description": "A phone's case, its screen and a terminal's panel are not the page's dark-mode surface: they stay the same colour whether the page around them is light or dark, the same way chrome.masthead above does not invert. Held identical in both themes and gated in both, so the parity is proven rather than assumed.",
+        "device": {
+          "$value": "{color.black}",
+          "$description": "The phone body. Real device plastic, not a themed surface."
+        },
+        "bezel": {
+          "$value": "{color.neutral.500}",
+          "$description": "The ring of material around the device body. Grey hardware, not a brand colour."
+        },
+        "panel": {
+          "$value": "{color.ink.975}",
+          "$description": "The terminal panel. Drawn from the ink family, WayneUI's own dark charcoal, rather than a flat black, so a terminal still reads as this product's dark rather than a generic box. Was ink.900, which is exactly semantic.dark.surface.base: the terminal has no border of its own to fall back on the way wsu-browser and wsu-window do, so an equal fill made the whole panel disappear against the dark theme page, leaving only a thin strip of monospace text with nothing visibly containing it. ink.975 sits below every dark-theme surface (900 the page, 950 sunken, 800 raised), the same reasoning mockup.screen below already applies against mockup.device."
+        },
+        "screen": {
+          "$value": "{color.neutral.900}",
+          "$description": "A phone's screen when it is showing default or placeholder content rather than a caller's own themed screenshot: an off device, a black mirror. Not color.black: that is the case's own colour (mockup.device above), and a screen painted the same flat black as the body it sits in erases the notch, which is drawn in mockup.device to read as a cutout in the screen. ink.900 was tried here too and rejected for a different reason: it is exactly semantic.dark.surface.base, so in the dark theme the screen stopped reading as a device and started reading as a hole showing the page behind it, the defect this token exists to fix, just in the other theme. neutral.900 sits apart from both: barely lighter than the case (1.12:1, the same near-black-on-black relationship daisyUI's own default phone example draws between its case and its screen, itself 1.17:1) and no theme's own surface."
+        },
+        "on": {
+          "$value": "{color.neutral.100}",
+          "$description": "Text on the terminal panel and the phone screen, proven separately against each: the panel is ink.900, the screen is neutral.900, and neutral.100 clears 7:1 against both.",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.mockup.panel",
+                "min": 7
+              },
+              {
+                "against": "semantic.light.mockup.screen",
+                "min": 7
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "danger": {
+          "$value": "{color.functional.danger.dark}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "danger-on": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.status.danger",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "success": {
+          "$value": "{color.functional.success.dark}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "success-on": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.status.success",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "warning": {
+          "$value": "{color.functional.warning.dark}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "warning-on": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.status.warning",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "info": {
+          "$value": "{color.functional.info.dark}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.surface.base",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "info-on": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.status.info",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "nonproduction": {
+          "$value": "{color.functional.nonproduction.dark}"
+        },
+        "nonproduction-on": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.light.status.nonproduction",
+                "min": 7
+              }
+            ]
+          }
+        }
+      }
+    },
+    "dark": {
+      "$description": "Applied at [data-theme='wsu-dark'] and .dark. Every pairing is held to the same minima as light. A value that passes light and fails dark fails the build.",
+      "surface": {
+        "base": {
+          "$value": "{color.ink.900}"
+        },
+        "sunken": {
+          "$value": "{color.ink.950}"
+        },
+        "raised": {
+          "$value": "{color.ink.800}"
+        },
+        "overlay": {
+          "$value": "{color.ink.800}"
+        },
+        "inverse": {
+          "$value": "{color.neutral.100}"
+        }
+      },
+      "text": {
+        "base": {
+          "$value": "{color.neutral.100}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 7
+              },
+              {
+                "against": "semantic.dark.surface.sunken",
+                "min": 7
+              },
+              {
+                "against": "semantic.dark.surface.raised",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "muted": {
+          "$value": "{color.neutral.300}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 7
+              },
+              {
+                "against": "semantic.dark.surface.raised",
+                "min": 4.5
+              }
+            ]
+          }
+        },
+        "subtle": {
+          "$value": "{color.neutral.400}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 4.5
+              }
+            ]
+          },
+          "$description": "Shifted one stop lighter than the light theme's equivalent. zinc-500 is 4.11:1 on the dark surface, which fails AA, and the official scale has no stop between 400 and 500 to reach for."
+        },
+        "on-inverse": {
+          "$value": "{color.ink.900}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.inverse",
+                "min": 7
+              }
+            ]
+          }
+        }
+      },
+      "brand": {
+        "$description": "In dark mode the brand flips: a filled brand button becomes a LIGHT green surface carrying dark ink. Keeping PMS 561c as a fill here would leave the control's own edge below 3:1 against the page (2.13:1), failing 1.4.11.",
+        "base": {
+          "$value": "{color.green.50}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 7
+              },
+              {
+                "against": "semantic.dark.surface.raised",
+                "min": 4.5
+              }
+            ]
+          }
+        },
+        "hover": {
+          "$value": "{color.green.25}"
+        },
+        "active": {
+          "$value": "{color.white}"
+        },
+        "subtle": {
+          "$value": "{color.green.800}"
+        },
+        "on": {
+          "$value": "{color.ink.950}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.brand.base",
+                "min": 7
+              },
+              {
+                "against": "semantic.dark.brand.hover",
+                "min": 7
+              }
+            ]
+          }
+        }
+      },
+      "accent": {
+        "base": {
+          "$value": "{color.gold.300}"
+        },
+        "subtle": {
+          "$value": "{color.gold.900}"
+        },
+        "on": {
+          "$value": "{color.ink.950}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.accent.base",
+                "min": 7
+              }
+            ]
+          }
+        }
+      },
+      "border": {
+        "base": {
+          "$value": "{color.ink.700}",
+          "$description": "Decorative dividers only."
+        },
+        "strong": {
+          "$value": "{color.neutral.400}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 3
+              },
+              {
+                "against": "semantic.dark.surface.raised",
+                "min": 3,
+                "note": "inputs sit on cards and popovers too, not only on the page"
+              }
+            ]
+          }
+        },
+        "brand": {
+          "$value": "{color.green.50}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 3,
+                "note": "WCAG 1.4.11, the visible boundary of a bordered mockup frame"
+              },
+              {
+                "against": "semantic.dark.surface.raised",
+                "min": 3
+              }
+            ]
+          }
+        }
+      },
+      "focus": {
+        "ring": {
+          "$value": "{color.gold.300}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.focus.offset",
+                "min": 3
+              },
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 3
+              }
+            ]
+          }
+        },
+        "offset": {
+          "$value": "{color.neutral.950}"
+        }
+      },
+      "chrome": {
+        "$description": "Identical to the light theme by design. See the note there. Gated separately so the parity is proven rather than assumed.",
+        "masthead": {
+          "$value": "{color.green.600}"
+        },
+        "masthead-text": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.chrome.masthead",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "masthead-muted": {
+          "$value": "{color.green.25}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.chrome.masthead",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "bar": {
+          "$value": "{color.green.400}"
+        },
+        "bar-hover": {
+          "$value": "{color.green.500}"
+        },
+        "bar-text": {
+          "$value": "{color.white}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.chrome.bar",
+                "min": 7
+              },
+              {
+                "against": "semantic.dark.chrome.bar-hover",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "bar-muted": {
+          "$value": "{color.green.25}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.chrome.bar",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "on-chrome-focus": {
+          "$value": "{color.gold.300}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.chrome.bar",
+                "min": 3
+              },
+              {
+                "against": "semantic.dark.chrome.masthead",
+                "min": 3
+              }
+            ]
+          }
+        },
+        "mark": {
+          "$value": "{color.white}",
+          "$description": "The Warrior Strong mark on a dark footer. It ships as two coloured SVGs swapped by theme rather than as one file tinted in CSS: an <img> has no parent colour to inherit, which is the trap that left the wordmark dark on dark. This token records the colour the reversed file is drawn in, which is the Identity Style Guide's reversed treatment.",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.sunken",
+                "min": 4.5,
+                "note": "a graphical object identifying the university. 1.4.11 asks 3:1, held higher"
+              }
+            ]
+          }
+        }
+      },
+      "mockup": {
+        "$description": "Identical to the light theme by design. See the note there.",
+        "device": {
+          "$value": "{color.black}"
+        },
+        "bezel": {
+          "$value": "{color.neutral.500}"
+        },
+        "panel": {
+          "$value": "{color.ink.975}"
+        },
+        "screen": {
+          "$value": "{color.neutral.900}"
+        },
+        "on": {
+          "$value": "{color.neutral.100}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.mockup.panel",
+                "min": 7
+              },
+              {
+                "against": "semantic.dark.mockup.screen",
+                "min": 7
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "danger": {
+          "$value": "{color.functional.danger.light}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "danger-on": {
+          "$value": "{color.ink.950}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.status.danger",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "success": {
+          "$value": "{color.functional.success.light}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "success-on": {
+          "$value": "{color.ink.950}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.status.success",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "warning": {
+          "$value": "{color.functional.warning.light}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "warning-on": {
+          "$value": "{color.ink.950}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.status.warning",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "info": {
+          "$value": "{color.functional.info.light}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.surface.base",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "info-on": {
+          "$value": "{color.ink.950}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.status.info",
+                "min": 7
+              }
+            ]
+          }
+        },
+        "nonproduction": {
+          "$value": "{color.functional.nonproduction.light}"
+        },
+        "nonproduction-on": {
+          "$value": "{color.ink.950}",
+          "$extensions": {
+            "wsu.contrast": [
+              {
+                "against": "semantic.dark.status.nonproduction",
+                "min": 7
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

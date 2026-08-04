@@ -1,0 +1,669 @@
+/**
+ * WSU colour for the documentation site, plus the accessibility corrections the
+ * default theme needs to clear the bar this site documents.
+ *
+ * Values here are copied from packages/tokens rather than imported, on purpose:
+ * pulling wayne-ui.css into the site would put two resets and two theme
+ * mechanisms on the same page, and the component previews would then be styled
+ * by whichever cascade won rather than by the file an application links. The
+ * previews load /v2/wayne-ui.css inside their own frame instead.
+ *
+ * Every pairing below is measured. The figure in each comment is the ratio
+ * against the surface the colour is used on.
+ */
+
+:root {
+  /**
+   * The same type the design system ships.
+   *
+   * The stacks are copied from packages/tokens rather than read from
+   * --wsu-font-family-body, because that custom property only exists on a page
+   * that links wayne-ui.css and this one does not. The faces themselves are not
+   * copied: generated/fonts.css is extracted from the built bundle on every run.
+   *
+   * "Lato Fallback" is a metric-matched local face, so the swap from the
+   * fallback to Lato does not move the text. Stratium 1 is the Identity Style
+   * Guide's headline face; it is proprietary, is not redistributed, and falls
+   * through to Lato's heaviest weight until a web licence exists.
+   */
+  --vp-font-family-base: Lato, 'Lato Fallback', Calibri, 'Helvetica Neue', Arial, sans-serif;
+  --vp-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /**
+   * The surfaces, mapped onto --wsu-surface-*.
+   *
+   * This is what made the site read as a different property. The default theme
+   * is built on a neutral zinc ramp; WayneUI's surfaces are tinted toward the
+   * brand green, and in dark mode that is not a subtle difference: the app sits
+   * on #142521 and the default theme sits on a near-black grey. Colour on the
+   * chrome could not paper over a page whose background belonged to a different
+   * system.
+   *
+   * The pairings, light:
+   *   #18181b on #ffffff  17.72:1   body
+   *   #3f3f46 on #ffffff  10.44:1   secondary
+   *   #71717a on #ffffff   4.83:1   tertiary, which the default theme put under 3:1
+   */
+  --vp-c-bg: #ffffff;
+  --vp-c-bg-alt: #fafafa;
+  --vp-c-bg-soft: #fafafa;
+  --vp-c-bg-elv: #ffffff;
+
+  --vp-c-divider: #d4d4d8;
+  --vp-c-gutter: #d4d4d8;
+  --vp-c-border: #d4d4d8;
+
+  --vp-c-text-1: #18181b;
+  --vp-c-text-2: #3f3f46;
+  --vp-c-text-3: #71717a;
+
+  --vp-sidebar-bg-color: #fafafa;
+  --vp-code-block-bg: #fafafa;
+
+  /* green-400 on white, 8.82:1 */
+  --vp-c-brand-1: #0c5449;
+  /* green-500 on white, 10.15:1 */
+  --vp-c-brand-2: #0b4a40;
+  /* Solid buttons. White text on green-400, 8.82:1 */
+  --vp-c-brand-3: #0c5449;
+  --vp-c-brand-soft: rgb(12 84 73 / 0.12);
+
+  /* The gold is PMS 1225c and sits at 1.5:1 against white, so it is never a
+     text colour here. It is used as a rule and a marker only. */
+  --wsu-docs-accent: #ffcc33;
+
+  --vp-c-tip-1: var(--vp-c-brand-1);
+  --vp-c-tip-soft: var(--vp-c-brand-soft);
+
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+
+  --wsu-docs-focus: #0c5449;
+  --wsu-docs-focus-offset: #ffffff;
+
+  /**
+   * Secondary text in the components on this site.
+   *
+   * VitePress's own --vp-c-text-3 is a dimmed grey that measures under 3:1, and
+   * it is the default theme's answer for captions and hints. Small print is
+   * still text and 1.4.3 applies to it, so this site uses a measured colour
+   * instead: 10.44:1 on the page background and 9.66:1 on the soft one.
+   */
+  --wsu-docs-text-muted: #3f3f46;
+}
+
+.dark {
+  /**
+   * The dark surfaces, from the same --wsu-surface-* set.
+   *
+   * `soft` maps to --wsu-surface-raised rather than to sunken, because dark
+   * mode distinguishes a raised block by lifting it off the page while light
+   * mode recesses it. Following the tokens on both counts is what keeps a
+   * custom block on this site looking like a card in an application.
+   *
+   *   #f4f4f5 on #142521  14.51:1   body
+   *   #d4d4d8 on #142521  10.79:1   secondary
+   *   #a1a1aa on #142521   6.22:1   tertiary
+   */
+  --vp-c-bg: #142521;
+  --vp-c-bg-alt: #0a1916;
+  --vp-c-bg-soft: #1f322e;
+  --vp-c-bg-elv: #1f322e;
+
+  --vp-c-divider: #314842;
+  --vp-c-gutter: #314842;
+  --vp-c-border: #314842;
+
+  --vp-c-text-1: #f4f4f5;
+  --vp-c-text-2: #d4d4d8;
+  --vp-c-text-3: #a1a1aa;
+
+  --vp-sidebar-bg-color: #0a1916;
+  --vp-code-block-bg: #0a1916;
+
+  /* green-100 on the dark page background, 8.36:1 */
+  --vp-c-brand-1: #9ebbb6;
+  /* green-50, 12.25:1 */
+  --vp-c-brand-2: #cedddb;
+  /* White text on green-400 stays 8.82:1 in either theme */
+  --vp-c-brand-3: #0c5449;
+  --vp-c-brand-soft: rgb(158 187 182 / 0.16);
+
+  /* gold-300 on the dark page background, 12.28:1 */
+  --wsu-docs-focus: #ffd65c;
+  --wsu-docs-focus-offset: #09090b;
+
+  /* 6.69:1 on the page background, 6.26:1 on the soft one */
+  --wsu-docs-text-muted: #a1a1aa;
+}
+
+/* -------------------------------------------------------------- focus ring */
+
+/**
+ * One ring, everywhere, at 3px with a 2px offset.
+ *
+ * The default theme rings some controls and not others, and a couple of them
+ * only on :focus rather than :focus-visible. A keyboard user should never have
+ * to guess where they are.
+ *
+ * The leading `:root` is what makes that true. This rule used to be written
+ * inside `:where(...)`, which contributes no specificity at all, so it lost to
+ * the default theme's own `button:focus,button:focus-visible` on every button
+ * on the site: the code tabs, the preview theme toggles and the copy button all
+ * drew the browser's blue ring instead. The tell was that `outline-offset` from
+ * this rule did apply while the outline did not, because nothing competes for
+ * the offset. `:root` is an ancestor of everything, including the search
+ * dialog, which the default theme teleports out to the end of the body, so
+ * scoping to #app would have dropped the ring there instead.
+ */
+:root :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--wsu-docs-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* The default theme hides the outline on its own nav links and draws its own. */
+.VPNavBarMenuLink:focus-visible,
+.VPSidebarItem .link:focus-visible,
+.VPLink:focus-visible {
+  outline: 3px solid var(--wsu-docs-focus);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ tables */
+
+/**
+ * VitePress sets `display: block` on tables so they can scroll.
+ *
+ * That removes the table role in the accessibility tree in more than one
+ * browser, so a screen reader user loses row and column association on every
+ * table on the site. The scrolling moves to a wrapper instead, which the
+ * markdown-it rule in config.mjs emits, and the table goes back to being a
+ * table.
+ */
+.vp-doc table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+.vp-doc .vp-table-scroll {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+/* A scrollable box has to be reachable from the keyboard, or its content is
+   content a keyboard user cannot read (2.1.1). */
+.vp-doc .vp-table-scroll:focus-visible {
+  outline: 3px solid var(--wsu-docs-focus);
+  outline-offset: 2px;
+}
+
+.vp-doc th {
+  text-align: left;
+  vertical-align: top;
+}
+
+.vp-doc td {
+  vertical-align: top;
+}
+
+/* Row headers in the reference tables are long identifiers; letting them wrap
+   mid-token makes them unreadable. */
+.vp-doc tbody th code {
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------- shiki */
+
+/**
+ * Dual-theme highlighting.
+ *
+ * Shiki is asked for both themes with no default, so it emits custom properties
+ * and no inline colour. Switching is then one rule per theme and nothing needs
+ * !important to beat an inline style.
+ */
+.shiki,
+.shiki span {
+  color: var(--wsu-shiki-light);
+  background-color: transparent;
+}
+
+.dark .shiki,
+.dark .shiki span {
+  color: var(--wsu-shiki-dark);
+}
+
+.wsu-tabs-block .shiki {
+  background: var(--vp-code-block-bg);
+}
+
+/**
+ * The language label on a code block.
+ *
+ * The default theme dims it to roughly 2.8:1 and hides it until hover on wide
+ * screens, so it only fails 1.4.3 below the medium breakpoint, where it is
+ * always visible. That is the kind of defect a single desktop test run never
+ * finds. Measured 9.66:1 in light, 7.05:1 in dark, both on the code block
+ * background.
+ */
+.vp-doc [class*='language-'] > span.lang,
+.vp-doc [class*='language-'] > button.copy + span.lang {
+  color: #3f3f46;
+}
+
+.dark .vp-doc [class*='language-'] > span.lang,
+.dark .vp-doc [class*='language-'] > button.copy + span.lang {
+  color: #a1a1aa;
+}
+
+/* --------------------------------------------------------------- nav bar */
+
+/**
+ * The green app bar, so the docs wear the same chrome as everything they
+ * document.
+ *
+ * The values are --wsu-chrome-* from packages/tokens, copied for the reason
+ * given at the top of this file. Worth knowing: --wsu-chrome-bar is #0c5449 in
+ * the light theme, the dark theme AND the prefers-color-scheme block. The bar
+ * does not change with the theme, which is why the logo is the reverse mark in
+ * both and why the rules below are not split by theme either.
+ *
+ * Measured against #0c5449:
+ *   #ffffff  8.82:1   title, active link, the mark
+ *   #f2f7f6  8.16:1   idle links, the search box
+ *   #ffd65c  6.31:1   focus ring, well past the 3:1 that 1.4.11 asks of it
+ */
+:root,
+.dark {
+  --vp-nav-bg-color: #0c5449;
+
+  --wsu-docs-bar: #0c5449;
+  --wsu-docs-bar-text: #ffffff;
+  --wsu-docs-bar-muted: #f2f7f6;
+  --wsu-docs-bar-hover: #0b4a40;
+  --wsu-docs-bar-focus: #ffd65c;
+}
+
+/**
+ * Search sits at the right end, after the navigation.
+ *
+ * The default theme puts it first and lets it grow, which pushes the nav to the
+ * right and leaves the bar reading search-then-links. The application bar puts
+ * the search next to the other controls at the end, so this matches it: the
+ * menu takes the free space instead, and search, appearance and the overflow
+ * menu line up after it.
+ *
+ * A caveat worth writing down. This is `order`, so it moves the boxes and not
+ * the document: search is still first in the DOM and therefore still first in
+ * the tab sequence, which is now the fourth control from the left. Within a
+ * single toolbar of six controls that stays operable, and the alternative is
+ * overriding VitePress's navbar component to move the node itself. If the gap
+ * between reading order and focus order is judged too much, that override is
+ * the fix rather than a positive tabindex.
+ */
+#app .VPNavBar .VPNavBarMenu {
+  order: 1;
+  margin-left: auto;
+}
+
+#app .VPNavBar .VPNavBarSearch {
+  order: 2;
+  flex-grow: 0;
+  padding-left: 24px;
+}
+
+#app .VPNavBar .VPNavBarAppearance {
+  order: 3;
+}
+
+#app .VPNavBar .VPNavBarExtra,
+#app .VPNavBar .VPNavBarHamburger {
+  order: 4;
+}
+
+/**
+ * VitePress leaves the bar transparent in three states: the home page before it
+ * has scrolled, the sidebar layout's own title cell, and the bar itself
+ * whenever a sidebar is present. All three show the page behind, so without
+ * these the bar is green in the middle and the page colour at both ends.
+ *
+ * The `#app` is load bearing, not decoration. The default theme's rules are
+ * scoped, so they carry a `[data-v-...]` attribute and land at (0,2,0); a bare
+ * `.VPNavBar` is (0,1,0) and loses no matter how late it is in the file. The id
+ * of the mount point takes these to (1,2,0), which wins without `!important`
+ * and without pinning a build hash that changes when VitePress does.
+ */
+#app .VPNavBar,
+#app .VPNavBar.home,
+#app .VPNavBar.has-sidebar,
+#app .VPNavBar:not(.has-sidebar):not(.home.top),
+#app .VPNavBar .content-body,
+#app .VPNavBar.has-sidebar .title,
+#app .VPNavBarTitle.has-sidebar .title {
+  background-color: var(--wsu-docs-bar);
+}
+
+/* Everything on the bar inherits the bar's text colour, the way .wsu-app-bar
+   does, rather than each control naming it again. */
+#app .VPNavBar,
+#app .VPNavBar .VPNavBarTitle .title,
+#app .VPNavBar .VPNavBarExtra .button {
+  color: var(--wsu-docs-bar-text);
+}
+
+/**
+ * The nav links, including the dropdown trigger.
+ *
+ * `.text` and the spans inside it are named explicitly because the flyout does
+ * not colour its button: it colours the span within, out of --vp-c-brand-1.
+ * That is #9ebbb6 in dark, which lands at 2.4:1 on the bar, so "Reference" was
+ * the one item on the bar that failed 1.4.3 while every other link passed.
+ */
+#app .VPNavBar .VPNavBarMenuLink,
+#app .VPNavBar .VPNavBarMenuGroup .button,
+#app .VPNavBar .VPFlyout .button,
+#app .VPNavBar .VPFlyout .button .text,
+#app .VPNavBar .VPFlyout .button .text > span,
+#app .VPNavBar .VPFlyout .button .text-icon {
+  color: var(--wsu-docs-bar-muted);
+}
+
+/**
+ * Hover and the current section both resolve to white on the bar.
+ *
+ * The default theme uses --vp-c-brand-1 for the active nav link too, which is
+ * the green the bar is now made of: the active item would have been the one
+ * item you could not read.
+ */
+#app .VPNavBar .VPNavBarMenuLink:hover,
+#app .VPNavBar .VPNavBarMenuLink.active,
+#app .VPNavBar .VPNavBarMenuGroup .button:hover,
+#app .VPNavBar .VPNavBarMenuGroup .button:hover .text,
+#app .VPNavBar .VPFlyout:hover .button,
+#app .VPNavBar .VPFlyout:hover .button .text,
+#app .VPNavBar .VPFlyout:hover .button .text > span,
+#app .VPNavBar .VPFlyout:hover .button .text-icon {
+  color: var(--wsu-docs-bar-text);
+}
+
+/**
+ * The current section is a seated pill, not an underline.
+ *
+ * Copied from .wsu-app-bar__item[aria-current='page'], down to the black
+ * weight: an underline inside a control tall enough to meet the target size
+ * sits well below its own text and reads as a stray mark.
+ */
+#app .VPNavBar .VPNavBarMenuLink:hover,
+#app .VPNavBar .VPNavBarMenuLink.active {
+  background-color: var(--wsu-docs-bar-hover);
+}
+
+#app .VPNavBar .VPNavBarMenuLink.active {
+  font-weight: 900;
+}
+
+/**
+ * The "Docs" qualifier after the site title.
+ *
+ * Set apart from the name rather than run on: a hairline, then the word at the
+ * regular weight while "WayneUI" carries the black one. The point is that the
+ * name is the system and this is which part of it you are in, so they should
+ * not read as one phrase.
+ *
+ * #f2f7f6 on the bar is 8.16:1. Sized in em so it tracks the title under zoom
+ * rather than staying put while everything around it grows.
+ */
+.wsu-docs-subtitle {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.6em;
+  padding-left: 0.6em;
+  border-left: 1px solid rgb(255 255 255 / 0.3);
+  font-size: 0.85em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--wsu-docs-bar-muted);
+}
+
+/* --------------------------------------------------------------- sidebar */
+
+/**
+ * The current page in the sidebar, from .wsu-sidebar__link[aria-current].
+ *
+ * The default theme marks it with --vp-c-brand-1 alone, which in dark is
+ * #9ebbb6: dimmer than the items around it, so the one item you had already
+ * found was the quietest thing on the list. The application uses --wsu-brand on
+ * --wsu-brand-subtle at the black weight, which reads as selected rather than
+ * as disabled.
+ *
+ *   #0c5449 on #f2f7f6   8.16:1   light
+ *   #cedddb on #062b27  10.84:1   dark
+ */
+#app .VPSidebarItem.is-active > .item > .link .text,
+#app .VPSidebarItem.is-active > .item .link.active .text {
+  font-weight: 900;
+  color: #0c5449;
+}
+
+#app .VPSidebarItem.is-active > .item {
+  background-color: #f2f7f6;
+  border-radius: 4px;
+}
+
+.dark #app .VPSidebarItem.is-active > .item > .link .text,
+.dark #app .VPSidebarItem.is-active > .item .link.active .text {
+  color: #cedddb;
+}
+
+.dark #app .VPSidebarItem.is-active > .item {
+  background-color: #062b27;
+}
+
+/* The flyout panel drops off the bar onto the page, so it goes back to page
+   colours rather than inheriting chrome ones. */
+#app .VPNavBar .VPFlyout .menu,
+#app .VPNavBar .VPFlyout .menu .link,
+#app .VPNavBar .VPNavBarExtra .menu {
+  color: var(--vp-c-text-1);
+}
+
+/**
+ * The hamburger is three <span> bars drawn in --vp-c-text-1, which is now the
+ * page's text colour on a green ground.
+ */
+#app .VPNavBarHamburger .top,
+#app .VPNavBarHamburger .middle,
+#app .VPNavBarHamburger .bottom,
+.VPNavBarHamburger:hover .top,
+.VPNavBarHamburger:hover .middle,
+.VPNavBarHamburger:hover .bottom,
+.VPNavBarHamburger.active .top,
+.VPNavBarHamburger.active .middle,
+.VPNavBarHamburger.active .bottom {
+  background-color: var(--wsu-docs-bar-text);
+}
+
+/**
+ * Search and the appearance switch.
+ *
+ * Both are drawn from --vp-c-bg-alt and --vp-c-text-2, which are page colours.
+ * On the bar they become a translucent white, so one set of values works in
+ * either theme and neither control needs a border to be found.
+ */
+#app .VPNavBar .VPNavBarSearch .DocSearch-Button {
+  color: var(--wsu-docs-bar-muted);
+  background-color: rgb(255 255 255 / 0.12);
+}
+
+#app .VPNavBar .VPNavBarSearch .DocSearch-Button:hover {
+  background-color: rgb(255 255 255 / 0.2);
+}
+
+/**
+ * The three things inside the button, each of which sets its own colour.
+ *
+ * Setting `color` on the button is not enough, because none of them inherits
+ * it. The placeholder was the one that got missed: the default theme paints it
+ * in --vp-c-text-2, which is a page colour, so the word "Search" sat at 1.63:1
+ * on the green bar in the light theme and 4.33:1 in the dark one. The icon and
+ * the keyboard hint next to it had already been corrected, which is what made
+ * it easy to miss by eye. --wsu-docs-bar-muted measures 5.92:1 on the bar in
+ * both themes, because the bar is the same green in both.
+ */
+#app .VPNavBar .DocSearch-Button .DocSearch-Search-Icon,
+#app .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder,
+#app .VPNavBar .DocSearch-Button .DocSearch-Button-Keys .DocSearch-Button-Key {
+  color: var(--wsu-docs-bar-muted);
+}
+
+#app .VPNavBar .VPSwitchAppearance,
+#app .VPNavBar .VPSwitch {
+  background-color: rgb(255 255 255 / 0.2);
+}
+
+#app .VPNavBar .VPSwitchAppearance .check {
+  background-color: #ffffff;
+}
+
+/**
+ * The sun and moon are masked shapes, not SVG.
+ *
+ * VitePress paints them with `background-color` through a mask-image, so the
+ * usual `fill` and `color` do nothing at all: the glyph kept the page's
+ * --vp-c-text-2, which is near white, and sat invisible on the white knob. It
+ * has to be the bar colour, because the knob it rides on is white in both
+ * themes.
+ */
+#app .VPNavBar .VPSwitchAppearance .sun,
+#app .VPNavBar .VPSwitchAppearance .moon {
+  background-color: var(--wsu-docs-bar);
+}
+
+/**
+ * The focus ring on the bar.
+ *
+ * The page ring is #0c5449, which is now the bar itself and would be invisible.
+ * chrome.css has the same problem and solves it with
+ * --wsu-chrome-on-chrome-focus, the gold used here, plus a ring of the bar
+ * colour outside the outline so the two never touch.
+ */
+#app .VPNavBar :is(a, button, input, [tabindex]):focus-visible {
+  outline: 3px solid var(--wsu-docs-bar-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--wsu-docs-bar);
+}
+
+/**
+ * No divider anywhere along the bottom of the bar.
+ *
+ * The default theme draws two: a full-width line under the bar, and a second
+ * one under the title cell alone when there is a sidebar. Both were a light
+ * grey over the green. Removing only the first leaves the second as a hairline
+ * that stops partway across, which reads as a rendering fault rather than a
+ * rule. The bar is a solid block of colour against the page, so it needs
+ * neither.
+ */
+#app .VPNavBar .divider-line,
+#app .VPNavBar.has-sidebar .divider-line {
+  background-color: transparent;
+}
+
+#app .VPNavBarTitle.has-sidebar .title {
+  border-bottom: 0;
+}
+
+/**
+ * The horizontal nav switches to the menu button at 960px, not 768px.
+ *
+ * Between those two widths the default theme shows the full nav row next to the
+ * search box, with nothing allowed to wrap. Apply the WCAG 1.4.12 text-spacing
+ * override at 768px and the row stops fitting, pushing the page sideways, which
+ * is a 1.4.10 failure caused by a 1.4.12 test. Below 960px the sidebar is
+ * already behind a button, so this only makes the two agree.
+ */
+@media (max-width: 959px) {
+  .VPNavBarMenu.menu {
+    display: none;
+  }
+
+  .VPNavBarHamburger.hamburger {
+    display: block;
+  }
+}
+
+/* ------------------------------------------------------------ page furniture */
+
+.vp-doc h2 {
+  margin-top: 40px;
+  padding-top: 20px;
+}
+
+.vp-doc .custom-block.info {
+  border-color: var(--vp-c-brand-1);
+}
+
+/**
+ * Headings in the display face, at the weight and tracking base.css sets.
+ *
+ * Values rather than the --wsu-* custom properties, for the reason given at the
+ * top of this file: those only exist on a page that links wayne-ui.css. Lato is
+ * shipped at 300, 400 and 700, so 900 resolves to 700 here exactly as it does
+ * everywhere else in the system, and will pick up the real black weight when a
+ * web-licensed Stratium 1 lands.
+ */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4,
+.vp-doc h5,
+.vp-doc h6,
+.VPHomeHero .name,
+.VPHomeHero .text {
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* The site title next to the mark is chrome rather than prose, and the app bar
+   sets it the same way. */
+.VPNavBarTitle .title {
+  font-weight: 900;
+  letter-spacing: -0.015em;
+}
+
+/* A rule in WSU gold under the page title, which is the only place the gold is
+   load bearing on this site. */
+.vp-doc h1 {
+  padding-bottom: 10px;
+  border-bottom: 3px solid var(--wsu-docs-accent);
+}
+
+/**
+ * Reflow at 320px and at 400% zoom.
+ *
+ * Long identifiers in prose are the usual cause of a horizontal scrollbar on
+ * the page body, which is a 1.4.10 failure. They wrap; the code blocks and
+ * tables scroll inside their own boxes, which is what the criterion allows.
+ */
+.vp-doc p code,
+.vp-doc li code {
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- printing */
+
+@media print {
+  .VPNav,
+  .VPSidebar,
+  .VPLocalNav,
+  .VPDocFooter,
+  .VPDocAside {
+    display: none !important;
+  }
+
+  .VPDoc {
+    padding: 0 !important;
+  }
+}

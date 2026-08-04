@@ -1,0 +1,27 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "wsu-sidebar",
+  "type": "registry:block",
+  "title": "WSU sidebar",
+  "description": "Section navigation, docked above the medium breakpoint, an overlay drawer below it, with the drawer genuinely removed from the tab order while closed.",
+  "categories": [
+    "chrome",
+    "navigation",
+    "wayne-state"
+  ],
+  "dependencies": [
+    "@waynestate/wayne-ui-vue"
+  ],
+  "registryDependencies": [
+    "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
+  ],
+  "docs": "The `id` must match the app bar's `drawer` prop; that one string is what ties the menu button to the drawer it opens. Pass `:link-as=\"RouterLink\"` to keep client-side navigation.",
+  "files": [
+    {
+      "path": "src/wsu/WsuSidebar.vue",
+      "type": "registry:component",
+      "target": "components/wsu/WsuSidebar.vue",
+      "content": "<script setup>\n/**\n * Section navigation, docked above the medium breakpoint and an overlay drawer\n * below it.\n *\n * Groups are data rather than markup so that the heading, the list and the\n * `aria-labelledby` that ties them together cannot be wired up wrongly by hand.\n * Each group is `{ heading, items }`, and each item is\n * `{ label, href, icon, current, children }`.\n *\n * `linkAs` is the reason this file is yours to own: an application with a\n * router passes `RouterLink` (or Inertia's `Link`) and keeps client-side\n * navigation, without the design system taking a dependency on either.\n */\nimport { Sidebar, SidebarNav } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  /** Must match WsuAppBar's `drawer`. */\n  id: { type: String, default: 'app-sidebar' },\n  /**\n   * Names the landmark. \"Sections\" or \"Filters\", never \"Navigation\". The role\n   * is already announced, so `aria-label=\"Navigation\"` produces \"Navigation\n   * navigation\".\n   */\n  label: { type: String, default: 'Sections' },\n  /** `[{ heading, items }]`. */\n  groups: { type: Array, default: () => [] },\n  /** e.g. `RouterLink` or Inertia's `Link`. Receives the href as `href`. */\n  linkAs: { type: [String, Object, Function], default: 'a' },\n})\n</script>\n\n<template>\n  <Sidebar :id=\"id\" :label=\"label\">\n    <slot>\n      <SidebarNav\n        v-for=\"group in groups\"\n        :key=\"group.heading\"\n        :heading=\"group.heading\"\n        :items=\"group.items\"\n        :link-as=\"linkAs\"\n      />\n    </slot>\n  </Sidebar>\n</template>\n"
+    }
+  ]
+}

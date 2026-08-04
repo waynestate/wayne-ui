@@ -1,0 +1,725 @@
+/**
+ * The showcase site's own stylesheet.
+ *
+ * Two rules govern everything below.
+ *
+ * First, this file never styles a `.wsu-*` class. Not once. If the site needs
+ * something a component does not do, the site gets its own class for it; it
+ * does not reach into a component it does not own. That is the same rule
+ * applications are given, and this site is an application.
+ *
+ * Second, it is unlayered on purpose. wayne-ui.css puts everything in
+ * `@layer wsu.base, wsu.components, wsu.chrome`, and unlayered CSS beats all
+ * of it, which is the behaviour a consumer expects and the reason there is no
+ * `!important` anywhere in here. Nothing in this file is fighting for
+ * specificity, because nothing in this file is competing.
+ *
+ * Everything is expressed in --wsu-* tokens. A site about a token system that
+ * hardcoded a colour would be making the argument against itself.
+ */
+
+@import '@waynestate/wayne-ui-css/dist/wayne-ui-official.css';
+
+/* ================================================================== brand */
+
+/**
+ * The WayneUI mark, beside the name, in the bar.
+ *
+ * A mask rather than an img, so the mark takes the bar's own text colour and
+ * stays legible when the theme changes. mark-mono.svg is drawn with
+ * currentColor for exactly this, but an img element resolves currentColor
+ * against its own document rather than the page's, so it would come out black
+ * on green. The same technique the Warrior Strong lockup in the footer uses.
+ *
+ * The class is the site's own. `.wsu-app-bar__brand` sits next to it on the
+ * same element and is not touched here.
+ */
+.site-brand {
+  display: inline-flex;
+  gap: var(--wsu-space-2);
+  align-items: center;
+}
+
+.site-brand__mark {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  /*
+   * An image rather than a mask. A mask carries one colour, which turned the
+   * gold tab white; the tab is gold in every variant of the mark.
+   */
+  object-fit: contain;
+}
+
+/* Decorative beside the word it accompanies, so it goes rather than fighting
+   the forced palette. */
+@media (forced-colors: active) {
+  .site-brand__mark {
+    display: none;
+  }
+}
+
+/* ================================================================= layout */
+
+.site-lede {
+  max-inline-size: 60ch;
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-lg);
+  line-height: var(--wsu-font-lineHeight-relaxed);
+}
+
+.site-section {
+  margin-block-start: var(--wsu-space-16);
+}
+
+.site-section > h2 {
+  margin-block-end: var(--wsu-space-2);
+}
+
+.site-section__lede {
+  max-inline-size: 65ch;
+  margin-block-end: var(--wsu-space-6);
+  color: var(--wsu-text-muted);
+}
+
+/**
+ * One grid for every card row on the site.
+ *
+ * auto-fit with a minimum rather than a column count, so it reflows at 320px
+ * and under a 400% zoom without a media query, which is what 1.4.10 is
+ * actually asking for.
+ */
+.site-grid {
+  display: grid;
+  gap: var(--wsu-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+
+.site-grid--wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+}
+
+.site-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wsu-space-6);
+}
+
+.site-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-3);
+  align-items: center;
+}
+
+/* =================================================================== hero */
+
+.site-hero {
+  padding-block: var(--wsu-space-12) var(--wsu-space-10);
+  border-block-end: var(--wsu-size-border-width) solid var(--wsu-border);
+}
+
+.site-hero__title {
+  max-inline-size: 20ch;
+  margin: 0;
+  font-family: var(--wsu-font-family-display);
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.5rem);
+  font-weight: var(--wsu-font-weight-black);
+  line-height: var(--wsu-font-lineHeight-tight);
+  letter-spacing: -0.02em;
+}
+
+.site-hero__lede {
+  max-inline-size: 58ch;
+  margin-block-start: var(--wsu-space-5);
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-lg);
+  line-height: var(--wsu-font-lineHeight-relaxed);
+}
+
+.site-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-3);
+  margin-block-start: var(--wsu-space-8);
+}
+
+/**
+ * The headline figures under the hero.
+ *
+ * A definition list, because that is what it is: a term and its value. A row
+ * of divs would read as five unrelated numbers to anyone not looking at it.
+ *
+ * align-items: start overrides the grid default of stretch. Grid stretches
+ * every item to the height of the tallest one in its row, and a caption that
+ * wraps to two lines is taller than one that does not. With stretch, the
+ * shorter items get extra room they do not ask for, and the column-reverse
+ * item below packs its content against that room's far edge, so the numbers
+ * land at different heights depending on how a caption happens to wrap. Start
+ * lets every item be only as tall as its own content, so all five numbers
+ * begin at the same line no matter how the captions wrap underneath them.
+ */
+.site-facts {
+  display: grid;
+  gap: var(--wsu-space-6) var(--wsu-space-8);
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  align-items: start;
+  margin: var(--wsu-space-10) 0 0;
+}
+
+.site-facts__item {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--wsu-space-1);
+}
+
+.site-facts dt {
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-sm);
+}
+
+.site-facts dd {
+  margin: 0;
+  font-family: var(--wsu-font-family-display);
+  font-size: var(--wsu-font-size-3xl);
+  font-weight: var(--wsu-font-weight-black);
+  line-height: var(--wsu-font-lineHeight-tight);
+}
+
+/* =================================================================== code */
+
+.site-code {
+  font-size: var(--wsu-font-size-sm);
+  line-height: var(--wsu-font-lineHeight-base);
+  tab-size: 2;
+}
+
+/**
+ * The pre is the scroll container, not the wrapper around it.
+ *
+ * Shiki puts tabindex="0" on the pre so a keyboard user can scroll a long
+ * line. Putting the overflow on an outer div instead would leave the focusable
+ * element and the scrollable element as two different things, and the scroll
+ * would only work with a pointer (2.1.1).
+ */
+.site-code pre {
+  overflow: auto;
+  max-block-size: 32rem;
+  margin: 0;
+  padding: var(--wsu-space-4);
+}
+
+.site-code code {
+  font-family: var(--wsu-font-family-mono);
+}
+
+/**
+ * Shiki writes both themes onto every token as custom properties and this
+ * picks between them, so the theme toggle recolours code with no JavaScript
+ * and no second highlight pass.
+ */
+.site-code .shiki,
+.site-code .shiki span {
+  color: var(--wsu-shiki-light);
+}
+
+[data-theme='wsu-dark'] .site-code .shiki,
+[data-theme='wsu-dark'] .site-code .shiki span {
+  color: var(--wsu-shiki-dark);
+}
+
+/**
+ * The border, radius and sunken surface used to live on .site-code alone.
+ * They moved up here so the head row and the code read as one box, and
+ * overflow is clipped so the head row's flat top corners never show past the
+ * rounded ones the box promises.
+ */
+.site-codeblock {
+  position: relative;
+  overflow: hidden;
+  border: var(--wsu-size-border-width) solid var(--wsu-border);
+  border-radius: var(--wsu-radius-box);
+  background-color: var(--wsu-surface-sunken);
+}
+
+/**
+ * A row the copy button lives in, in normal flow above the code rather than
+ * absolutely positioned over it. That is what keeps the button off the code
+ * at every width: an overlay sized to fit the word "Copy" would still land on
+ * the code once the label becomes "Press Control or Command C", and a
+ * horizontal scroll on the code never carries this row with it because it is
+ * not part of the scroll container.
+ */
+.site-codeblock__head {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--wsu-space-2);
+}
+
+.site-copied {
+  display: inline-flex;
+  gap: var(--wsu-space-1);
+  align-items: center;
+}
+
+/* ================================================================ gallery */
+
+.site-entry {
+  padding-block-start: var(--wsu-space-10);
+  border-block-start: var(--wsu-size-border-width) solid var(--wsu-border);
+  scroll-margin-block-start: calc(var(--wsu-app-bar-height, 3.5rem) + var(--wsu-space-4));
+}
+
+.site-entry:first-child {
+  padding-block-start: var(--wsu-space-4);
+  border-block-start: 0;
+}
+
+.site-entry__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-2) var(--wsu-space-3);
+  align-items: baseline;
+}
+
+.site-entry__title {
+  margin: 0;
+  font-size: var(--wsu-font-size-2xl);
+}
+
+.site-entry__summary {
+  max-inline-size: 70ch;
+  margin-block: var(--wsu-space-2) var(--wsu-space-5);
+  color: var(--wsu-text-muted);
+}
+
+/**
+ * The live component, on the page, in the site's own cascade.
+ *
+ * Deliberately not an iframe for anything that can be rendered inline. An
+ * iframe would make a broken component look fine here and break only in the
+ * application that pasted it, which is exactly the failure this site exists
+ * to make impossible.
+ */
+.site-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-3);
+  align-items: flex-start;
+  padding: var(--wsu-space-6);
+  border: var(--wsu-size-border-width) solid var(--wsu-border);
+  border-radius: var(--wsu-radius-box);
+  background-color: var(--wsu-surface);
+}
+
+/**
+ * The wrapper a compiled sample needs, taken back out of the layout.
+ *
+ * A runtime-compiled template needs a single root, so LivePreview wraps the
+ * sample in one. Left in the box that div would be the only flex or grid item,
+ * and a row of buttons or a grid of stats would collapse into one column
+ * inside it. display: contents removes the box without removing the element.
+ */
+.site-preview-root {
+  display: contents;
+}
+
+.site-preview--block {
+  display: block;
+}
+
+/**
+ * Except where the sample is a single block that should own the width. There
+ * the wrapper has to be a real box again, or the card, the table and the form
+ * field would each become a block-level child of the preview and lose the
+ * gap between them.
+ */
+.site-preview--block .site-preview-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wsu-space-4);
+}
+
+.site-preview--grid {
+  display: grid;
+  gap: var(--wsu-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+}
+
+/**
+ * Page-level chrome renders in its own document.
+ *
+ * A sticky bar and a fixed drawer are meaningless inside a 700px box, and
+ * faking them with position: static here would be this site's stylesheet
+ * lying about the design system's. So these get a real document with the real
+ * stylesheet and the real viewport, which is also what the template gallery
+ * does.
+ */
+.site-frame {
+  display: block;
+  inline-size: 100%;
+  border: var(--wsu-size-border-width) solid var(--wsu-border);
+  border-radius: var(--wsu-radius-box);
+  background-color: var(--wsu-surface);
+  color-scheme: normal;
+}
+
+.site-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-2);
+  margin-block-start: var(--wsu-space-4);
+}
+
+.site-notes {
+  max-inline-size: 75ch;
+  margin-block-start: var(--wsu-space-5);
+  padding-inline-start: var(--wsu-space-5);
+  color: var(--wsu-text-muted);
+}
+
+.site-notes li + li {
+  margin-block-start: var(--wsu-space-2);
+}
+
+.site-filter {
+  margin-block-end: var(--wsu-space-6);
+}
+
+.site-empty-filter {
+  padding-block: var(--wsu-space-10);
+}
+
+/* ================================================================= tokens */
+
+.site-swatches {
+  display: grid;
+  gap: var(--wsu-space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+}
+
+.site-swatch {
+  display: flex;
+  gap: var(--wsu-space-3);
+  align-items: center;
+  padding: var(--wsu-space-2);
+  border: var(--wsu-size-border-width) solid var(--wsu-border);
+  border-radius: var(--wsu-radius-field);
+}
+
+/**
+ * The chip has its own hairline border.
+ *
+ * Without it #FFFFFF on the light surface and #000000 on the dark one are
+ * invisible, which would be a swatch grid that cannot show two of the colours
+ * it exists to show. 1.4.11 asks for 3:1 on a graphical object that conveys
+ * information, and a colour sample is one.
+ */
+.site-swatch__chip {
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: var(--wsu-size-border-width) solid var(--wsu-border-strong);
+  border-radius: var(--wsu-radius-sm);
+}
+
+.site-swatch__text {
+  min-inline-size: 0;
+  font-size: var(--wsu-font-size-sm);
+}
+
+.site-swatch__name {
+  display: block;
+  font-family: var(--wsu-font-family-mono);
+  overflow-wrap: anywhere;
+}
+
+.site-swatch__value {
+  display: block;
+  color: var(--wsu-text-muted);
+  font-family: var(--wsu-font-family-mono);
+  text-transform: uppercase;
+}
+
+/**
+ * A second line inside a table cell.
+ *
+ * `.wsu-field__hint` is the right look but it is a paragraph rule, so used on
+ * a span in a cell it flows on the same line as the text above it and the two
+ * run together. The site gets its own class rather than adding a display rule
+ * to a component it does not own.
+ */
+.site-note {
+  display: block;
+  margin-block-start: var(--wsu-space-1);
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-sm);
+  font-weight: var(--wsu-font-weight-regular);
+}
+
+.site-ratio {
+  font-family: var(--wsu-font-family-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-pair {
+  display: inline-flex;
+  gap: var(--wsu-space-2);
+  align-items: center;
+}
+
+.site-pair__sample {
+  display: inline-flex;
+  min-inline-size: 3.25rem;
+  padding: var(--wsu-space-1) var(--wsu-space-2);
+  border: var(--wsu-size-border-width) solid var(--wsu-border-strong);
+  border-radius: var(--wsu-radius-sm);
+  font-size: var(--wsu-font-size-sm);
+  justify-content: center;
+}
+
+/* ========================================================== accessibility */
+
+.site-gate {
+  display: grid;
+  gap: var(--wsu-space-1);
+}
+
+.site-gate__figure {
+  font-family: var(--wsu-font-family-display);
+  font-size: var(--wsu-font-size-2xl);
+  font-weight: var(--wsu-font-weight-black);
+  line-height: var(--wsu-font-lineHeight-tight);
+}
+
+.site-matrix {
+  color: var(--wsu-text-muted);
+  font-family: var(--wsu-font-family-mono);
+  font-size: var(--wsu-font-size-sm);
+}
+
+/* ============================================================== templates */
+
+/*
+ * minmax(0, 1fr), not the implied auto track.
+ *
+ * A grid column sized `auto` is floored at the min-content width of everything
+ * in it, and the widest thing in here is a `.site-grid--wide` whose own
+ * `minmax(min(22rem, 100%), 1fr)` cannot resolve the percentage while it is
+ * being measured, so 22rem wins and the whole column is 335px inside a 290px
+ * page. Every item then stretches to that, and the preview frame hangs 30px
+ * past a 320px viewport. It only showed up under the 1.4.12 text-spacing
+ * override, which is what widened the row enough to trigger the measurement,
+ * and it is a layout fact no amount of reading the CSS reveals.
+ */
+.site-template {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wsu-space-4);
+}
+
+.site-template__frame {
+  display: block;
+  inline-size: 100%;
+  block-size: 42rem;
+  border: var(--wsu-size-border-width) solid var(--wsu-border);
+  border-radius: var(--wsu-radius-box);
+  background-color: var(--wsu-surface);
+  color-scheme: normal;
+}
+
+@media (max-width: 47.999rem) {
+  .site-template__frame {
+    block-size: 32rem;
+  }
+}
+
+/*
+ * The value column is minmax(0, 1fr) for the same reason, and the values are
+ * allowed to break mid-token.
+ *
+ * `1fr` carries an automatic minimum of min-content, so a value like
+ * `wsu-app-bar--compact, shield only` holds the column open at its longest
+ * word. At 320px under the text-spacing override that was 9px more than the
+ * page had, and the description list pushed the page sideways.
+ */
+.site-dl {
+  display: grid;
+  gap: var(--wsu-space-1) var(--wsu-space-4);
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+  font-size: var(--wsu-font-size-sm);
+}
+
+.site-dl dt {
+  color: var(--wsu-text-muted);
+}
+
+.site-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ================================================================== misc */
+
+.site-inline-code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--wsu-radius-sm);
+  background-color: var(--wsu-surface-sunken);
+  font-family: var(--wsu-font-family-mono);
+  font-size: 0.9em;
+}
+
+/**
+ * The one place the site draws attention to itself rather than to a component.
+ * Used where a page is reporting something the build measured and a reader
+ * should be able to find again.
+ */
+.site-callout {
+  max-inline-size: 75ch;
+  padding: var(--wsu-space-4) var(--wsu-space-5);
+  border-inline-start: 4px solid var(--wsu-border-brand);
+  border-radius: var(--wsu-radius-field);
+  background-color: var(--wsu-surface-sunken);
+}
+
+/**
+ * Space between anything a callout holds.
+ *
+ * Nothing in this stylesheet gives a paragraph a margin, because prose here
+ * normally sits inside a component that handles its own rhythm. A callout given
+ * more than one paragraph therefore ran them together into a single block with
+ * no gap at all, which only showed up the first time one was given four.
+ */
+.site-callout > * + * {
+  margin-block-start: var(--wsu-space-4);
+}
+
+.site-callout > :first-child {
+  margin-block-start: 0;
+}
+
+.site-callout > :last-child {
+  margin-block-end: 0;
+}
+
+/**
+ * A run of plain paragraphs.
+ *
+ * For a passage long enough that a callout would be the wrong shape: a callout
+ * is an aside beside the argument, and several hundred words is the argument.
+ * Measure is capped where a line stops being comfortable to track back from.
+ */
+.site-prose {
+  max-inline-size: 68ch;
+}
+
+/**
+ * What changed, as two columns rather than as a sentence.
+ *
+ * The facts that carry this argument are all comparisons, and a comparison
+ * buried in prose has to be held in the reader's head to work. Put side by
+ * side it does the work itself.
+ *
+ * A definition list would only describe half of this, since each row has two
+ * values rather than one, so it is a table: three columns, a row per thing
+ * that changed, and a real header row so the two sides are named once instead
+ * of repeated in every cell.
+ */
+/* Wider than the prose beside it, because three columns need more room than a
+   line of text does, but nowhere near the full page: left to stretch, the two
+   sides of the comparison end up far enough apart that the eye stops pairing
+   them and the table stops making its point. Fixed layout so the columns keep
+   these proportions rather than being sized by whichever cell happens to hold
+   the longest sentence. */
+.site-changed {
+  inline-size: 100%;
+  max-inline-size: 88ch;
+  margin-block-start: var(--wsu-space-8);
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.site-changed :is(th, td):nth-child(1) {
+  inline-size: 26%;
+}
+
+.site-changed :is(th, td):nth-child(2) {
+  inline-size: 37%;
+}
+
+.site-changed :is(th, td) {
+  padding: var(--wsu-space-3) var(--wsu-space-4) var(--wsu-space-3) 0;
+  text-align: start;
+  vertical-align: baseline;
+  border-block-end: 1px solid var(--wsu-border-subtle);
+}
+
+.site-changed thead th {
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-sm);
+  font-weight: var(--wsu-font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* The row label. Quieter than either value, because it is the question and the
+   two cells beside it are the answer. */
+.site-changed tbody th {
+  color: var(--wsu-text-muted);
+  font-weight: var(--wsu-font-weight-normal);
+}
+
+.site-changed__then {
+  color: var(--wsu-text-muted);
+}
+
+.site-changed__now {
+  color: var(--wsu-text);
+  font-weight: var(--wsu-font-weight-bold);
+}
+
+/* Below the drawer breakpoint a three column table cannot hold its shape, so
+   each row becomes a stacked block and the two sides are labelled in place. */
+@media (max-width: 47.999rem) {
+  .site-changed,
+  .site-changed tbody,
+  .site-changed tr,
+  .site-changed :is(th, td) {
+    display: block;
+    inline-size: auto;
+  }
+
+  .site-changed thead {
+    display: none;
+  }
+
+  .site-changed tr {
+    padding-block: var(--wsu-space-4);
+    border-block-end: 1px solid var(--wsu-border-subtle);
+  }
+
+  .site-changed :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .site-changed tbody th {
+    margin-block-end: var(--wsu-space-2);
+  }
+
+  .site-changed :is(.site-changed__then, .site-changed__now)::before {
+    content: attr(data-side) ': ';
+    color: var(--wsu-text-muted);
+    font-weight: var(--wsu-font-weight-normal);
+  }
+}
+
+.site-prose > * + * {
+  margin-block-start: var(--wsu-space-4);
+}
+
+.site-prose > :first-child {
+  margin-block-start: 0;
+}

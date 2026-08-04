@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- "testing" is not in wayne-ui.environment.production, so the
+             environment ribbon renders here as it does in development. It is
+             part of the markup contract for the internal template. -->
+        <env name="APP_ENV" value="testing"/>
+        <!-- A throwaway key so the suite runs without a .env. It signs nothing
+             that leaves this process. -->
+        <env name="APP_KEY" value="base64:YS/5KeH7sXUTDtL1pW93WJJq3YVo44KbaOBHWisT+qQ="/>
+        <!-- .env is not committed, so the suite sets the application name it
+             asserts on rather than falling back to the framework default. -->
+        <env name="APP_NAME" value="Course Registration"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+    </php>
+</phpunit>

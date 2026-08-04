@@ -1,0 +1,345 @@
+# WayneUI pipeline.
+#
+# Nothing in this file has ever executed. As of 2026-08-02 the instance still
+# provides no runners, so a pipeline pushed here sits at pending with no runner
+# to claim it: the lint jobs wait for one and everything downstream waits for
+# them. Shared and group runners are enabled on the project, which is not the
+# same as one existing, and the project's own runner list comes back empty.
+#
+# So read what follows as what will happen when a runner exists, not as
+# something protecting the branch now. `pnpm verify` runs the same gates in the
+# same order locally and is the only thing actually enforcing them.
+#
+# When a runner does arrive, expect the first few red jobs to be this file
+# being wrong rather than the branch. It has been kept correct for a long time
+# without anything ever proving it.
+#
+# The accessibility stages are gates, not reports. Nothing here is
+# allow_failure, and no job downgrades a violation to a warning. When this runs,
+# a regressed colour pair, component, example app, documentation page or
+# showcase page stops it.
+#
+# Publishing is manual by design. A published package version is effectively
+# permanent on npm and Packagist.
+#
+# There is no Pages job. The showcase and the documentation are one Citadel
+# application, deployed from the committed artefact under apps/site/citadel,
+# and this instance is not going to have Pages. See ADR-0013 for why the built
+# site is committed at all.
+
+stages:
+  - lint
+  - test
+  - build
+  - a11y
+  - publish
+
+default:
+  image: node:22-bookworm
+  interruptible: true
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+
+variables:
+  PNPM_STORE: .pnpm-store
+  # Pinned to the @playwright/test version in apps/a11y/package.json. An image
+  # whose browsers are newer than the client refuses to start, and one that is
+  # older renders slightly differently, which arrives as a wall of screenshot
+  # diffs rather than as the version mismatch it actually is.
+  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.62.1-noble
+
+.node:
+  before_script:
+    - corepack enable
+    - pnpm config set store-dir "$PNPM_STORE"
+    - pnpm install --frozen-lockfile
+
+# The accessibility suite drives all five example apps: the two static
+# templates, the raw-PHP pages, the built Vue SPA, and the Laravel applications
+# in both their Blade and Inertia forms. The Playwright image brings Node and the
+# browsers; PHP and Composer are installed because three of the five are PHP, and
+# gating only the JavaScript ones would leave the rest to be found in production.
+#
+# apps/a11y/prepare-examples.mjs does the rest: it builds the SPA and the Inertia
+# front end, installs each Laravel app's dependencies, generates its key and
+# publishes the stylesheet into its public directory. Every step is idempotent,
+# so it costs nothing on a repeat run and cannot be skipped by someone who did
+# not know it existed.
+.a11y:
+  image: $PLAYWRIGHT_IMAGE
+  before_script:
+    - >
+      apt-get update -qq && apt-get install -y -qq --no-install-recommends
+      php-cli php-xml php-mbstring php-curl php-sqlite3 php-zip unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - corepack enable
+    - pnpm config set store-dir "$PNPM_STORE"
+    - pnpm install --frozen-lockfile
+
+.php:
+  image: php:8.2-cli
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git unzip libzip-dev
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --no-interaction --prefer-dist
+
+lint:js:
+  stage: lint
+  extends: .node
+  script:
+    - pnpm lint
+
+# The two static templates are the source of truth for WayneUI markup. If they
+# change, every other consumer path needs the same change.
+lint:contract:
+  stage: lint
+  extends: .node
+  script:
+    - pnpm check:contract
+
+lint:php:
+  stage: lint
+  extends: .php
+  script:
+    - composer lint
+
+# The token contrast suite runs before anything else is built. Every colour
+# decision in the system is settled here, in both themes, or the build stops.
+test:tokens:
+  stage: test
+  extends: .node
+  script:
+    - pnpm --filter @waynestate/wayne-ui-tokens test
+
+test:vue:
+  stage: test
+  extends: .node
+  needs: ["test:tokens"]
+  script:
+    - pnpm --filter @waynestate/wayne-ui-vue test
+
+test:php:
+  stage: test
+  extends: .php
+  script:
+    - composer test
+
+build:packages:
+  stage: build
+  extends: .node
+  needs: ["test:tokens"]
+  script:
+    - pnpm build
+    # The static and raw-PHP examples hold their own copy of packages/css/dist,
+    # because being self-contained is the point of them. A copy goes stale by
+    # doing nothing, and the accessibility stage measures those copies, so a
+    # drift here would gate a stylesheet no consumer will ever receive.
+    - pnpm check:assets
+  artifacts:
+    paths:
+      - packages/*/dist
+    expire_in: 1 week
+
+# The showcase site, which is three gates wearing a build script.
+#
+# Its generators do not read about the packages, they run them. The component
+# gallery server-renders every sample against @waynestate/wayne-ui-vue and
+# renders the matching Blade sample through a real Blade compiler, then fails
+# if the two emit different classes, if a sample emits a class neither the
+# markup contract nor wayne-ui.css defines, or if a declared contrast pairing
+# misses its own minimum. So a green build here is a statement about the
+# packages, not about the site.
+#
+# PHP and Composer are installed for the same reason .a11y installs them: the
+# Blade half of the check is not optional, and a job that skipped it would
+# report green on half the evidence.
+#
+# The artefact is the deployment directory, not dist/. Citadel generates its
+# own Dockerfile and compose file on the host and clones an application
+# repository next to them, so what it needs from here is a document root, a
+# build script, a health check and a logs directory. The base image has no
+# Node, so the site cannot be compiled in the container.
+build:site:
+  stage: build
+  extends: .node
+  needs: ["build:packages"]
+  before_script:
+    - >
+      apt-get update -qq && apt-get install -y -qq --no-install-recommends
+      php-cli php-xml php-mbstring php-curl php-zip unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --no-interaction --prefer-dist
+    - corepack enable
+    - pnpm config set store-dir "$PNPM_STORE"
+    - pnpm install --frozen-lockfile
+  script:
+    - pnpm --filter @waynestate/wayne-ui-site build
+  artifacts:
+    paths:
+      - apps/site/citadel
+    expire_in: 1 week
+
+# The Blade and Inertia example apps' own PHP feature tests: real HTTP
+# responses checked against the markup contract (Blade), the shared Inertia
+# props (Inertia), and each application's own navigation and catalog
+# behaviour. Neither app's phpunit.xml is invoked by anything else; the root
+# suite in php/tests never touches a real HTTP response from either app.
+#
+# apps/a11y/prepare-examples.mjs does the Composer install, .env and key
+# generation these need, the same pretest step a11y:axe relies on, so this job
+# needs nothing beyond packages/*/dist either.
+test:examples:php:
+  stage: a11y
+  extends: .a11y
+  needs: ["build:packages"]
+  script:
+    - pnpm test:examples:php
+
+# axe-core across every example app, in both themes, at 320/768/1440, plus
+# reflow at 320, 200% and 400% zoom, the WCAG 1.4.12 text-spacing override,
+# target size with the spacing exception, the keyboard tab order and focus
+# indicator, and the drawer and search focus management.
+#
+# The example apps are prepared by the suite's own pretest step, so this job
+# needs nothing beyond packages/*/dist.
+a11y:axe:
+  stage: a11y
+  extends: .a11y
+  needs: ["build:packages"]
+  script:
+    - pnpm test:a11y
+  artifacts:
+    when: always
+    paths:
+      - playwright-report
+      - test-results
+    expire_in: 2 weeks
+
+# Lighthouse accessibility must score 100 on every page in both themes. It runs
+# in the Playwright image so the Chrome it drives is the same build the rest of
+# this stage used, rather than whatever the runner happens to have.
+a11y:lighthouse:
+  stage: a11y
+  extends: .a11y
+  needs: ["build:packages"]
+  script:
+    - pnpm test:lighthouse
+  artifacts:
+    when: always
+    paths:
+      - .lighthouseci
+    expire_in: 2 weeks
+
+# The masthead, app bar, sidebar and page header, in both themes at all three
+# viewports. Baselines are committed, so a difference fails and the diff image
+# is in the artifact for review.
+a11y:visual:
+  stage: a11y
+  extends: .a11y
+  needs: ["build:packages"]
+  script:
+    - pnpm test:visual
+  artifacts:
+    when: always
+    paths:
+      - playwright-report
+      - test-results
+    expire_in: 2 weeks
+
+# The documentation site, held to the bar it documents.
+#
+# It is the most-copied code in the project: a developer starting an
+# application reads a page here and pastes what they find. A docs site that
+# fails its own standard teaches the wrong markup to everyone who uses it.
+#
+# Separate from a11y:axe because that job gates the example applications and
+# needs no docs build. This one needs the site built first, and serves it on
+# port 4190 so the two never contend for a port.
+#
+# It serves the build under /docs, which is the path it is deployed at, and the
+# suite drives it there. A run against the origin root would load the showcase
+# site's pages instead and mostly pass.
+a11y:docs:
+  stage: a11y
+  extends: .a11y
+  needs: ["build:packages"]
+  script:
+    - pnpm --filter @waynestate/wayne-ui-docs build
+    - pnpm --filter @waynestate/wayne-ui-docs test:a11y
+    - pnpm --filter @waynestate/wayne-ui-docs test:lighthouse
+  artifacts:
+    when: always
+    paths:
+      - playwright-report
+      - test-results
+      - apps/docs/.lighthouseci
+    expire_in: 2 weeks
+
+# The showcase site, held to the bar it demonstrates.
+#
+# build:site proves it compiles. Nothing ran axe, reflow or a keyboard pass over
+# it, so the one page that exists to show the design system working was the only
+# surface in this repository with no accessibility gate, and a duplicate landmark
+# name sat on /components/ at every width and in both themes without anything
+# noticing.
+#
+# axe in both themes at 320, 768 and 1440, reflow at 320 with the drawer open and
+# closed, 200% and 400% zoom, the WCAG 1.4.12 text-spacing override, target size
+# with the 2.5.8 spacing exception, the tab order, the focus indicator and the
+# drawer's focus management. Same probes and same matrix as a11y:axe, pointed at
+# apps/site/dist.
+#
+# Separate from a11y:axe for the same reason a11y:docs is: that job drives the
+# five example applications and needs nothing built here, while this one builds
+# the showcase and serves it on port 4181, so the two never contend for a port.
+#
+# Composer runs here because the gallery generator renders each Blade sample
+# through a real Blade compiler before the site can be built. It is the same
+# reason build:site installs it.
+a11y:site:
+  stage: a11y
+  extends: .a11y
+  needs: ["build:packages"]
+  before_script:
+    - !reference [.a11y, before_script]
+    - composer install --no-interaction --prefer-dist
+  script:
+    - pnpm test:showcase
+  artifacts:
+    when: always
+    paths:
+      - playwright-report
+      - test-results
+    expire_in: 2 weeks
+
+publish:npm:
+  stage: publish
+  extends: .node
+  needs: ["a11y:axe", "a11y:lighthouse", "a11y:visual", "build:packages"]
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  script:
+    # GitLab's npm registry only resolves a scope matching a group path, and
+    # @waynestate is not a group here, so these publish to npm.
+    - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> .npmrc
+    - pnpm -r --filter=./packages/* publish --access public --no-git-checks
+
+# Packagist reads the tag from the repository, so there is nothing to upload.
+# The project must be reachable by Packagist for this to work.
+publish:composer:
+  stage: publish
+  image: curlimages/curl:latest
+  needs: ["test:php"]
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  script:
+    - >
+      curl --fail --silent --show-error --data tag="${CI_COMMIT_TAG}"
+      --header "Job-Token: ${CI_JOB_TOKEN}"
+      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/composer"

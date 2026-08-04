@@ -1,0 +1,25 @@
+{
+  "name": "@waynestate/wayne-ui-registry",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Wayne State University shadcn-vue registry. The WSU theme and the WSU chrome, installable with the shadcn-vue CLI.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "src",
+    "registry.json"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node build.mjs && vitest run"
+  },
+  "dependencies": {
+    "@waynestate/wayne-ui-css": "workspace:*",
+    "@waynestate/wayne-ui-tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  }
+}

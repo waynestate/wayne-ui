@@ -1,0 +1,215 @@
+/**
+ * Official Wayne State chrome adapter.
+ *
+ * WayneUI does not own the university masthead. It is maintained by the web
+ * team as @waynestate/wsuheader and @waynestate/wsufooter, the same components
+ * wayne.edu renders, and they are consumed here as npm dependencies rather
+ * than copied. WayneUI 1.x pasted a 2017 snapshot into a Blade template and
+ * never updated it; the official component has since moved on (its wrapper is
+ * `.wsuheaderwrap` now, 1.x still has `.wsuwrap`) and nobody noticed for nine
+ * years. Depending on the package makes that impossible.
+ *
+ * Nothing in this file forks the official markup or restyles its identity.
+ * Mostly it sits the official chrome correctly next to WayneUI layout and
+ * brings its focus indicator up to the standard the rest of this system holds,
+ * and both of those are additive.
+ *
+ * It is not additive throughout. The footer rule near the bottom pins a
+ * foreground colour the official stylesheet never set, because leaving it
+ * unset put its copyright line at 1.30:1 in dark theme. Each rule that
+ * overrides an official value carries the measurement that forced it, so the
+ * exception can be argued with rather than copied.
+ *
+ * Usage:
+ *   @import "@waynestate/wayne-ui-css";
+ *   @import "@waynestate/wayne-ui-css/official";
+ *
+ * Or, with no build step, link dist/wayne-ui-official.css, which is the normal
+ * bundle with the official header and footer already compiled in.
+ *
+ * Note this is pure CSS over the official components' own stylesheets. WayneUI
+ * is Tailwind-based throughout and does not use Zurb Foundation; the older
+ * waynestate/styleguide repository is Foundation 6 based and is deliberately not
+ * used anywhere in this project.
+ */
+
+@import "@waynestate/wsuheader/dist/header.css";
+@import "@waynestate/wsufooter/dist/footer.css";
+
+@layer wsu.chrome {
+  /**
+   * The official header is fixed identity and is intentionally NOT themed. It
+   * stays exactly as wayne.edu renders it in both light and dark, for the same
+   * reason the WayneUI masthead does: it is the university's signature, not
+   * the application's furniture.
+   */
+
+  /**
+   * The login label, on the paths that render the Vue component.
+   *
+   * The dependency disagrees with itself about what this span is called.
+   * `dist/header.html` calls it `wsuloginlabel` and `dist/header.css` hides
+   * that, so the static, raw-PHP and Blade paths, which consume that pair, are
+   * correct. `src/Header.vue` calls it `wsuhidesmall` and carries its own scoped
+   * rule for it, which does not reach the element once the component is built
+   * into a consuming application. Nothing then matches it, so below 755px the
+   * word "Login" paints in white on the masthead, on top of the person glyph it
+   * is supposed to be replacing, at 1:1 against its own background.
+   *
+   * Same treatment the dependency gives the other spelling: hidden from sight
+   * but not from a screen reader below 755px, revealed above it, where white on
+   * the dark green masthead is 12.6:1. The search span is already covered by the
+   * dependency's own `.wsusearchicon span` rule, and stays hidden at every width
+   * because the icon carries the meaning there.
+   *
+   * This is additive and changes no official colour, size or position. The real
+   * repair belongs upstream, where the two spellings should become one.
+   */
+  .wsuheader .wsuhidesmall {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  @media (min-width: 755px) {
+    .wsuheader .wsulogin .wsuhidesmall {
+      position: relative;
+      inline-size: auto;
+      block-size: auto;
+      margin: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+
+  /**
+   * Focus.
+   *
+   * The official stylesheet relies largely on the browser default ring, which
+   * against the dark green bar is thin and low-contrast. WayneUI applies its
+   * gold chrome ring here, measured at 8.43:1 against the header's gradient,
+   * comfortably past the 3:1 that 2.4.13 asks for. This is additive: no official
+   * colour, size or position is altered.
+   */
+  .wsuheader :is(a, button, input):focus-visible,
+  .wsufooter a:focus-visible {
+    outline: var(--wsu-size-focus-ring-width) solid var(--wsu-chrome-on-chrome-focus);
+    outline-offset: var(--wsu-size-focus-ring-offset);
+  }
+
+  .wsufooter a:focus-visible {
+    outline-color: var(--wsu-brand);
+  }
+
+  /**
+   * The official header ships its own box-sizing and font stack. Scope them so
+   * they cannot leak into the application below it: 1.x's copy applied a global
+   * `*` reset from inside the header partial, which quietly changed layout for
+   * every page that included it.
+   */
+  .wsuheader,
+  .wsufooter {
+    box-sizing: border-box;
+  }
+
+  .wsuheader *,
+  .wsufooter * {
+    box-sizing: inherit;
+  }
+
+  /**
+   * WayneUI's shell is a grid whose rows size to content. The official header
+   * is a block element with its own internal height, so it needs no help, but
+   * it must not be stretched by the grid, and its own max-width wrapper should
+   * line up with the application content beneath it.
+   */
+  .wsu-shell > .wsuheader,
+  .wsu-shell > .wsufooter {
+    grid-column: 1 / -1;
+  }
+
+  .wsuheader .wsuheaderwrap,
+  .wsufooter .wsuwrap {
+    max-width: var(--wsu-size-content-max);
+  }
+
+  /**
+   * The official header's gradient ends on PMS 561c, the exact colour of Wayne
+   * UI's application bar. Left alone the two merge into one indistinct slab.
+   * Every Wayne State public site renders the site navigation as a visibly
+   * separate darker band beneath the university header, so the bar steps one
+   * stop darker when it follows the official chrome.
+   *
+   * Scoped to the sibling relationship, so an internal application, where the
+   * bar sits under WayneUI's own darker masthead, is unaffected.
+   */
+  .wsuheader + .wsu-app-bar,
+  .wsuheader + * > .wsu-app-bar {
+    background-color: var(--wsu-chrome-bar-hover);
+  }
+
+  .wsuheader + .wsu-app-bar .wsu-app-bar__item[aria-current='page'] {
+    background-color: var(--wsu-chrome-bar);
+  }
+
+  /**
+   * The official footer is a light gradient with dark green links, designed for
+   * a light page. Left alone in dark mode it becomes a bright band under a dark
+   * document. Rather than restyle it, which would fork the identity, it is
+   * given a matching top border so the transition reads as deliberate.
+   */
+  [data-theme='wsu-dark'] .wsufooter,
+  .dark .wsufooter {
+    border-top: var(--wsu-size-border-width-strong) solid var(--wsu-chrome-bar);
+  }
+
+  /**
+   * The footer's own stylesheet pins a background but never a foreground, so
+   * its bare text nodes (the copyright line, not wrapped in an <a>) fall
+   * through to whatever colour the page around it is using. In dark theme
+   * that is --wsu-text, close to white, painted over the same light gradient
+   * the background rule above deliberately leaves alone: 1.30:1 against its
+   * darker stop, 1.64:1 against its lighter one. Links survive because
+   * `.wsufooter a` already sets its own colour; only unstyled text fails.
+   *
+   * axe reads `background-color` to catch exactly this class of failure, and
+   * a gradient computes as transparent there, so nothing here trips the
+   * automated gate. It only shows up on the rendered page.
+   *
+   * Pinned to the same green the footer already uses for its own links,
+   * #0C5449, rather than a new colour: 4.89:1 against the gradient's darker
+   * stop (#b1c5c2), 6.17:1 against its lighter one (#cbdbd9), both past the
+   * 4.5:1 this small print needs, and both stops checked because the text
+   * sits over the whole gradient, not just one end of it.
+   */
+  .wsufooter {
+    color: #0c5449;
+  }
+
+  /**
+   * A public application still sits under a 1200px university header, so its own
+   * body is constrained to match. Without this the sidebar and content run to
+   * the full viewport while the header above stops at 1200px, and the two read
+   * as unrelated bands.
+   */
+  .wsuheader ~ .wsu-shell__body,
+  .wsu-shell:has(.wsuheader) .wsu-shell__body {
+    inline-size: 100%;
+    max-inline-size: var(--wsu-size-content-max);
+    margin-inline: auto;
+  }
+
+  @media print {
+    .wsu-app-bar,
+    .wsu-env-ribbon {
+      display: none;
+    }
+  }
+}

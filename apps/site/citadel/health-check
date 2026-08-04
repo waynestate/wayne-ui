@@ -1,0 +1,34 @@
+#!/bin/sh
+# Exit 0 if the document root has something to serve, 1 otherwise.
+#
+# Resolves everything against its own location rather than the working
+# directory. Citadel runs it from the project root, where this directory is
+# several levels down, so paths written relative to the caller all miss and the
+# check fails for the wrong reason.
+set -e
+cd "$(dirname "$0")"
+test -r ./public/index.html
+test -r ./public/components/index.html
+test -r ./public/v2/wayne-ui.css
+test -r ./public/examples/index.html
+test -r ./public/docs/index.html
+test -r ./public/docs/guide/static-html/index.html
+
+# The documentation's 404 mapping. This one is checked because it went missing
+# for real: the file is written here but was never committed, so production
+# answered wrong documentation URLs with Apache's stock error page, unstyled and
+# with no way back, while every test passed.
+test -r ./public/docs/.htaccess
+
+# mod_headers must be loaded, or .htaccess silently drops every Cache-Control,
+# CORS and security header it sets. See CITADEL-HANDOFF.md at the repository
+# root.
+apache2ctl -M 2>/dev/null | grep -q headers_module
+
+# mod_dir must be loaded, or DirectoryIndex is not a directive Apache knows and
+# every page of this site is a directory with no index. Debian enables it by
+# default and the showcase site has relied on it since it first deployed, so
+# this is not the same bet mod_headers turned out to be. It is asserted anyway,
+# because "enabled by default" is what was assumed about mod_headers too, and
+# nothing else in this deployment would notice.
+apache2ctl -M 2>/dev/null | grep -q dir_module

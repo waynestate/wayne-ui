@@ -1,0 +1,27 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "wsu-breadcrumbs",
+  "type": "registry:block",
+  "title": "WSU breadcrumbs",
+  "description": "The breadcrumb trail. The last crumb is not a link, and the separators are aria-hidden icons rather than slash characters.",
+  "categories": [
+    "chrome",
+    "navigation",
+    "wayne-state"
+  ],
+  "dependencies": [
+    "@waynestate/wayne-ui-vue"
+  ],
+  "registryDependencies": [
+    "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
+  ],
+  "docs": "Edit this file if you would rather derive the trail from `route.matched` and a `meta.crumb` field than pass it in.",
+  "files": [
+    {
+      "path": "src/wsu/WsuBreadcrumbs.vue",
+      "type": "registry:component",
+      "target": "components/wsu/WsuBreadcrumbs.vue",
+      "content": "<script setup>\n/**\n * The breadcrumb trail.\n *\n * Copied into your project for one reason: where the trail comes from is an\n * application decision. A record page usually knows its own name before the\n * router does, so the trail is passed in here, and this is the file to edit if\n * you would rather derive it from `route.matched` and a `meta.crumb` field.\n *\n * Two accessibility details belong to the component and are not yours to\n * reimplement: the last crumb is a `<span aria-current=\"page\">` rather than a\n * link to the page you are already on, and the separators are `aria-hidden`\n * icons instead of \"/\" characters. WayneUI 1.x put the slash in the markup as\n * text, so every crumb was read out as \"Home slash Registration slash Select\n * courses\".\n */\nimport { Breadcrumbs } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  /** `[{ label, href }]`, root first. The last entry is the current page. */\n  items: { type: Array, default: () => [] },\n  /** Pass `RouterLink` to keep client-side navigation. */\n  linkAs: { type: [String, Object, Function], default: 'a' },\n  label: { type: String, default: 'Breadcrumb' },\n})\n</script>\n\n<template>\n  <Breadcrumbs :items=\"items\" :link-as=\"linkAs\" :label=\"label\" />\n</template>\n"
+    }
+  ]
+}

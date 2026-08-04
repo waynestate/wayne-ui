@@ -1,0 +1,28 @@
+{
+  "name": "@waynestate/wayne-ui-site",
+  "version": "2.0.0",
+  "private": true,
+  "description": "The WayneUI showcase site, and the documentation it serves at /docs. Built with WayneUI, so a defect in the design system is a defect on this page.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/copy-assets.mjs && node scripts/generate-tokens.mjs && node scripts/generate-gallery.mjs && node scripts/generate-gates.mjs",
+    "predev": "pnpm run generate",
+    "dev": "vite",
+    "prebuild": "pnpm run generate",
+    "build": "vite build && pnpm --filter @waynestate/wayne-ui-docs build && node scripts/pack-docs.mjs && node scripts/pack-citadel.mjs",
+    "preview": "vite preview --port 4180",
+    "serve": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@waynestate/wayne-ui-css": "workspace:*",
+    "@waynestate/wayne-ui-tokens": "workspace:*",
+    "@waynestate/wayne-ui-vue": "workspace:*",
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "shiki": "^1.29.2",
+    "vite": "^7.1.7"
+  }
+}

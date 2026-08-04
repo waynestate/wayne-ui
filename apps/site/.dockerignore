@@ -1,0 +1,16 @@
+# Only citadel/ is copied into the image. Everything else is source, build
+# input or dependencies, and sending it to the daemon just makes the build
+# slower and the cache less useful.
+node_modules
+dist
+public
+src
+scripts
+*.md
+package.json
+vite.config.js
+index.html
+components
+templates
+tokens
+accessibility

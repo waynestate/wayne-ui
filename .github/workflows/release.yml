@@ -1,0 +1,141 @@
+# Publish the three public packages to npm, authenticated by OIDC rather than
+# by a token that lives somewhere.
+#
+# WHY THIS EXISTS AT ALL, given that GitLab is where the work happens.
+#
+# npm is retiring the credential this project would otherwise need. Granular
+# access tokens with the 2FA bypass lost account and package management in
+# August 2026 and lose direct publishing around January 2027, after which they
+# can only stage a publish for a human to approve. Trusted publishing is the
+# replacement npm names, it needs an OIDC provider, and GitHub Actions is one.
+# GitLab could be one too, but this instance has no runners, which is the same
+# reason .gitlab-ci.yml's publish jobs have never run.
+#
+# So this repository is a release mirror. GitLab stays primary and Citadel keeps
+# deploying from it. A release is a squashed tree pushed here with its tag, and
+# that tag is what starts this.
+#
+# WHY pnpm PACKS AND npm PUBLISHES, which looks redundant and is not.
+#
+# packages/vue declares "@waynestate/wayne-ui-css": "workspace:*". That is a
+# pnpm protocol and npm cannot resolve it. pnpm rewrites it to a real version
+# when it packs, measured: the tarball's manifest reads "2.0.0". Publishing the
+# same package with npm directly would upload "workspace:*" as a dependency
+# specifier, and the result installs for nobody and cannot be replaced, only
+# deprecated.
+#
+# OIDC, meanwhile, is implemented in the npm CLI. So pnpm makes the tarball
+# correct and npm is what talks to the registry holding the OIDC token. Each
+# tool does the half it is actually good at.
+#
+# CONFIGURING THE OTHER END. Every package needs a trusted publisher added on
+# its own npm settings page, naming organisation waynestate, this repository,
+# and this file by name. A package that has not had one added is not published
+# by this workflow; it fails, which is the correct outcome rather than a silent
+# fallback to some other credential.
+
+name: Release to npm
+
+on:
+  push:
+    tags:
+      - 'v*'
+  # Kept so a failed release can be retried without inventing a tag. It builds
+  # and packs but refuses to publish, because publishing something that no tag
+  # names is how a version nobody can reproduce reaches the registry.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Pack and inspect without publishing'
+        type: boolean
+        default: true
+
+permissions:
+  # The whole point. Without this the runner cannot mint the OIDC token and npm
+  # falls back to looking for a credential that deliberately does not exist here.
+  id-token: write
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+
+      # OIDC support landed in npm 11.5.1. The Node image ships whatever it
+      # ships, so this is pinned rather than assumed: an older npm does not
+      # refuse the OIDC flow, it quietly looks for a token instead and fails
+      # with an authentication error that says nothing about the real cause.
+      - name: Use an npm new enough to speak OIDC
+        run: npm install -g npm@latest && npm --version
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      # The gates that can run without a browser. The browser suites live in
+      # GitLab against the deployed artefact and are not duplicated here; this
+      # is a publishing pipeline, not a second home for the test strategy.
+      - name: Test
+        run: pnpm test
+
+      - name: Check the tag matches what is about to be published
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          for pkg in tokens css vue; do
+            VERSION=$(node -p "require('./packages/$pkg/package.json').version")
+            if [ "$VERSION" != "$TAG" ]; then
+              echo "packages/$pkg is $VERSION but the tag says $TAG."
+              echo "A tag that disagrees with the manifest publishes a version"
+              echo "nobody can check out. Fix one of them and tag again."
+              exit 1
+            fi
+          done
+          echo "All three packages are $TAG."
+
+      - name: Pack with pnpm, so the workspace protocol becomes a real version
+        run: |
+          mkdir -p /tmp/tarballs
+          for pkg in tokens css vue; do
+            pnpm --filter "@waynestate/wayne-ui-$pkg" pack --pack-destination /tmp/tarballs
+          done
+          ls -la /tmp/tarballs
+
+      - name: Confirm no workspace protocol survived into a tarball
+        run: |
+          cd /tmp/tarballs
+          for t in *.tgz; do
+            if tar -xzOf "$t" package/package.json | grep -q 'workspace:'; then
+              echo "$t still carries a workspace: specifier. Publishing it would"
+              echo "upload a dependency npm cannot resolve. Stopping."
+              exit 1
+            fi
+          done
+          echo "Clean: every tarball names real versions."
+
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/') && inputs.dry_run != true
+        run: |
+          for t in /tmp/tarballs/*.tgz; do
+            npm publish "$t" --access public
+          done
+
+      - name: Report what would have been published
+        if: "!startsWith(github.ref, 'refs/tags/') || inputs.dry_run == true"
+        run: |
+          for t in /tmp/tarballs/*.tgz; do
+            echo "would publish: $(basename "$t")"
+            tar -xzOf "$t" package/package.json | node -p \
+              "const p=JSON.parse(require('fs').readFileSync(0,'utf8')); \`  \${p.name}@\${p.version}\`"
+          done

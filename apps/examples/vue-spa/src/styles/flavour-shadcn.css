@@ -1,0 +1,19 @@
+/**
+ * shadcn-vue flavour.
+ *
+ * Points every variable shadcn-vue components read (--background, --primary,
+ * --ring, --sidebar-*, --chart-*) at a WayneUI semantic token, so a component
+ * copied in from the shadcn-vue registry renders in WSU colours with no
+ * per-component edits, and follows the theme, because the aliases are live
+ * var() references rather than copied values.
+ *
+ * This file compiles on its own. The adapter's `@theme inline` block is inert
+ * without Tailwind, which is the state this example is in: it demonstrates the
+ * variable mapping, not the utilities. Add Tailwind v4 and the utilities
+ * (`bg-primary`, `text-muted-foreground`) start resolving too:
+ *
+ *   pnpm add -D tailwindcss @tailwindcss/vite
+ *   # then, above the import below:
+ *   @import "tailwindcss";
+ */
+@import "@waynestate/wayne-ui-css/shadcn";

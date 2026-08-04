@@ -1,0 +1,32 @@
+{
+  "name": "@waynestate/wayne-ui-tokens",
+  "version": "2.0.0",
+  "description": "Wayne State University design tokens. Brand colour, type, spacing and motion, with WCAG contrast requirements declared alongside the values.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/tokens.d.ts",
+      "default": "./dist/tokens.mjs"
+    },
+    "./css": "./dist/tokens.css",
+    "./scss": "./dist/tokens.scss",
+    "./json": "./dist/tokens.json",
+    "./contrast": "./src/contrast.mjs"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "pnpm build && vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

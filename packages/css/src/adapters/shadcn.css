@@ -1,0 +1,199 @@
+/**
+ * shadcn-vue adapter.
+ *
+ * shadcn-vue components read a fixed set of CSS variables (--background,
+ * --primary, --ring, --sidebar-*, and so on). This file points every one of them
+ * at a WayneUI semantic token, so components copied in from the shadcn-vue
+ * registry render in WSU colours with no per-component edits.
+ *
+ * Deliberately the same trick as the daisyUI adapter, in the other ecosystem's
+ * vocabulary. Both adapters are aliases over one semantic layer, which is what
+ * lets WayneUI ship a single set of WSU components rather than one per
+ * framework.
+ *
+ * Usage in an application stylesheet:
+ *
+ *   @import "tailwindcss";
+ *   @import "@waynestate/wayne-ui-css";
+ *   @import "@waynestate/wayne-ui-css/shadcn";
+ */
+
+:root {
+  --background: var(--wsu-surface);
+  --foreground: var(--wsu-text);
+
+  --card: var(--wsu-surface-raised);
+  --card-foreground: var(--wsu-text);
+  --popover: var(--wsu-surface-overlay);
+  --popover-foreground: var(--wsu-text);
+
+  --primary: var(--wsu-brand);
+  --primary-foreground: var(--wsu-on-brand);
+
+  --secondary: var(--wsu-surface-sunken);
+  --secondary-foreground: var(--wsu-text);
+
+  --muted: var(--wsu-surface-sunken);
+  --muted-foreground: var(--wsu-text-muted);
+
+  --accent: var(--wsu-accent);
+  --accent-foreground: var(--wsu-on-accent);
+
+  --destructive: var(--wsu-danger);
+  --destructive-foreground: var(--wsu-on-danger);
+
+  --border: var(--wsu-border);
+  --input: var(--wsu-border-strong);
+  --ring: var(--wsu-focus-ring);
+
+  --radius: var(--wsu-radius-field);
+
+  /* shadcn-vue's sidebar block. Mapped to the same tokens the WSU sidebar uses,
+     so a shadcn sidebar and a WayneUI sidebar are indistinguishable. */
+  --sidebar: var(--wsu-surface-sunken);
+  --sidebar-foreground: var(--wsu-text);
+  --sidebar-primary: var(--wsu-brand);
+  --sidebar-primary-foreground: var(--wsu-on-brand);
+  --sidebar-accent: var(--wsu-brand-subtle);
+  --sidebar-accent-foreground: var(--wsu-brand);
+  --sidebar-border: var(--wsu-border);
+  --sidebar-ring: var(--wsu-focus-ring);
+
+  /**
+   * Chart series.
+   *
+   * Ordered so that adjacent series differ in lightness as well as hue: a
+   * categorical palette separated by hue alone is unreadable to a viewer with
+   * colour vision deficiency, and charts have no aria-current to fall back on.
+   * Series should still carry direct labels rather than relying on a legend.
+   */
+  --chart-1: var(--wsu-green-700);
+  --chart-2: var(--wsu-gold-500);
+  --chart-3: var(--wsu-green-400);
+  --chart-4: var(--wsu-gold-800);
+  --chart-5: var(--wsu-green-900);
+}
+
+/**
+ * Dark theme. The variable names are identical: only the --wsu-* tokens they
+ * alias change, and those are redefined by the token layer under both
+ * [data-theme='wsu-dark'] and .dark.
+ *
+ * Every variable set under :root above is restated here, not left to
+ * inherit. The shadcn-vue CLI merges this file's :root block into a
+ * consuming project's own :root, and this file's dark block into that
+ * project's own .dark: it merges by selector, not by cascade. A variable
+ * declared only under :root never reaches the project's .dark block, so the
+ * project's own default for it would win in dark theme even though the alias
+ * it points at (--wsu-brand and so on) does change. See qa/adapters/
+ * shadcn-dark.md for the reproduction that found this.
+ */
+[data-theme='wsu-dark'],
+.dark {
+  --background: var(--wsu-surface);
+  --foreground: var(--wsu-text);
+
+  --card: var(--wsu-surface-raised);
+  --card-foreground: var(--wsu-text);
+  --popover: var(--wsu-surface-overlay);
+  --popover-foreground: var(--wsu-text);
+
+  --primary: var(--wsu-brand);
+  --primary-foreground: var(--wsu-on-brand);
+
+  --secondary: var(--wsu-surface-sunken);
+  --secondary-foreground: var(--wsu-text);
+
+  --muted: var(--wsu-surface-sunken);
+  --muted-foreground: var(--wsu-text-muted);
+
+  --accent: var(--wsu-accent);
+  --accent-foreground: var(--wsu-on-accent);
+
+  --destructive: var(--wsu-danger);
+  --destructive-foreground: var(--wsu-on-danger);
+
+  --border: var(--wsu-border);
+  --input: var(--wsu-border-strong);
+  --ring: var(--wsu-focus-ring);
+
+  --radius: var(--wsu-radius-field);
+
+  --sidebar: var(--wsu-surface-sunken);
+  --sidebar-foreground: var(--wsu-text);
+  --sidebar-primary: var(--wsu-brand);
+  --sidebar-primary-foreground: var(--wsu-on-brand);
+  --sidebar-accent: var(--wsu-brand-subtle);
+  --sidebar-accent-foreground: var(--wsu-brand);
+  --sidebar-border: var(--wsu-border);
+  --sidebar-ring: var(--wsu-focus-ring);
+
+  --chart-1: var(--wsu-green-300);
+  --chart-2: var(--wsu-gold-300);
+  --chart-3: var(--wsu-green-500);
+  --chart-4: var(--wsu-gold-500);
+  --chart-5: var(--wsu-green-100);
+}
+
+/**
+ * Bridge into Tailwind v4's theme so utilities such as `bg-primary` and
+ * `text-muted-foreground` resolve. `@theme inline` is required rather than
+ * `@theme`, so the utilities reference the variables live instead of baking in
+ * whatever value they held at build time: without it, the dark theme would not
+ * switch.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-sans: var(--wsu-font-family-body);
+  --font-display: var(--wsu-font-family-display);
+  --font-mono: var(--wsu-font-family-mono);
+
+  --radius-sm: calc(var(--wsu-radius-field) * 0.6);
+  --radius-md: var(--wsu-radius-field);
+  --radius-lg: var(--wsu-radius-box);
+}
+
+/**
+ * shadcn-vue's default ring is a 1px outline plus a 3px translucent halo. That
+ * is thinner than 2.4.13 requires and its contrast depends on whatever sits
+ * behind it. WayneUI's single focus treatment replaces it.
+ */
+@layer components {
+  [data-slot]:focus-visible {
+    outline: var(--wsu-size-focus-ring-width) solid var(--wsu-focus-ring);
+    outline-offset: var(--wsu-size-focus-ring-offset);
+    box-shadow: none;
+  }
+}

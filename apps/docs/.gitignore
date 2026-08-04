@@ -1,0 +1,20 @@
+# Copied from packages/css/dist, packages/registry/dist and brand/ by
+# scripts/collect-assets.mjs on every dev and build run.
+public/v2/
+public/r/
+public/brand/
+.vitepress/theme/generated/
+
+# Generated from the data module and from the root MIGRATING.md.
+components/*.md
+!components/index.md
+migrating.md
+
+# VitePress
+cache/
+.vitepress/cache/
+.vitepress/dist/
+
+# Written by scripts/lighthouse.mjs
+lighthouserc.json
+.lighthouseci/

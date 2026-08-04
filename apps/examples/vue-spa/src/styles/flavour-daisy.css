@@ -1,0 +1,26 @@
+/**
+ * daisyUI flavour.
+ *
+ * Registers "wsu" and "wsu-dark" as daisyUI themes whose colours are aliases of
+ * the same semantic layer the shadcn flavour uses. `<button class="btn
+ * btn-primary">` then comes out in PMS 561c, and a daisyUI card sits on the
+ * same surface as a WSU page header, without daisyUI knowing anything about
+ * Wayne State.
+ *
+ * Unlike the shadcn flavour this one does NOT compile on its own: `@plugin` is
+ * a Tailwind v4 directive, and daisyUI has to be installed for it to resolve.
+ * That is why the shadcn flavour is the one wired up by default. Swapping the
+ * import in app.css without doing the two steps below is a build error, not a
+ * no-op, and it is better to say so here than to let someone discover it.
+ *
+ *   pnpm add -D tailwindcss @tailwindcss/vite daisyui
+ *
+ * Then add the Tailwind plugin to vite.config.js and uncomment the two lines
+ * below. Ordering matters: daisyUI's themes have to be registered before the
+ * WayneUI bundle in app.css, or its base layer wins over the WSU chrome.
+ */
+
+/* @import "tailwindcss"; */
+/* @plugin "daisyui" { themes: wsu --default, wsu-dark; } */
+
+@import "@waynestate/wayne-ui-css/daisy";

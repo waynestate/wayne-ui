@@ -1,0 +1,332 @@
+/**
+ * WayneUI base layer.
+ *
+ * A small, opinionated reset plus the accessibility primitives that every
+ * consumer path depends on. This file assumes tokens.css is already loaded and
+ * references only semantic (--wsu-*) tokens, never a raw ramp value.
+ *
+ * Everything here is expressed in rem and in logical properties, so that zoom,
+ * user font sizing, text-spacing overrides and right-to-left all work without
+ * per-component effort.
+ */
+
+/* -------------------------------------------------------------- 1. Reset */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  /* Never set a px font-size on :root: it breaks the user's browser setting,
+     which is the most common real-world accessibility need there is. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  tab-size: 4;
+  scroll-padding-block-start: 6rem; /* clears the sticky app bar on anchor jumps */
+}
+
+body {
+  min-block-size: 100svb;
+  margin: 0;
+  font-family: var(--wsu-font-family-body);
+  font-size: var(--wsu-font-size-base);
+  font-weight: var(--wsu-font-weight-regular);
+  line-height: var(--wsu-font-lineHeight-base);
+  color: var(--wsu-text);
+  background-color: var(--wsu-surface);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+/**
+ * The UA stylesheet's `[hidden] { display: none }` only applies to HTML
+ * elements, so a hidden <svg> still renders, and the rule above, which gives
+ * svg `display: block`, would override it even where it did apply. Any element
+ * marked hidden must actually be hidden, from sighted users and assistive
+ * technology alike.
+ *
+ * Deliberately NOT `!important`. Inside cascade layers `!important` inverts the
+ * layer order, so an important rule here would outrank the chrome layer and
+ * break the docked sidebar, which is `[hidden]` in markup and re-shown by a
+ * media query. Attribute specificity (0,1,0) already beats the `svg` type
+ * selector above, and chrome can still override it deliberately.
+ */
+[hidden] {
+  display: none;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Long words and URLs must not force horizontal scrolling at 320px (1.4.10). */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+dd,
+dt,
+figcaption {
+  overflow-wrap: break-word;
+}
+
+/* --------------------------------------------------------- 2. Typography */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--wsu-font-family-display);
+  font-weight: var(--wsu-font-weight-black);
+  line-height: var(--wsu-font-lineHeight-tight);
+  letter-spacing: var(--wsu-font-letterSpacing-tight);
+  text-wrap: balance;
+  color: var(--wsu-text);
+}
+
+h1 { font-size: var(--wsu-font-size-4xl); }
+h2 { font-size: var(--wsu-font-size-3xl); }
+h3 { font-size: var(--wsu-font-size-2xl); }
+h4 { font-size: var(--wsu-font-size-xl); }
+h5 { font-size: var(--wsu-font-size-lg); }
+h6 { font-size: var(--wsu-font-size-base); }
+
+p {
+  text-wrap: pretty;
+}
+
+small {
+  font-size: var(--wsu-font-size-sm);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--wsu-font-family-mono);
+  font-size: 0.9375em;
+}
+
+:where(a) {
+  color: var(--wsu-brand);
+  text-decoration-line: underline;
+  text-decoration-thickness: max(0.08em, 1px);
+  text-underline-offset: 0.15em;
+}
+
+:where(a):hover {
+  color: var(--wsu-brand-hover);
+  text-decoration-thickness: max(0.14em, 2px);
+}
+
+/* ------------------------------------------------------------- 3. Focus */
+
+/**
+ * One focus treatment for the entire system.
+ *
+ * The ring is drawn with an outline plus an offset in the page's own surface
+ * colour, so it contrasts against the control AND against whatever the control
+ * sits on. That is what WCAG 2.4.13 asks for, and doing it once here means no
+ * component can quietly ship a weaker indicator.
+ *
+ * :focus-visible rather than :focus, so pointer users do not see rings, but the
+ * fallback below keeps them for browsers without support.
+ */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.wsu-focus-ring:focus-visible {
+  outline: var(--wsu-size-focus-ring-width) solid var(--wsu-focus-ring);
+  outline-offset: var(--wsu-size-focus-ring-offset);
+  /* The offset gap is transparent by default; painting it guarantees the ring
+     is separated from the control even on a same-coloured background. */
+  box-shadow: 0 0 0 var(--wsu-size-focus-ring-offset) var(--wsu-focus-offset);
+  border-radius: inherit;
+}
+
+/* Never remove the indicator without replacing it. */
+:where(a, button, input, select, textarea, summary):focus:not(:focus-visible) {
+  outline: none;
+}
+
+@supports not selector(:focus-visible) {
+  :where(a, button, input, select, textarea, summary):focus {
+    outline: var(--wsu-size-focus-ring-width) solid var(--wsu-focus-ring);
+    outline-offset: var(--wsu-size-focus-ring-offset);
+  }
+}
+
+/* ------------------------------------------------- 4. Targets and motion */
+
+/**
+ * WCAG 2.5.5 (AAA) target size. Applied as a minimum, not a fixed height, so
+ * controls still grow with their content and with the user's font size.
+ * Inline links in running text are exempt from the success criterion and are
+ * excluded here, since padding them out would wreck paragraph rhythm.
+ */
+/**
+ * The official Wayne State header and footer are excluded.
+ *
+ * They are not ours to restyle, and forcing their controls to 44px actively
+ * breaks them: the official search submit is a 35x30 absolutely-positioned
+ * button carrying its glyph as a background image, so stretching it to 44x44
+ * distorts the magnifier. Their targets are already conformant: every
+ * undersized one passes 2.5.8 via the spacing exception.
+ *
+ * This is the same failure WayneUI 1.x had in reverse: 1.x applied a global
+ * `*` reset from inside its header partial and changed layout for every page
+ * that included it. A reset that reaches into someone else's component is a bug
+ * whichever direction it travels.
+ */
+:where(button, [role='button'], input[type='checkbox'], input[type='radio'], select, summary):not(
+    .wsuheader *,
+    .wsufooter *
+  ),
+.wsu-target {
+  min-block-size: var(--wsu-size-tap-min);
+  min-inline-size: var(--wsu-size-tap-min);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /**
+   * Honour the preference globally rather than per component. Animations are
+   * reduced to near-instant rather than removed outright, so that transitions
+   * which communicate state (a drawer opening) still read as a change.
+   *
+   * The delays are reset too, not only the durations. A sequenced transition
+   * (the checkbox tick's second stroke waiting for the first to finish) uses
+   * transition-delay to stage itself, and that delay is real wall-clock time
+   * regardless of how short the duration it is delaying becomes: without this,
+   * a reduced-motion user would still sit through the gap between stages and
+   * see a checked box arrive with only its first stroke drawn, which is a
+   * state that was never meant to be visible on its own.
+   */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------- 5. Accessibility utilities */
+
+/**
+ * Visually hidden but available to assistive technology. Uses the clip-path
+ * technique rather than `display:none` (which hides from screen readers too)
+ * or a negative text-indent (which breaks in RTL).
+ */
+.wsu-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/** Hidden until focused, the pattern skip links use. */
+.wsu-sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/**
+ * Skip link (WCAG 2.4.1).
+ *
+ * Sits above every other layer, because a skip link that renders behind a
+ * sticky masthead technically exists and practically does not.
+ */
+.wsu-skip-link {
+  position: absolute;
+  z-index: var(--wsu-z-skip-link);
+  inset-block-start: var(--wsu-space-2);
+  inset-inline-start: var(--wsu-space-2);
+  padding: var(--wsu-space-3) var(--wsu-space-4);
+  font-weight: var(--wsu-font-weight-bold);
+  color: var(--wsu-on-brand);
+  text-decoration: none;
+  background-color: var(--wsu-brand);
+  border-radius: var(--wsu-radius-field);
+  box-shadow: var(--wsu-shadow-lg);
+  /* Slides down rather than appearing, so the first Tab on a page shows where
+     the control came from. `translate` rather than `transform` so it composes
+     with anything else that needs a transform later. */
+  translate: 0 -200%;
+  transition: translate var(--wsu-duration-fast) cubic-bezier(0.2, 0, 0, 1);
+}
+
+.wsu-skip-link:focus {
+  translate: 0 0;
+}
+
+/** Force-colors / Windows High Contrast mode. */
+@media (forced-colors: active) {
+  .wsu-skip-link {
+    border: 1px solid CanvasText;
+  }
+
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid CanvasText;
+  }
+}
+
+/* ------------------------------------------------------- 6. Layout aids */
+
+.wsu-container {
+  inline-size: 100%;
+  max-inline-size: var(--wsu-size-content-max);
+  margin-inline: auto;
+  padding-inline: var(--wsu-size-gutter);
+}
+
+/** WCAG 1.4.8: caps measure at roughly 70 characters. */
+.wsu-prose {
+  max-inline-size: var(--wsu-size-prose-max);
+}
+
+.wsu-prose > * + * {
+  margin-block-start: var(--wsu-space-4);
+}
+
+.wsu-stack > * + * {
+  margin-block-start: var(--wsu-space-4);
+}

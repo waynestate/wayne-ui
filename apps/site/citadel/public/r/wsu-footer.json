@@ -1,0 +1,26 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "wsu-footer",
+  "type": "registry:block",
+  "title": "WSU application footer",
+  "description": "The internal application footer: the Warrior Strong mark, the links every WSU application owes its users, and a copyright line.",
+  "categories": [
+    "chrome",
+    "wayne-state"
+  ],
+  "dependencies": [
+    "@waynestate/wayne-ui-vue"
+  ],
+  "registryDependencies": [
+    "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
+  ],
+  "docs": "A publicly accessible application takes the official @waynestate footer instead. It carries the privacy and policy information the university is expected to publish.",
+  "files": [
+    {
+      "path": "src/wsu/WsuFooter.vue",
+      "type": "registry:component",
+      "target": "components/wsu/WsuFooter.vue",
+      "content": "<script setup>\n/**\n * The internal application footer.\n *\n * The pairing is deliberate and stated in chrome.css:\n *\n *   internal application  ->  WsuAppBar + WsuFooter\n *   publicly accessible   ->  the official @waynestate header and footer\n *\n * A public site needs the contact, accessibility and non-discrimination\n * information the university publishes. An internal tool needs a route back to\n * the help desk and a copyright line, which is what the defaults below are.\n * Edit the links; they are the one part of the footer that is per-application.\n */\nimport { Footer } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  /** Warrior Strong, or your unit's lockup. */\n  mark: { type: String, default: '/assets/wayne-ui/marks/warrior-strong.svg' },\n  markAlt: { type: String, default: 'Warrior Strong' },\n  /** `[{ label, href }]`. */\n  links: {\n    type: Array,\n    default: () => [\n      { label: 'wayne.edu', href: 'https://wayne.edu/' },\n      { label: 'Help Desk', href: 'https://tech.wayne.edu/' },\n      { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },\n      { label: 'Privacy', href: 'https://wayne.edu/privacy/' },\n    ],\n  },\n  /** Falls back to a copyright line for the current year. */\n  meta: { type: String, default: '' },\n})\n</script>\n\n<template>\n  <Footer :mark=\"mark\" :mark-alt=\"markAlt\" :links=\"links\" :meta=\"meta\" />\n</template>\n"
+    }
+  ]
+}

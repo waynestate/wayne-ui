@@ -1,0 +1,33 @@
+/**
+ * The application stylesheet: one import, plus a flavour.
+ *
+ * The bundled build is used rather than the source entry
+ * (`@waynestate/wayne-ui-css`) for one practical reason: this application
+ * has no Tailwind pipeline, and the bundle sits next to the fonts and marks it
+ * references, so Vite resolves the @font-face URLs and fingerprints the woff2
+ * files into the build. The source entry expects its assets alongside the CSS
+ * source, which is true of dist/ and not of src/.
+ *
+ * The *official* bundle is imported because this example carries both
+ * templates: the internal one at / and the publicly accessible one at /catalog,
+ * and the latter renders the real @waynestate masthead and footer, which need
+ * their vendored stylesheets. An application that only ever renders the
+ * internal template should import the smaller `dist/wayne-ui.css` instead. The
+ * official chrome is not free, and an internal tool is not a marketing surface.
+ */
+@import "@waynestate/wayne-ui-css/dist/wayne-ui-official.css";
+
+/**
+ * The flavour.
+ *
+ * WayneUI does not fork its components per framework. The WSU components are
+ * built on one semantic layer of --wsu-* tokens, and daisyUI and shadcn-vue are
+ * thin *adapters* over that layer, so `<button class="btn btn-primary">` and
+ * `<Button>` come out the same PMS 561c green, from the same source of truth.
+ *
+ * Swap the line below to change flavours; see README.md for what each one needs
+ * installed. Neither is required: everything in this example works with the
+ * stylesheet above and nothing else.
+ */
+@import "./flavour-shadcn.css";
+/* @import "./flavour-daisy.css"; */
