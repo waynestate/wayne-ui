@@ -83,11 +83,22 @@ jobs:
 
       - run: pnpm build
 
-      # The gates that can run without a browser. The browser suites live in
-      # GitLab against the deployed artefact and are not duplicated here; this
-      # is a publishing pipeline, not a second home for the test strategy.
-      - name: Test
-        run: pnpm test
+      # Only the packages being published. The browser suites and the example
+      # applications live in GitLab against the deployed artefact and are not
+      # duplicated here; this is a publishing pipeline, not a second home for
+      # the test strategy.
+      #
+      # Scoped rather than `pnpm test` for a second reason, found by this
+      # workflow failing on its first run. `pnpm test` reaches
+      # apps/examples/laravel-inertia, whose vitest config loads
+      # laravel-vite-plugin, which refuses outright to start when CI is set:
+      # "You should not run the Vite HMR server in CI environments." That suite
+      # therefore cannot pass in any CI environment, here or in GitLab, and
+      # passes locally only because CI is unset. Bypassing the check with
+      # LARAVEL_BYPASS_ENV_CHECK would run an HMR server on a release runner to
+      # test an example application that is not being released.
+      - name: Test what is being published
+        run: pnpm -r --filter "./packages/*" test
 
       - name: Check the tag matches what is about to be published
         if: startsWith(github.ref, 'refs/tags/')
