@@ -136,7 +136,7 @@ describe.each(Object.entries(contract.templates))('%s page', (name, spec) => {
   it('emits every data-wsu-* hook the shared runtime binds to', () => {
     const emitted = dataAttributesIn(PAGES[name]())
 
-    // These are the behavioural half of the contract. Drop one and the markup
+    // These are the behavioral half of the contract. Drop one and the markup
     // still looks right while the drawer, the theme toggle or the search
     // shortcut quietly stops working.
     expect(spec.dataAttributes.filter((attribute) => !emitted.has(attribute)).sort()).toEqual([])
@@ -256,7 +256,7 @@ describe('the shared props reach the chrome', () => {
     expect(currentLinks.map((a) => a.textContent.trim())).toEqual(['Term', 'Select courses'])
   })
 
-  it('shows the environment ribbon in words, not by colour alone', () => {
+  it('shows the environment ribbon in words, not by color alone', () => {
     const ribbon = PAGES.internal().querySelector('.wsu-env-ribbon')
 
     expect(ribbon.getAttribute('role')).toBe('status')
@@ -284,7 +284,7 @@ describe('server-side validation errors', () => {
     expect(message.querySelector('svg.wsu-icon')).not.toBeNull()
   })
 
-  it('summarises every failure at the top of the form and links each to its field', () => {
+  it('summarizes every failure at the top of the form and links each to its field', () => {
     const root = PAGES.internal()
     const summary = root.querySelector('.wsu-error-summary')
 

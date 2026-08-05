@@ -127,7 +127,7 @@ it flip.
 
 The stored choice is checked first; `prefers-color-scheme` is only read when
 `wsu-theme` has nothing usable in it, including when it holds a value the
-script does not recognise.
+script does not recognize.
 [Theming](/theming#which-theme-a-page-opens-in) has the full resolution order.
 
 ## 4. Share the chrome's data
@@ -239,7 +239,7 @@ const wsu = computed(() => usePage().props.wayneUi)
         { label: 'wayne.edu', href: 'https://wayne.edu/' },
         { label: 'Help Desk', href: 'https://tech.wayne.edu/' },
         { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
-        { label: 'Privacy', href: 'https://wayne.edu/privacy/' },
+        { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },
       ]" />
     </template>
   </AppShell>
@@ -355,8 +355,9 @@ it belongs on the page.
 ## 8. A Vue application with no Laravel
 
 The Vue package does not require Inertia or Laravel. A plain Vite single-page
-application uses the same components and supplies the data itself. There is a
-complete one in the repository:
+application uses the same components and supplies the data itself. See the
+[Vue guide](/guide/vue) for that path from an empty directory. There is also a
+complete one in this repository:
 
 ```bash
 pnpm --filter @waynestate/wayne-ui-example-vue-spa dev

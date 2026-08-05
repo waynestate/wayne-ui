@@ -8,8 +8,12 @@ outline: [2, 3]
 
 WCAG 2.2 Level AA is the floor, and AAA wherever the WSU palette reaches it.
 That is a build gate rather than a goal. Nothing in the pipeline is
-`allow_failure` and no job downgrades a violation to a warning. If a colour pair,
-a component or an example application regresses, the pipeline stops.
+`allow_failure` and no job downgrades a violation to a warning. If a color pair,
+a component or an example application regresses, the gate fails.
+
+The pipeline is defined in `.gitlab-ci.yml`. This GitLab instance does not yet
+provide runners, so until it does the same suites are run before every release
+rather than on every push. Same commands, same thresholds, nothing skipped.
 
 Wayne State is a public institution. An application that is inaccessible is not a
 lower quality product, it is one that some people cannot use to do things they
@@ -19,7 +23,7 @@ are entitled to do.
 
 | Stage | Job | What it checks |
 | --- | --- | --- |
-| test | `test:tokens` | Every declared colour pairing meets its declared minimum, in both themes. Runs before anything is built |
+| test | `test:tokens` | Every declared color pairing meets its declared minimum, in both themes. Runs before anything is built |
 | test | `test:vue` | Component unit tests, plus axe over each component in isolation |
 | test | `test:php` | Blade and standalone PHP output against the markup contract |
 | a11y | `a11y:axe` | axe-core over every page of this site and both example applications |
@@ -32,7 +36,7 @@ one width or in one theme only.
 
 ### The contrast gate
 
-Every colour pairing the system relies on is declared on the token itself, with
+Every color pairing the system relies on is declared on the token itself, with
 the minimum it has to meet:
 
 ```json
@@ -66,10 +70,10 @@ A table is allowed to scroll inside its own box. The page body is not.
 
 These are the ones that come up most often, and the reasoning behind each.
 
-**State never rests on colour alone.** The current-page item carries a heavier
+**State never rests on color alone.** The current-page item carries a heavier
 weight as well as a fill. Status messages carry an icon and a title that says the
 same thing in words. A badge always has text, because a badge with no label is a
-coloured dot.
+colored dot.
 
 **Styling is driven off the accessible state.** `aria-current`, `aria-invalid`
 and `[open]` are what the stylesheet selects on, rather than a parallel `.active`
@@ -162,23 +166,39 @@ WayneUI, each of which is the responsibility of the team that maintains it, nor
 the official university masthead and footer, which are maintained separately as
 `@waynestate/wsuheader` and `@waynestate/wsufooter`.
 
-**Conformance.** WayneUI is believed to conform fully with WCAG 2.2 Level AA.
-The known exceptions and the criteria that depend on how the system is used are
-listed in the [conformance report](/vpat).
+**Conformance.** WayneUI targets WCAG 2.2 Level AA, and the exceptions it knows
+about are listed under "Where it stops short" rather than in a separate report.
+No formal Accessibility Conformance Report is published for WayneUI, because it
+is internal tooling rather than a procured product, and an unaudited ACR is a
+liability rather than an assurance.
 
-**How it is verified.** Automated testing with axe-core and Lighthouse runs on
-every commit and blocks the pipeline. Contrast is verified by measurement against
-declarations held on the tokens themselves. Manual keyboard and screen reader
-testing is done for each release against Safari with VoiceOver, Chrome with NVDA
-and Firefox with NVDA.
+If your application is asked for one, note that an ACR for WayneUI would not
+discharge the obligation anyway. WayneUI can guarantee that a button is 44px and
+that a color pairing measures 7:1. It cannot know whether your error messages
+tell somebody what to do, whether your reading order makes sense, or whether you
+put a video on the page. The report has to be about your application.
+
+**How it is verified.** Automated testing with axe-core and Lighthouse gates
+every release. Contrast is verified by measurement against
+declarations held on the tokens themselves. Keyboard behavior is driven and
+asserted in a real browser rather than inferred from markup.
+
+**What has not been verified.** No assistive technology has been used against
+this system. There has been no testing with VoiceOver, NVDA or JAWS, and no
+review by a person whose job is accessibility. Everything above is a machine
+checking what a machine can check, which is a floor and not a substitute. A
+manual review is the next thing this system needs, and until it happens the
+conformance statement above should be read as a claim awaiting audit rather
+than a finding.
 
 **Limits of automated testing.** No automated tool finds every barrier. Reading
 order, the usefulness of an accessible name, whether an error message tells
 someone what to do, and whether an interaction is comprehensible are all matters
-of judgement.
+of judgment.
 
 **Feedback.** Report a barrier through the repository issue tracker or through
-<https://wayne.edu/accessibility/>. Reports are acknowledged within five working
-days.
+<https://wayne.edu/accessibility/>, which is the university's own route and
+carries whatever handling commitment the university has made. This project makes
+no separate commitment of its own.
 
 **Last reviewed.** This statement is reviewed at every minor release.

@@ -74,7 +74,7 @@ const itemAs = computed(() => (props.href ? 'a' : 'button'))
 /** Keeps a boundary control's href on a real page when the target does not exist. */
 const clampedPage = (page) => Math.min(Math.max(page, 1), Math.max(props.total, 1))
 
-/** A new tab, a new window, or a middle-click: real link behaviour, left alone. */
+/** A new tab, a new window, or a middle-click: real link behavior, left alone. */
 function isModifiedClick(event) {
   return (
     event.defaultPrevented ||

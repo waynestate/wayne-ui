@@ -1,6 +1,15 @@
 node_modules/
 vendor/
 dist/
+
+# The one dist/ that is not build output somebody else regenerates: it is what
+# WayneUiServiceProvider publishes into a consuming Laravel application, and it
+# has to be committed because packages/ (where the real dist/ lives) is
+# export-ignore'd out of what Composer ships. Kept in step with
+# packages/css/dist by `node scripts/sync-example-assets.mjs`, which fails
+# `--check` if it drifts. See DECISIONS.md D-014.
+!/php/resources/dist/
+!/php/resources/dist/**
 .turbo/
 .vitepress/cache/
 .vitepress/dist/

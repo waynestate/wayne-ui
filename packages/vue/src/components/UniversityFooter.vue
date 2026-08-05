@@ -24,16 +24,18 @@ defineProps({
   /**
    * The obligations a public university page is expected to carry. Defaulted
    * rather than left to each application, because "we forgot the
-   * non-discrimination link" is not a mistake anyone should be able to make by
+   * accessibility link" is not a mistake anyone should be able to make by
    * omission.
+   *
+   * Matches the official footer's own legal row exactly: the university
+   * publishes one combined privacy and policies page, not separate privacy
+   * and non-discrimination pages, so this does not invent either.
    */
   legal: {
     type: Array,
     default: () => [
       { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
-      { label: 'Privacy', href: 'https://wayne.edu/privacy/' },
-      { label: 'Notice of non-discrimination', href: 'https://wayne.edu/non-discrimination/' },
-      { label: 'University policies', href: 'https://wayne.edu/policies' },
+      { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },
     ],
   },
   copyright: { type: String, default: '' },

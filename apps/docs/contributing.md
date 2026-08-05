@@ -50,8 +50,8 @@ what the failing check is telling you.
 In order, because each step depends on the one before it:
 
 1. The CSS, in `packages/css/src/components.css`.
-2. Behaviour in `packages/css/src/theme.js`, if it needs any, found by a
-   `data-wsu-*` attribute. Only if the behaviour can be shared. A Vue component
+2. Behavior in `packages/css/src/theme.js`, if it needs any, found by a
+   `data-wsu-*` attribute. Only if the behavior can be shared. A Vue component
    with its own implementation opts out with `data-wsu-thing="component"`.
 3. The Vue component, exported from the package index.
 4. The Blade component and the framework-free function. Both, not one.
@@ -60,7 +60,7 @@ In order, because each step depends on the one before it:
    `apps/site/src/gallery/examples.mjs`, so once the component has a gallery
    entry, `build.mjs` writes its wrapper and its `registry.json` entry on the
    next run, and `--check` fails if either is missing. Chrome, the multi-file
-   assemblies wired to Wayne State's structure and colours, is still curated by
+   assemblies wired to Wayne State's structure and colors, is still curated by
    hand. See `packages/registry/README.md` for which of the two a given
    component is.
 7. Tests, and both browser suites: `pnpm test:showcase` and `pnpm test:a11y`.
@@ -101,13 +101,13 @@ through is how a system stops being themeable: the value is right in light, wron
 in dark, and invisible to the contrast gate because no semantic token declares
 it.
 
-**Colour ramps match `waynestate/base-site` stop for stop.** `green-400` has to
+**Color ramps match `waynestate/base-site` stop for stop.** `green-400` has to
 mean the same thing to a C&IT developer as it does to a marketing developer.
 Extension stops are allowed only on numbers base-site does not define, and each
 one has to justify itself in the token source.
 
 **Contrast minima are declared on the tokens themselves**, and the test suite
-reads those declarations back. Adding a colour without a declaration is how a
+reads those declarations back. Adding a color without a declaration is how a
 pairing escapes the gate, which is what the coverage test exists to catch.
 
 ## Accessibility
@@ -115,7 +115,7 @@ pairing escapes the gate, which is what the coverage test exists to catch.
 WCAG 2.2 AA is the floor, AAA where the palette allows. It is a build gate, not
 an aspiration: nothing in CI is `allow_failure`.
 
-- State must never rest on colour alone (1.4.1). The current-page item carries a
+- State must never rest on color alone (1.4.1). The current-page item carries a
   heavier weight as well as a fill. Status messages carry an icon and text.
 - Drive styling off the accessible state. Select on `aria-current`,
   `aria-invalid` and `[open]` rather than a parallel `.active` class, so the two
@@ -176,7 +176,7 @@ The university masthead and footer are `@waynestate/wsuheader` and
 `@waynestate/wsufooter`, consumed as npm dependencies. They are not ours to fork
 or restyle. Adaptations live in `src/adapters/official.css`, mostly layout and
 focus, plus two rules that close a gap in the dependency's own stylesheet
-rather than change its identity: a colour on the footer's bare copyright text,
+rather than change its identity: a color on the footer's bare copyright text,
 which the dependency never sets one for, and a fix for the login label, which
 the dependency's Vue component names differently than its own CSS hides. See
 [Theming](/theming#the-official-chrome-is-not-restyled) for both, with the

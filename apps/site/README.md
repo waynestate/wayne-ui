@@ -36,7 +36,7 @@ fails the build rather than producing a page that is quietly wrong.
 | Script | Produces | Fails when |
 |---|---|---|
 | `scripts/copy-assets.mjs` | `public/v2/`, `public/assets/`, `public/examples/`, `public/r/` | `packages/css` is not built, or a copied directory would collide with a page |
-| `scripts/generate-tokens.mjs` | `src/generated/tokens.json` | a declared contrast pairing misses its minimum, or a colour token belongs to no group |
+| `scripts/generate-tokens.mjs` | `src/generated/tokens.json` | a declared contrast pairing misses its minimum, or a color token belongs to no group |
 | `scripts/generate-gallery.mjs` | `src/generated/gallery.json` | a sample will not render, emits an undefined class, or the Blade and Vue paths disagree |
 | `scripts/generate-gates.mjs` | `src/generated/gates.json` | Playwright cannot list the suite in `apps/a11y` |
 | `scripts/pack-docs.mjs` | `dist/docs/` | the documentation has not been built |
@@ -175,7 +175,7 @@ consumer's server-rendered Laravel page is.
 - It is unlayered, so it beats everything in `@layer wsu.*` without a single
   `!important` and without a specificity fight.
 - Every value is a `--wsu-*` token. A site about a token system that hardcoded
-  a colour would be arguing against itself.
+  a color would be arguing against itself.
 - Nothing in `public/` or `src/generated/` is committed. A second copy of the
   stylesheet, the sprite or a template is a copy that goes stale, and a stale
   copy has no way to say so.

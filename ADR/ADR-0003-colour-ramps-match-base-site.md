@@ -1,4 +1,4 @@
-# ADR-0003: Colour ramps match waynestate/base-site stop for stop
+# ADR-0003: Color ramps match waynestate/base-site stop for stop
 
 - **Status:** Accepted
 - **Date:** 2026-07-31
@@ -8,11 +8,11 @@
 ## Context
 
 The first token layer used a generated scale. It put the brand green at
-`green-700`, which is where a stock Tailwind palette puts a primary colour.
+`green-700`, which is where a stock Tailwind palette puts a primary color.
 
 The official Wayne State scale, the one `waynestate/base-site` and wayne.edu
 use, runs light to dark with the brand at `green-400`. Same names, different
-colours. A C&IT developer and a marketing developer saying `green-400` to each
+colors. A C&IT developer and a marketing developer saying `green-400` to each
 other would have meant two different greens, and nothing would have told either
 of them.
 
@@ -23,7 +23,7 @@ The ramps reproduce the official scale stop for stop. `green-400` is PMS 561c
 700, because that is the university's convention.
 
 `neutral` is Tailwind zinc, matching base-site's `gray` values exactly. The name
-differs only because `gray` collides with the CSS named colour.
+differs only because `gray` collides with the CSS named color.
 
 Extension stops are allowed only on numbers the official scale does not define,
 so nothing official is ever silently redefined, and each has to justify itself
@@ -53,5 +53,5 @@ another hue and stop reading as gold.
 
 Keeping the generated scale, with the brand at 700, was rejected once the
 collision was noticed. The names are the shared vocabulary, and a shared
-vocabulary that resolves to different colours in two systems is worse than no
+vocabulary that resolves to different colors in two systems is worse than no
 shared vocabulary at all.

@@ -38,7 +38,7 @@ const nav = navFor('/')
  * below 768px an address bar was the only way to reach another page. A
  * Sidebar gives it the drawer every other page already has, and it needs
  * content of its own beyond the primary navigation so the docked column at
- * and above 768px is not an empty strip of background colour.
+ * and above 768px is not an empty strip of background color.
  */
 const sections = [
   {
@@ -75,7 +75,7 @@ const CHANGED = [
 /**
  * The figures under the hero.
  *
- * Every one is read out of a generated file. If the palette gains a colour or
+ * Every one is read out of a generated file. If the palette gains a color or
  * a component is added, this row changes without anyone editing it, and it
  * cannot say something the build did not measure.
  *
@@ -92,7 +92,7 @@ const CHANGED = [
 const facts = computed(() => [
   { value: '4', label: 'consumer paths, one set of markup' },
   { value: String(gallery.counts.components), label: 'components in the gallery' },
-  { value: String(tokens.counts.pairs), label: 'colour pairings measured every build' },
+  { value: String(tokens.counts.pairs), label: 'color pairings measured every build' },
   { value: `${tokens.facts.greenOnWhite}:1`, label: 'brand green on white, gated in CI' },
   { value: String(MATRIX.browserTests), label: 'accessibility tests, none allowed to fail' },
 ])
@@ -293,8 +293,8 @@ const badgeFor = (status) =>
         <Card title="Contrast" :title-level="3">
           <p class="site-gate__figure">{{ tokens.counts.pairs }} pairings</p>
           <p>
-            Declared on the tokens themselves and read back by the tests, so a colour added
-            without a declaration is a colour that escapes the gate.
+            Declared on the tokens themselves and read back by the tests, so a color added
+            without a declaration is a color that escapes the gate.
             {{ tokens.counts.aaa }} of them are held to 7:1.
           </p>
         </Card>

@@ -37,7 +37,7 @@ if (!existsSync(TOKENS)) {
  * layers themselves. Chrome outranks components so that a layout rule (a docked
  * sidebar hiding its own close button) beats a component's own display, without
  * anyone escalating selectors to win. An application's unlayered CSS still
- * overrides all of it, which is the behaviour a consumer expects.
+ * overrides all of it, which is the behavior a consumer expects.
  *
  * Tokens and @font-face stay unlayered: custom properties and font
  * registrations are not subject to the cascade in a way layering would help,
@@ -60,10 +60,10 @@ const banner = `/*!
  * Self-contained: this file plus ./fonts, ./marks and ./icons.svg need no
  * network access and no build step. Link it and write HTML.
  *
- * Colours come from the WSU Identity Style Guide and every semantic pairing in
+ * Colors come from the WSU Identity Style Guide and every semantic pairing in
  * here is contrast-tested in both light and dark themes before release.
  *
- * MIT licensed. Wayne State trademarks are not covered by that licence.
+ * MIT licensed. Wayne State trademarks are not covered by that license.
  */
 `
 
@@ -230,8 +230,16 @@ const sprite = `<?xml version="1.0" encoding="UTF-8"?>
   An icon that carries meaning on its own needs a name: drop aria-hidden and
   add role="img" with an <title>, or label the control around it.
   Lucide is ISC licensed.
+
+  The root carries width="0" height="0" aria-hidden="true" rather than a
+  style attribute. Presentation attributes are not governed by style-src-attr,
+  so a page whose Content-Security-Policy has no 'unsafe-inline' for style
+  attributes still gets a sprite that occupies no space and is announced to
+  nothing, whether this file is fetched and inlined by theme.js or opened
+  directly. <use> still resolves against a symbol whose ancestor is sized to
+  0x0: it is the <svg> viewport that collapses, not the definitions inside it.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
 ${symbols.join('\n')}
 </svg>
 `

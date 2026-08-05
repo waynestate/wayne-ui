@@ -1,5 +1,5 @@
 /**
- * jsdom gaps, not application behaviour.
+ * jsdom gaps, not application behavior.
  *
  * jsdom implements neither matchMedia nor ResizeObserver, and the WayneUI
  * chrome runtime uses both: matchMedia to collapse the narrow-viewport search

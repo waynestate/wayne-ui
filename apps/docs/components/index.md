@@ -11,7 +11,7 @@ behind anything in it that looks unusual.
 
 The preview runs inside a frame against `/v2/wayne-ui.css`, which is the file
 `packages/css/dist` produced on the build that published this page. It has its
-own light and dark switch, because most of the colour defects found while
+own light and dark switch, because most of the color defects found while
 building this system were visible in only one theme.
 
 The three code samples are checked rather than trusted. When this site builds,

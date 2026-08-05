@@ -70,11 +70,6 @@ class InstallCommand extends Command
 
         $this->publishConfiguration();
         $this->publishAssets($stack);
-
-        if ($stack === 'inertia') {
-            $this->publishVue();
-        }
-
         $this->wireStyles($ui, $stack);
         $this->warnAboutApplicationName();
 
@@ -182,6 +177,18 @@ class InstallCommand extends Command
         $this->components->task('Published config/wayne-ui.php');
     }
 
+    /**
+     * WHY this checks the filesystem rather than trusting `vendor:publish`'s
+     * own exit code: `vendor:publish --tag=wayne-ui-assets` prints "No
+     * publishable resources for tag" and exits 0 when the tag was never
+     * registered, which is exactly what happened for every Composer install of
+     * this package until the assets moved inside php/. This command used to
+     * print "Published public/vendor/wayne-ui .......... DONE" regardless, so
+     * a reader had no reason to doubt it while every icon and mark 404'd. See
+     * qa/claims/install-laravel-blade.md. A silent success is what let that
+     * survive, so this step now looks at what actually landed on disk before
+     * it says so.
+     */
     protected function publishAssets(string $stack): void
     {
         $this->callSilently('vendor:publish', array_filter([
@@ -189,26 +196,40 @@ class InstallCommand extends Command
             '--force' => $this->option('force') ? true : null,
         ]));
 
-        $this->components->task('Published public/vendor/wayne-ui');
-    }
+        if ($this->files->exists(public_path('vendor/wayne-ui/wayne-ui.css'))) {
+            $this->components->task('Published public/vendor/wayne-ui');
 
-    protected function publishVue(): void
-    {
-        $this->callSilently('vendor:publish', array_filter([
-            '--tag' => 'wayne-ui-vue',
-            '--force' => $this->option('force') ? true : null,
-        ]));
+            return;
+        }
 
-        $this->components->task('Published resources/js/wayne-ui');
+        $this->components->warn(
+            'public/vendor/wayne-ui was not published: no built assets were found in the '
+            .'installed package. Point config(\'wayne-ui.assets\') at the CDN instead; '
+            .'see the "Assets" section of the guide.'
+        );
     }
 
     /**
      * Point the application's stylesheet at WayneUI.
      *
-     * WHY append rather than replace: `resources/css/app.css` belongs to the
+     * WHY inserted rather than replaced: `resources/css/app.css` belongs to the
      * application. An installer that overwrites it destroys work, and one that
      * refuses to touch it leaves the developer to guess the import order. So
-     * the imports are appended, once, and only if they are not already there.
+     * the imports are added once, and only if they are not already there.
+     *
+     * WHY inserted after the leading `@import`/`@charset` run rather than
+     * appended at the end, which is what this used to do: CSS requires
+     * `@import` to precede every other statement except `@charset` and an
+     * empty `@layer`. A real application's `app.css` already has Tailwind
+     * directives and rules in it by the time this command runs, every scaffold
+     * checked did, so an import appended at the end was not a stray
+     * declaration, it was invalid CSS. Vite's PostCSS pipeline drops an
+     * invalid `@import` silently rather than failing the build, so the command
+     * printed "Wired WayneUI into resources/css/app.css .......... DONE" and
+     * the entire WayneUI stylesheet was absent from the built output, with
+     * nothing anywhere saying so. See qa/claims/install-vue-inertia.md, which
+     * measured it by byte count and by grepping the built CSS for `wsu-`
+     * classes rather than by reading the source.
      */
     protected function wireStyles(string $ui, string $stack): void
     {
@@ -248,16 +269,70 @@ class InstallCommand extends Command
         if ($missing === []) {
             $this->components->task('resources/css/app.css already imports WayneUI');
         } else {
-            $this->files->put(
-                $path,
-                rtrim($existing)."\n\n/* WayneUI */\n".implode("\n", $missing)."\n"
-            );
+            $this->files->put($path, $this->insertLeadingImports($existing, $missing));
 
             $this->components->task('Wired WayneUI into resources/css/app.css');
         }
 
         $this->enableViteInConfig();
         $this->reportPackages($ui, $stack);
+    }
+
+    /**
+     * Insert `@import` statements right after a stylesheet's existing leading
+     * run of `@charset` and `@import` statements, never after anything else.
+     *
+     * WHY after the existing imports rather than as the very first line: this
+     * package's own daisyUI and shadcn adapter usage examples, and Tailwind's
+     * own, both show `@import "tailwindcss";` before
+     * `@import "@waynestate/wayne-ui-css";`. Landing ahead of it would still
+     * be valid CSS, several leading `@import` statements may appear in either
+     * order, but it would contradict every example this project ships.
+     *
+     * Comments and blank lines between statements do not end the leading run;
+     * the first rule, `@theme` block, `@plugin`, or anything else that is not
+     * `@charset` or `@import` does, and that is where the new imports land,
+     * which is also always position 0 when nothing precedes them at all.
+     */
+    protected function insertLeadingImports(string $existing, array $imports): string
+    {
+        $offset = 0;
+        $length = strlen($existing);
+
+        if (preg_match('/\G@charset\s+[^;]*;/i', $existing, $match, 0, $offset)) {
+            $offset += strlen($match[0]);
+        }
+
+        while ($offset < $length) {
+            if (preg_match('/\G\s+/', $existing, $match, 0, $offset)) {
+                $offset += strlen($match[0]);
+            }
+
+            if (preg_match('#\G/\*.*?\*/#s', $existing, $match, 0, $offset)) {
+                $offset += strlen($match[0]);
+
+                continue;
+            }
+
+            if (preg_match('/\G@import\s+[^;]*;/i', $existing, $match, 0, $offset)) {
+                $offset += strlen($match[0]);
+
+                continue;
+            }
+
+            break;
+        }
+
+        $before = rtrim(substr($existing, 0, $offset));
+        $after = ltrim(substr($existing, $offset));
+
+        $block = "/* WayneUI */\n".implode("\n", $imports);
+
+        if ($before === '') {
+            return $block."\n\n".$after;
+        }
+
+        return $before."\n\n".$block."\n\n".$after;
     }
 
     /**

@@ -134,7 +134,7 @@ const columns = [
   { key: 'status', label: 'Status' },
 ]
 
-/** Status is a word first and a colour second, never colour alone (WCAG 1.4.1). */
+/** Status is a word first and a color second, never color alone (WCAG 1.4.1). */
 const badge = { Open: 'success', Closed: 'danger', Waitlist: 'accent' }
 
 const form = useForm({
@@ -197,8 +197,8 @@ watch(() => props.flash.status, focusStatus)
   <AppShell>
     <!--
       Non-production indicator. The server decides whether it shows; 1.x
-      signalled the same thing by turning the whole navigation bar maroon, which
-      is information by colour alone. Here the colour is kept as the familiar cue
+      signaled the same thing by turning the whole navigation bar maroon, which
+      is information by color alone. Here the color is kept as the familiar cue
       and the strip says what it means in words.
     -->
     <template #ribbon>
@@ -272,7 +272,7 @@ watch(() => props.flash.status, focusStatus)
           { label: 'wayne.edu', href: 'https://wayne.edu/' },
           { label: 'Help Desk', href: 'https://tech.wayne.edu/' },
           { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
-          { label: 'Privacy', href: 'https://wayne.edu/privacy/' },
+          { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },
         ]"
       />
     </template>

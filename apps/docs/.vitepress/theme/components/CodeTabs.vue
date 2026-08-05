@@ -119,8 +119,8 @@ function onKeydown(event, index) {
   color: var(--vp-c-text-1);
 }
 
-/* Weight and an underline as well as colour, so the selected tab is legible
-   without colour vision. */
+/* Weight and an underline as well as color, so the selected tab is legible
+   without color vision. */
 .wsu-tabs-block__tab[aria-selected='true'] {
   color: var(--vp-c-text-1);
   font-weight: 700;

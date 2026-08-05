@@ -1,6 +1,6 @@
 <script setup>
 /**
- * A labelled native <select>. Same error contract as Input.
+ * A labeled native <select>. Same error contract as Input.
  *
  * Native on purpose. A custom listbox has to reimplement type-ahead, the
  * platform's own picker on touch, and every keyboard convention the user

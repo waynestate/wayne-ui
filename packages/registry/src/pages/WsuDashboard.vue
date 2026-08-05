@@ -9,7 +9,7 @@
  * The markup below is the only place in this registry that writes WayneUI
  * class names by hand, and it writes exactly three: `wsu-stack` and `wsu-prose`
  * from the base layer, which are layout aids a page applies to its own content,
- * and nothing else. Everything with behaviour or state (the stats, the alert,
+ * and nothing else. Everything with behavior or state (the stats, the alert,
  * the table, the card) is a component from @waynestate/wayne-ui-vue, so
  * this page cannot drift from the markup contract that keeps the Vue, Blade,
  * raw-PHP and static-HTML paths identical.
@@ -73,7 +73,7 @@ const rows = [
   { course: 'ENG 3050', title: 'Technical Communication', credits: 3, seats: '4 of 25', status: 'Waitlist' },
 ]
 
-/** Status is a word first and a colour second, never colour alone (1.4.1). */
+/** Status is a word first and a color second, never color alone (1.4.1). */
 const badge = { Open: 'success', Closed: 'danger', Waitlist: 'accent' }
 </script>
 

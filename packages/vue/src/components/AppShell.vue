@@ -22,9 +22,9 @@ const props = defineProps({
    * and the slot is present but empty.
    */
   sidebar: { type: Boolean, default: null },
-  /** Centred single-purpose page (sign-in, an error, a confirmation). */
+  /** Centered single-purpose page (sign-in, an error, a confirmation). */
   centered: { type: Boolean, default: false },
-  /** Wraps the content in `.wsu-shell__panel`; only meaningful when centred. */
+  /** Wraps the content in `.wsu-shell__panel`; only meaningful when centered. */
   panel: { type: Boolean, default: false },
   /** Must match the SkipLink target. */
   mainId: { type: String, default: 'main' },

@@ -81,6 +81,25 @@ it('publishes the config to config/wayne-ui.php', function () {
     expect(array_values($paths))->toBe([config_path('wayne-ui.php')]);
 });
 
+it('publishes the assets tag from inside php/, not from packages/, and finds real files there', function () {
+    // THE DEFECT: this used to resolve realpath(__DIR__.'/../../packages/css/dist'),
+    // a gitignored build directory that was never inside a Composer archive
+    // for any real install, so this publish tag was never registered outside
+    // this monorepo and wayne-ui:install claimed success while publishing
+    // nothing. packages/ is also now export-ignore'd from the archive Packagist
+    // builds a tag from (.gitattributes), so a fix that merely found a
+    // different path under packages/ would still fail the day a new tag ships.
+    $paths = ServiceProvider::pathsToPublish(null, 'wayne-ui-assets');
+    $source = array_key_first($paths);
+
+    expect($source)->not->toBeNull()
+        ->and($source)->toContain(DIRECTORY_SEPARATOR.'php'.DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR.'dist')
+        ->and($source)->not->toContain(DIRECTORY_SEPARATOR.'packages'.DIRECTORY_SEPARATOR)
+        ->and(is_file($source.DIRECTORY_SEPARATOR.'wayne-ui.css'))->toBeTrue()
+        ->and(is_file($source.DIRECTORY_SEPARATOR.'wayne-ui-theme.js'))->toBeTrue()
+        ->and(is_file($source.DIRECTORY_SEPARATOR.'icons.svg'))->toBeTrue();
+});
+
 /*
 |--------------------------------------------------------------------------
 | Blade directives
@@ -139,15 +158,25 @@ it('registers the install command', function () {
         ->toContain('wayne-ui:install');
 });
 
-it('runs the install command non-interactively', function () {
+it('runs the install command non-interactively and actually publishes the assets it claims to', function () {
     $config = config_path('wayne-ui.php');
     $assets = public_path('vendor/wayne-ui');
 
     try {
         $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'internal'])
+            ->expectsOutputToContain('Published public/vendor/wayne-ui')
+            ->doesntExpectOutputToContain('was not published')
             ->assertSuccessful();
 
-        expect(file_exists($config))->toBeTrue();
+        expect(file_exists($config))->toBeTrue()
+            // THE DEFECT: the command used to print this line unconditionally,
+            // whether or not vendor:publish actually copied anything. Assert
+            // against the filesystem, not just the exit code, or this test
+            // passes for the same reason the bug shipped: everything published
+            // successfully inside this monorepo even when it could not for a
+            // real Composer consumer.
+            ->and(file_exists($assets.'/wayne-ui.css'))->toBeTrue()
+            ->and(file_exists($assets.'/icons.svg'))->toBeTrue();
     } finally {
         // Testbench's application lives inside vendor/, so anything published
         // here has to be cleaned up or it leaks into every later run.
@@ -156,10 +185,143 @@ it('runs the install command non-interactively', function () {
     }
 });
 
+it('publishes the assets honestly on the Inertia stack too', function () {
+    // The false "DONE" was never specific to Blade: --stack=inertia calls the
+    // same publishAssets(), and qa/claims/install-vue-inertia.md reproduced
+    // the identical failure against a real laravel/vue-starter-kit scaffold.
+    // Covering it here rather than assuming the Blade coverage above implies
+    // it, since it is the same defect in a method that takes $stack and had
+    // never actually been exercised with 'inertia'.
+    $assets = public_path('vendor/wayne-ui');
+
+    try {
+        $this->artisan('wayne-ui:install', ['--stack' => 'inertia', '--ui' => 'none', '--template' => 'internal'])
+            ->expectsOutputToContain('Published public/vendor/wayne-ui')
+            ->doesntExpectOutputToContain('was not published')
+            ->assertSuccessful();
+
+        expect(file_exists($assets.'/wayne-ui.css'))->toBeTrue();
+    } finally {
+        @unlink(config_path('wayne-ui.php'));
+        app(Filesystem::class)->deleteDirectory($assets);
+    }
+});
+
+it('no longer registers the retired wayne-ui-vue publish tag', function () {
+    // D-015: the tag ejected packages/vue/src, which .gitattributes now
+    // export-ignores from the Composer archive, so it would publish nothing,
+    // silently, from the next tag. Retired rather than patched: every guide
+    // already installs @waynestate/wayne-ui-vue from npm, and D-010 recorded
+    // that a republish half updated the copy it did produce.
+    $groups = array_keys(ServiceProvider::$publishGroups);
+
+    expect($groups)->not->toContain('wayne-ui-vue')
+        ->and(ServiceProvider::pathsToPublish(null, 'wayne-ui-vue'))->toBe([]);
+});
+
 it('rejects an unknown --ui value rather than installing something wrong', function () {
     $this->artisan('wayne-ui:install', ['--ui' => 'bootstrap'])
         ->expectsOutputToContain('--ui must be one of: none, daisyui, shadcn; got "bootstrap".')
         ->assertFailed();
 
     expect(file_exists(config_path('wayne-ui.php')))->toBeFalse();
+});
+
+/*
+|--------------------------------------------------------------------------
+| wayne-ui:install, stylesheet wiring
+|--------------------------------------------------------------------------
+*/
+
+it('inserts the WayneUI import before existing rules rather than appending after them', function () {
+    // THE DEFECT: this used to be appended to the end of the file. CSS
+    // requires @import to precede every other statement except @charset and
+    // an empty @layer, and a real application's resources/css/app.css is
+    // never empty by the time this command runs. An import appended after
+    // existing rules is not a stray declaration, it is invalid CSS that a
+    // bundler drops silently rather than fails the build on, so the entire
+    // WayneUI stylesheet vanished from the output with nothing anywhere
+    // saying so. See qa/claims/install-vue-inertia.md.
+    $vite = base_path('vite.config.js');
+    $css = base_path('resources/css/app.css');
+
+    app(Filesystem::class)->ensureDirectoryExists(dirname($css));
+    file_put_contents($vite, '');
+    file_put_contents($css, <<<'CSS'
+        @import "tailwindcss";
+
+        @theme {
+            --font-sans: Instrument Sans, sans-serif;
+        }
+
+        .custom-rule {
+            color: red;
+        }
+        CSS);
+
+    try {
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'internal'])
+            ->assertSuccessful();
+
+        $result = file_get_contents($css);
+        $importPosition = strpos($result, '@import "@waynestate/wayne-ui-css";');
+        $themePosition = strpos($result, '@theme {');
+        $rulePosition = strpos($result, '.custom-rule');
+
+        expect($importPosition)->not->toBeFalse()
+            ->and($themePosition)->not->toBeFalse()
+            ->and($importPosition)->toBeLessThan($themePosition)
+            ->and($importPosition)->toBeLessThan($rulePosition)
+            // Tailwind's own import stays first: every daisyUI/shadcn usage
+            // example this package ships shows tailwindcss before wayne-ui-css.
+            ->and(strpos($result, '@import "tailwindcss";'))->toBeLessThan($importPosition);
+    } finally {
+        @unlink($vite);
+        @unlink($css);
+        @unlink(config_path('wayne-ui.php'));
+        app(Filesystem::class)->deleteDirectory(public_path('vendor/wayne-ui'));
+    }
+});
+
+it('does not duplicate the import on a second run', function () {
+    $vite = base_path('vite.config.js');
+    $css = base_path('resources/css/app.css');
+
+    app(Filesystem::class)->ensureDirectoryExists(dirname($css));
+    file_put_contents($vite, '');
+    file_put_contents($css, '@import "tailwindcss";'."\n");
+
+    try {
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'internal'])->assertSuccessful();
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'internal'])
+            ->expectsOutputToContain('resources/css/app.css already imports WayneUI')
+            ->assertSuccessful();
+
+        expect(substr_count(file_get_contents($css), '@import "@waynestate/wayne-ui-css";'))->toBe(1);
+    } finally {
+        @unlink($vite);
+        @unlink($css);
+        @unlink(config_path('wayne-ui.php'));
+        app(Filesystem::class)->deleteDirectory(public_path('vendor/wayne-ui'));
+    }
+});
+
+it('inserts as the very first line when the stylesheet has no leading @import or @charset', function () {
+    $vite = base_path('vite.config.js');
+    $css = base_path('resources/css/app.css');
+
+    app(Filesystem::class)->ensureDirectoryExists(dirname($css));
+    file_put_contents($vite, '');
+    file_put_contents($css, ".custom-rule {\n  color: red;\n}\n");
+
+    try {
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'internal'])->assertSuccessful();
+
+        expect(file_get_contents($css))->toStartWith('/* WayneUI */'.PHP_EOL.'@import "@waynestate/wayne-ui-css";');
+    } finally {
+        @unlink($vite);
+        @unlink($css);
+        @unlink(config_path('wayne-ui.php'));
+        app(Filesystem::class)->deleteDirectory(public_path('vendor/wayne-ui'));
+    }
 });

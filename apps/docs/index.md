@@ -17,6 +17,8 @@ cannot run side by side. If you are upgrading, start at
 
 All four render the same class names, the same ARIA and the same data attributes.
 Which one you use is a question about your build pipeline, not about what you get.
+Vue is one of the four either way; which guide you want depends on whether
+Laravel is already wiring the chrome's data for you.
 
 | You are building | Start here |
 | --- | --- |
@@ -24,6 +26,7 @@ Which one you use is a question about your build pipeline, not about what you ge
 | PHP with no framework | [Raw PHP](/guide/raw-php) |
 | Laravel with Blade | [Laravel and Blade](/guide/laravel-blade) |
 | Laravel with Inertia and Vue | [Laravel, Inertia and Vue](/guide/laravel-inertia) |
+| Vue with no Laravel | [Vue, no Laravel](/guide/vue) |
 
 The reason they match is not that four teams remembered to keep them matching.
 The two static templates in `apps/examples/static-html/` are extracted into
@@ -69,7 +72,7 @@ against `wayne-ui.css` alone. See [Theming](/theming).
 WCAG 2.2 Level AA is the floor and AAA wherever the brand palette reaches it. It
 is a build gate rather than a goal. Nothing in the pipeline is `allow_failure`:
 
-- Every declared colour pairing is contrast tested in both themes, and the
+- Every declared color pairing is contrast tested in both themes, and the
   measured ratios are on the [Tokens](/tokens) page
 - axe-core runs over every component and both example applications, at three
   viewport widths, in both themes
@@ -92,7 +95,7 @@ apps/docs           this site
 apps/examples       one working page per consumer path
 ```
 
-Colour and type come from the WSU
+Color and type come from the WSU
 [Identity Style Guide](https://universityrelations.wayne.edu/ucam/identity-guidelines).
 Primary green is PMS 561c `#0C5449` and primary gold is PMS 1225c `#FFCC33`. If
 the guide changes, change the tokens, never a component.

@@ -19,7 +19,7 @@ chrome.
 ## Two kinds of item
 
 **Eight are curated**, by hand, because they are genuine seams: a multi-file
-assembly, or wiring specific to Wayne State's structure and colours, that
+assembly, or wiring specific to Wayne State's structure and colors, that
 nothing in a stock shadcn-vue install has an equivalent of.
 
 | Item | Type | What you get |
@@ -127,8 +127,11 @@ pnpm add @waynestate/wayne-ui-vue @waynestate/wayne-ui-css
 // src/main.js
 import { createApp } from 'vue'
 import WayneUI from '@waynestate/wayne-ui-vue'
-import '@waynestate/wayne-ui-css'          // internal application
-// import '@waynestate/wayne-ui-css/official'  // publicly accessible
+import '@waynestate/wayne-ui-css'
+// If the public can reach this page, also uncomment the line below. It
+// overlays the official masthead and footer on top of the import above and
+// renders almost nothing on its own.
+// import '@waynestate/wayne-ui-css/official'
 
 createApp(App).use(WayneUI, { sprite: '/assets/wayne-ui/icons.svg' }).mount('#app')
 ```
@@ -182,7 +185,7 @@ copies `dist/r/` into the showcase site's document root at `/r/`, which is the
 Three things are generated rather than written by hand:
 
 - **The theme's variables** are read out of `packages/tokens/dist/tokens.css`
-  and `packages/css/src/adapters/shadcn.css`, so a colour changed in the tokens
+  and `packages/css/src/adapters/shadcn.css`, so a color changed in the tokens
   reaches the registry without anyone remembering to copy it. They are written
   back into `registry.json`; `--check` fails if that file is stale, the same way
   `scripts/extract-contract.mjs --check` does for the markup contract.

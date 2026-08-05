@@ -90,10 +90,12 @@ const sidebarItems = computed(() => [
 
     <Breadcrumbs :items="[{ label: 'WayneUI', href: '/' }, { label: 'Tokens' }]" />
 
+    <!-- check-copy: allow -- `tokens.counts.colours` is the property name generate-tokens.mjs writes; not prose. -->
     <PageHeader
       title="Tokens"
-      :subtitle="`${tokens.counts.tokens} tokens, ${tokens.counts.colours} of them colours, with ${tokens.counts.pairs} contrast requirements measured on every build`"
+      :subtitle="`${tokens.counts.tokens} tokens, ${tokens.counts.colours} of them colors, with ${tokens.counts.pairs} contrast requirements measured on every build`"
     >
+    <!-- check-copy: end -->
       <template #actions>
         <Button variant="outline" as="a" :href="`${DOCS}/tokens`">
           Token reference
@@ -103,7 +105,9 @@ const sidebarItems = computed(() => [
     </PageHeader>
 
     <div class="site-grid" style="margin-block-end: var(--wsu-space-8)">
-      <Stat label="Colour tokens" :value="tokens.counts.colours" />
+      <!-- check-copy: allow -- `tokens.counts.colours` is the property name generate-tokens.mjs writes; not prose. -->
+      <Stat label="Color tokens" :value="tokens.counts.colours" />
+      <!-- check-copy: end -->
       <Stat label="Pairings gated" :value="tokens.counts.pairs" />
       <Stat label="Held to 7:1" :value="tokens.counts.aaa" />
       <Stat label="Brand green on white" :value="`${tokens.facts.greenOnWhite}:1`" />
@@ -117,7 +121,7 @@ const sidebarItems = computed(() => [
         the test suite reads them back, and this page measures them again with the same module.
       </p>
       <p>
-        That arrangement exists because of one failure mode: a colour added later, with no
+        That arrangement exists because of one failure mode: a color added later, with no
         assertion written for it, passes because nothing looks for it. The declaration is the
         specification. The test only enforces it. Anything not declared is listed at the bottom
         of this page rather than left out of it.
@@ -133,7 +137,7 @@ const sidebarItems = computed(() => [
         <li v-for="item in group.items" :key="item.key" class="site-swatch">
           <!--
             The chip is decorative: the hex is written next to it as text, so
-            nothing here is conveyed by colour alone. It carries a border
+            nothing here is conveyed by color alone. It carries a border
             because #FFFFFF on the light surface and #000000 on the dark one
             would otherwise be invisible.
           -->
@@ -153,7 +157,7 @@ const sidebarItems = computed(() => [
         Every declared pairing, measured at build time. {{ tokens.counts.light }} in the light
         theme and {{ tokens.counts.dark }} in the dark one. Headroom is how much the measured
         ratio beats the declared minimum by; a small number is a pairing that would fail if the
-        colour moved.
+        color moved.
       </p>
 
       <Tabs
@@ -243,12 +247,12 @@ const sidebarItems = computed(() => [
       same thing gave the page two of them. aria-labelledby resolves to the
       first, which meant this section announced itself as the whole ramp: four
       hundred characters of swatch values read out as the name of a region
-      about why gold is never a text colour.
+      about why gold is never a text color.
     -->
     <section class="site-section" aria-labelledby="gold-rule">
       <h2 id="gold-rule">The gold rule</h2>
       <div class="site-grid site-grid--wide">
-        <Card title="Why gold is never a text colour" :title-level="3">
+        <Card title="Why gold is never a text color" :title-level="3">
           <p>
             PMS 1225c, <code class="site-inline-code">{{ tokens.facts.brandGold }}</code>, measures
             <strong class="site-ratio">{{ tokens.facts.whiteOnGold }}:1</strong> against white.
@@ -270,7 +274,7 @@ const sidebarItems = computed(() => [
             <code class="site-inline-code">green-700</code> where a stock Tailwind palette puts a
             primary. The ramps match
             <code class="site-inline-code">waynestate/base-site</code> stop for stop, so a C&amp;IT
-            developer and a marketing developer saying "green-400" mean the same colour.
+            developer and a marketing developer saying "green-400" mean the same color.
           </p>
           <p>
             It measures <strong class="site-ratio">{{ tokens.facts.greenOnWhite }}:1</strong> on
@@ -298,9 +302,9 @@ const sidebarItems = computed(() => [
 
     <!-- ================================================= not gated -->
     <section id="undeclared" class="site-section">
-      <h2>Semantic colours with no contrast declaration</h2>
+      <h2>Semantic colors with no contrast declaration</h2>
       <p class="site-section__lede">
-        {{ tokens.counts.undeclared }} of them. These are colours that participate in no declared
+        {{ tokens.counts.undeclared }} of them. These are colors that participate in no declared
         pairing, so no test measures them. Some are legitimately not a foreground or a background
         for anything, and some are a gap. They are listed because the alternative is that nobody
         finds out which is which.

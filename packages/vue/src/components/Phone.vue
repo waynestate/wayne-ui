@@ -14,7 +14,7 @@ const props = defineProps({
   /** What a screen reader hears in place of the shape a sighted reader sees. */
   label: { type: String, default: 'Phone preview' },
   /**
-   * `''` | `brand` | `accent` | `success` | `danger`. Recolours the case
+   * `''` | `brand` | `accent` | `success` | `danger`. Recolors the case
    * (and the notch, which has to match it to still read as a cutout). The
    * bezel stays neutral hardware regardless: a real case's rim does not
    * usually match its shell either. A wallpaper needs no prop of its own; it

@@ -57,14 +57,18 @@ correct, and renders nothing until it does.
 - One fetch serves the whole page: `injectSprite()` shares its in-flight
   promise, so two calls before it settles, the module's own bootstrap and a
   later Vue mount, issue one request rather than two.
-- The technique depends on the sprite's own `<svg>` carrying
-  `style="display:none"` on the root, reused as-is rather than re-wrapped, so
-  a build change to how the sprite hides itself is a change to whether this
-  works at all.
+- The technique depends on the sprite's own `<svg>` carrying `width="0"
+  height="0" aria-hidden="true"` on the root, reused as-is rather than
+  re-wrapped, so a build change to how the sprite hides itself is a change to
+  whether this works at all. Presentation attributes rather than a style
+  attribute, so injecting the sprite does not require a consumer's
+  Content-Security-Policy to permit inline style attributes
+  (`style-src-attr`), which the static-HTML guide's recommended policy does
+  not.
 
 ## Alternatives considered
 
-**Reference the sprite by full URL and do nothing else**, the behaviour every
+**Reference the sprite by full URL and do nothing else**, the behavior every
 same-origin deployment already gets for free. Rejected for any cross-origin
 deployment, which is the CDN case this exists to serve, on the measured
 0 by 0 pixel result above.

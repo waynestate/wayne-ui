@@ -107,7 +107,7 @@ describe('table sorting in the shared runtime', () => {
 
   it('leaves a table alone when a component layer says it owns the sorting', () => {
     // The Vue DataTable binds its own click. Binding here as well put two
-    // handlers on one button, and they cancelled out: the first press did
+    // handlers on one button, and they canceled out: the first press did
     // nothing and every press after sorted backwards.
     document.body.innerHTML = TABLE.replace('class="wsu-table"', 'class="wsu-table" data-wsu-sort="component"')
     init(document)

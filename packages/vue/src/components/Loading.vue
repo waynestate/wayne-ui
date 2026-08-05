@@ -2,7 +2,7 @@
 /**
  * An in-progress marker with a text label beside it.
  *
- * The same division of labour as StatusDot: the spinner is decorative and
+ * The same division of labor as StatusDot: the spinner is decorative and
  * `aria-hidden`, the word is what tells anyone, sighted or not, what is
  * happening (1.4.1). `role="status"` makes the whole thing a polite live
  * region, so replacing the label ("Loading courses…" to "3 courses found")

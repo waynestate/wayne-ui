@@ -11,7 +11,7 @@
  * A viewport crosses that line by being resized, by a device rotating, and by
  * zooming back out from 400%, so this was reachable by ordinary use rather than
  * by anything exotic. It was found on the Blade app and on both Vue apps
- * independently, which is what a defect in shared behaviour looks like.
+ * independently, which is what a defect in shared behavior looks like.
  *
  * The shared setup stubs matchMedia with a listener that never fires, which is
  * right for every other test and useless here, so this file installs one it can

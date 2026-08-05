@@ -19,7 +19,7 @@ const label = (token) => token.key.replace(/^semantic\./, '')
       <dd>{{ data.counts.tokens }}</dd>
     </div>
     <div>
-      <dt>Colours</dt>
+      <dt>Colors</dt>
       <dd>{{ data.counts.colors }}</dd>
     </div>
     <div>
@@ -33,14 +33,14 @@ const label = (token) => token.key.replace(/^semantic\./, '')
   </dl>
 
   <p v-if="data.counts.undeclared">
-    {{ data.counts.undeclared }} semantic colour tokens carry no contrast declaration:
+    {{ data.counts.undeclared }} semantic color tokens carry no contrast declaration:
     <template v-for="(token, index) in data.undeclared" :key="token.key">
       <code>{{ label(token) }}</code><span v-if="index < data.undeclared.length - 1">, </span>
     </template>. These are surfaces and fills that never sit behind text on their own. Anything that
     does needs a declaration, because a pairing with no declaration is a pairing the gate cannot
     see.
   </p>
-  <p v-else>Every semantic colour token appears in at least one declared pairing.</p>
+  <p v-else>Every semantic color token appears in at least one declared pairing.</p>
 </template>
 
 <style scoped>

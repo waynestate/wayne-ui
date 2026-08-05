@@ -6,10 +6,12 @@ outline: [2, 3]
 
 # Get started
 
-There are four guides here, one per consumer path. They all render the same
-class names, the same ARIA and the same data attributes, so the choice is a
-question about your build pipeline rather than about what you end up with on
-the page.
+There are five guides here for four consumer paths. Vue is the one path split
+in two, because whether Laravel is wiring the chrome's data or you are changes
+the setup, even though the components and the markup they emit do not. All
+five render the same class names, the same ARIA and the same data attributes,
+so the choice is a question about your build pipeline rather than about what
+you end up with on the page.
 
 ## Pick the path you are already on
 
@@ -19,6 +21,7 @@ the page.
 | PHP with no framework and no Composer | [Raw PHP](/guide/raw-php) | One `require_once` |
 | Laravel with Blade views | [Laravel and Blade](/guide/laravel-blade) | A Composer package and an install command |
 | Laravel with Inertia and Vue pages | [Laravel, Inertia and Vue](/guide/laravel-inertia) | The same package, plus the Vue components |
+| A Vue 3 app with no Laravel behind it | [Vue, no Laravel](/guide/vue) | Two npm packages |
 
 Pick by what your application already is. Moving to a heavier path to get a
 component is never necessary, because the component exists on all four.

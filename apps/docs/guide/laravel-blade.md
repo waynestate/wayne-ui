@@ -9,6 +9,13 @@ outline: [2, 3]
 Laravel 11 or 12, PHP 8.2 or newer. Two commands to install, and one component
 wrapping your page.
 
+A fresh `laravel new` ships `vite.config.js`, so the install command below turns
+on the Vite asset strategy for you automatically, and that means Node.js and npm
+are a prerequisite too, not just PHP. If you would rather have no build step at
+all, see [Assets](#_7-assets): the plain `<link>`/`<script>` strategy this
+package falls back to without a `vite.config.js` needs nothing beyond PHP and
+Composer, ever.
+
 ## 1. Install
 
 ```bash
@@ -37,6 +44,18 @@ What it does:
 - turns on the Vite asset strategy if you have a `vite.config.js`
 - prints the npm packages you still need, if any
 
+If it did turn on the Vite strategy, the page you write in the next step will
+500 with `ViteManifestNotFoundException` until you build:
+
+```bash
+npm install
+npm run build   # or npm run dev while you work
+```
+
+The command already told you which npm packages to add, in its own last line
+of output; install those first if `npm run build` complains about a missing
+module.
+
 ::: info Why an install command
 1.x asked you to run four `vendor:publish` calls with the right tags in the right
 order, add a stylesheet link by hand, and remember which of `use-wsu-header` and
@@ -61,7 +80,14 @@ and not every other package's:
 | `wayne-ui-config` | `config/wayne-ui.php` |
 | `wayne-ui-assets` | `public/vendor/wayne-ui` |
 | `wayne-ui-views` | The Blade components, into `resources/views/vendor/wayne-ui` |
-| `wayne-ui-vue` | The Vue components, into `resources/js/wayne-ui` |
+
+There is no tag for the Vue components. Install `@waynestate/wayne-ui-vue` from
+npm, the way [Laravel, Inertia and Vue](/guide/laravel-inertia) already shows.
+If you need to edit a chrome component in place rather than consume it as a
+dependency, [the shadcn-vue registry](/theming#the-registry) copies the app
+shell, the app bar, the sidebar, the breadcrumbs, the page header, the footer
+and the environment ribbon into your repository as real source; the rest of
+the registry forwards to the same npm package rather than duplicating it.
 
 ## 2. Your first page
 
@@ -325,7 +351,7 @@ The Vue plugin's own `sprite` option writes `data-wsu-sprite` too, but only if
 `<html>` does not already have it. On a page rendered by
 `<x-wsu::app-shell>`, the shell has already set the attribute before Vue
 mounts, so the shell's value wins silently even if the plugin was configured
-with a different `sprite`. That is existing plugin behaviour, not a new
+with a different `sprite`. That is existing plugin behavior, not a new
 defect, but it is only worth knowing now that the shell has an opinion to
 disagree with.
 
@@ -367,8 +393,8 @@ Then the stylesheet is fingerprinted and hot module reload works. See
 Anything not on that list gets a strip across the top saying which environment it
 is. It renders nothing in production, so it can sit in the layout permanently.
 
-1.x signalled this by turning the whole navigation bar maroon, which is
-information carried by colour alone. The colour is still there as the familiar
+1.x signaled this by turning the whole navigation bar maroon, which is
+information carried by color alone. The color is still there as the familiar
 cue, but the strip also says what it means.
 
 ## Check it before you ship it

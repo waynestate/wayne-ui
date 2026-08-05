@@ -2,8 +2,8 @@
 /**
  * Non-production banner.
  *
- * WayneUI 1.x signalled this by recolouring the whole navigation bar maroon,
- * which is information by colour alone (1.4.1). Here the colour stays as the
+ * WayneUI 1.x signaled this by recoloring the whole navigation bar maroon,
+ * which is information by color alone (1.4.1). Here the color stays as the
  * familiar cue but the strip says what it means in words, and `role="status"`
  * announces it politely once rather than interrupting whatever the screen
  * reader was reading to shout about the deployment environment.

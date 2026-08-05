@@ -1,0 +1,46 @@
+# What a Composer consumer actually receives.
+#
+# Packagist serves a dist archive built from the tag, and without this it is the
+# whole repository. Measured on v2.0.0: every application that ran
+# `composer require waynestate/wayne-ui` downloaded the example applications,
+# the built documentation site, the design token package, the brand assets and
+# every internal working document, to get one PHP directory.
+#
+# `export-ignore` only affects the archive. Nothing here changes what is in the
+# repository, what the tests run against, or what anybody sees on GitHub. It
+# also cannot alter an archive that already exists, so v2.0.0 stays as it went
+# out and this takes effect from the next tag.
+#
+# The rule for deciding: ship what the package is, not what building it needed.
+# A Composer consumer wants `php/`, the licence and the readme. Everything else
+# is how the sausage is made.
+
+# The JavaScript side. Published separately on npm, and irrelevant to Composer.
+/packages            export-ignore
+/apps                export-ignore
+/scripts             export-ignore
+/brand               export-ignore
+/contract            export-ignore
+
+# Internal working documents. These are addressed to whoever maintains this
+# repository, not to somebody consuming it, and several of them are notes to
+# agents rather than to people.
+/ADR                 export-ignore
+/CLAUDE.md           export-ignore
+/DECISIONS.md        export-ignore
+/TASKS.md            export-ignore
+/HANDOFF.md          export-ignore
+/CITADEL-HANDOFF.md  export-ignore
+/MIGRATING.md        export-ignore
+
+# Tooling configuration that only matters inside this repository.
+/eslint.config.js    export-ignore
+/package.json        export-ignore
+/pnpm-lock.yaml      export-ignore
+/pnpm-workspace.yaml export-ignore
+/phpunit.xml.dist    export-ignore
+/composer.lock       export-ignore
+/.gitattributes      export-ignore
+/.gitignore          export-ignore
+/.gitlab-ci.yml      export-ignore
+/.github             export-ignore

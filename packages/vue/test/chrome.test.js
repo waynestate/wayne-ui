@@ -34,7 +34,7 @@ describe('Icon', () => {
     expect(icon.find('use').attributes('href')).toBe('/assets/wayne-ui/icons.svg#wsu-menu')
   })
 
-  it('becomes an image with a name when labelled', () => {
+  it('becomes an image with a name when labeled', () => {
     const icon = mount(Icon, { props: { name: 'search', label: 'Search' } })
     expect(icon.attributes('aria-hidden')).toBeUndefined()
     expect(icon.attributes('role')).toBe('img')
@@ -67,7 +67,7 @@ describe('EnvRibbon', () => {
     expect(mount(EnvRibbon, { props: { environment: 'production' } }).html()).toBe('<!--v-if-->')
   })
 
-  it('states the environment in words, not just colour', () => {
+  it('states the environment in words, not just color', () => {
     const ribbon = mount(EnvRibbon, { props: { environment: 'Staging' } })
     expect(ribbon.classes()).toContain('wsu-env-ribbon')
     expect(ribbon.attributes('role')).toBe('status')
@@ -147,7 +147,7 @@ describe('AppBar', () => {
 
     const form = bar.find('.wsu-app-bar__search')
     expect(form.classes()).toContain('wsu-app-bar__search--expandable')
-    // The runtime owns the expand/collapse behaviour, keyed off this attribute.
+    // The runtime owns the expand/collapse behavior, keyed off this attribute.
     expect(form.attributes('data-wsu-search-expand')).toBeDefined()
     expect(form.find('.wsu-app-bar__search-trigger').text()).toContain('Search this application')
 
@@ -162,7 +162,7 @@ describe('AppBar', () => {
 })
 
 describe('AppSearch', () => {
-  it('is a named search landmark with a labelled field', () => {
+  it('is a named search landmark with a labeled field', () => {
     const search = mountInPage(AppSearch, { props: { label: 'Search courses' } })
     const form = search.find('form')
 
@@ -230,7 +230,7 @@ describe('Masthead', () => {
     const masthead = mountInPage(Masthead, { props: { links: [{ label: 'Login', href: '/in' }] } })
     expect(masthead.attributes('role')).toBe('region')
     expect(masthead.attributes('aria-label')).toBeTruthy()
-    // Distinct from AppBar's own nav, which is labelled "Primary" by default.
+    // Distinct from AppBar's own nav, which is labeled "Primary" by default.
     expect(masthead.attributes('aria-label')).not.toBe('Primary')
   })
 
@@ -410,10 +410,11 @@ describe('UniversityFooter', () => {
 
   it('carries the obligations a public page must publish, by default', () => {
     const footer = mountInPage(UniversityFooter, { props })
-    const legal = footer.findAll('.wsu-university-footer__legal a').map((a) => a.text())
+    const links = footer.findAll('.wsu-university-footer__legal a')
+    const legal = links.map((a) => [a.text(), a.attributes('href')])
 
-    expect(legal).toContain('Accessibility')
-    expect(legal).toContain('Notice of non-discrimination')
+    expect(legal).toContainEqual(['Accessibility', 'https://wayne.edu/accessibility/'])
+    expect(legal).toContainEqual(['Privacy and University Policies', 'https://wayne.edu/policies'])
   })
 
   it('labels each link group with its visible heading', () => {
@@ -455,7 +456,7 @@ describe('AppShell', () => {
     expect(shell.classes()).not.toContain('wsu-shell--sidebar')
   })
 
-  it('wraps content in a panel only when centred', () => {
+  it('wraps content in a panel only when centered', () => {
     const shell = mountInPage(AppShell, {
       props: { centered: true, panel: true },
       slots: { default: '<p>Sign in</p>' },

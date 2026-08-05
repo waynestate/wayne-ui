@@ -14,10 +14,10 @@
  * Activation is automatic: moving focus selects. That is the APG default and
  * the right choice when panels are already rendered, because it saves a
  * keystroke and matches what sighted mouse users see. `manual` switches to
- * select-on-Enter/Space, which is the correct behaviour when switching a panel
+ * select-on-Enter/Space, which is the correct behavior when switching a panel
  * is expensive or destructive.
  *
- * Panels are labelled by their tab and vice versa, so a screen reader user who
+ * Panels are labeled by their tab and vice versa, so a screen reader user who
  * arrives in a panel can find out which one it is.
  *
  * `data-wsu-tabs="component"` opts this out of the shared runtime's own tab

@@ -17,10 +17,10 @@
  * widths; `'expandable'` rests as an icon and grows, which is what you want
  * under a masthead that already has a wayne.edu search box.
  *
- * Behaviour (the drawer toggle, the expanding field, the collapsed search row,
+ * Behavior (the drawer toggle, the expanding field, the collapsed search row,
  * the theme button and the Cmd/Ctrl+K shortcut) is wired by wayne-ui-css/theme
  * off data attributes, not by listeners in this file. The markup is therefore
- * identical to the Blade and static-HTML output, and the behaviour cannot drift
+ * identical to the Blade and static-HTML output, and the behavior cannot drift
  * between them.
  */
 import { computed, useId } from 'vue'
@@ -86,11 +86,11 @@ const searchRowId = `${uid}-search-row`
 const isExpandable = computed(() => props.searchVariant === 'expandable')
 
 /**
- * The theme button is labelled here as well as by the runtime.
+ * The theme button is labeled here as well as by the runtime.
  *
  * wayne-ui-css/theme sets aria-label and aria-pressed on every
  * [data-wsu-theme-toggle], but only once it has run. Rendering the same values
- * up front means the control is never briefly an unlabelled icon button,
+ * up front means the control is never briefly an unlabeled icon button,
  * which matters for a server-rendered page and for anyone whose screen reader
  * reaches the bar before the module has executed.
  */

@@ -31,7 +31,7 @@ final class CourseCatalogTest extends TestCase
      * The drawer also carries a copy of the bar's own nav (Term, Catalog,
      * Advising), which repeats href="/catalog" on its own "Catalog" link for
      * an unrelated reason: that one tracks the route, not the college filter.
-     * Scoping to the labelled group is what tells the two apart.
+     * Scoping to the labeled group is what tells the two apart.
      */
     private function collegeFilterGroup(string $html): string
     {

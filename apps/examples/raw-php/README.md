@@ -125,4 +125,4 @@ and this one) render identically rather than merely similarly.
   outranks the OS from then on.
 - Look at `index.php` with the staging ribbon in mind: it says which environment
   this is in words, because 1.x said it by turning the bar maroon and that is
-  information by colour alone.
+  information by color alone.

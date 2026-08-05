@@ -74,7 +74,7 @@ if (isMounted(props.entry) && !previews[props.entry.slug]) {
  * the main axis its children lay out on. AppSearch used to be listed here,
  * and its `flex: 0 1 22rem` (a width basis, written for the row it forms
  * inside `.wsu-app-bar`) was read as a height basis instead, stretching the
- * preview to 22rem tall with the field centred inside it. AppSearch is a
+ * preview to 22rem tall with the field centered inside it. AppSearch is a
  * single compact control, not a field with a label and hint stacked above
  * it, so it does not want the column layout in the first place; leaving it
  * out of `block` is what a field-shaped component gets by default.
@@ -86,7 +86,7 @@ const shape = computed(() => {
    * that Card has to its own: a caller's content decides what fills them, not
    * a fixed size chosen here. Left out of `block`, `.site-preview`'s flex row
    * gives each a content-based hypothetical main size the same way it would
-   * an inline element, which is a flex row's ordinary behaviour, not a bug in
+   * an inline element, which is a flex row's ordinary behavior, not a bug in
    * either component: with no width of their own to fall back on and short
    * sample content inside, they shrank to that content rather than reading as
    * the window or browser they are meant to be. Phone is not listed here: it

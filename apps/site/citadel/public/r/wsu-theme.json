@@ -3,7 +3,7 @@
   "name": "wsu-theme",
   "type": "registry:theme",
   "title": "Wayne State theme",
-  "description": "The WSU token layer and the shadcn-vue variables mapped onto it, so shadcn components render in Wayne State colours with no per-component edits. It follows the operating system unless a theme has been chosen, and falls back to light.",
+  "description": "The WSU token layer and the shadcn-vue variables mapped onto it, so shadcn components render in Wayne State colors with no per-component edits. It follows the operating system unless a theme has been chosen, and falls back to light.",
   "categories": [
     "theme",
     "wayne-state"

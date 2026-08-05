@@ -185,7 +185,7 @@ return [
             ['label' => 'wayne.edu', 'url' => 'https://wayne.edu/'],
             ['label' => 'Help Desk', 'url' => 'https://tech.wayne.edu/'],
             ['label' => 'Accessibility', 'url' => 'https://wayne.edu/accessibility/'],
-            ['label' => 'Privacy', 'url' => 'https://wayne.edu/privacy/'],
+            ['label' => 'Privacy and University Policies', 'url' => 'https://wayne.edu/policies'],
         ],
         // null renders "© {current year} Wayne State University".
         'copyright' => null,
@@ -211,7 +211,7 @@ return [
                 'heading' => 'University',
                 'links' => [
                     ['label' => 'About', 'url' => 'https://wayne.edu/about/'],
-                    ['label' => 'Academics', 'url' => 'https://wayne.edu/academics/'],
+                    ['label' => 'Academic programs', 'url' => 'https://wayne.edu/programs'],
                     ['label' => 'Admissions', 'url' => 'https://wayne.edu/admissions/'],
                 ],
             ],
@@ -224,10 +224,12 @@ return [
                 ],
             ],
         ],
+        // Matches the official footer's own legal row exactly: the university
+        // publishes one combined privacy and policies page, not separate
+        // privacy and non-discrimination pages.
         'legal' => [
-            ['label' => 'Privacy', 'url' => 'https://wayne.edu/privacy/'],
             ['label' => 'Accessibility', 'url' => 'https://wayne.edu/accessibility/'],
-            ['label' => 'Notice of non-discrimination', 'url' => 'https://wayne.edu/nondiscrimination/'],
+            ['label' => 'Privacy and University Policies', 'url' => 'https://wayne.edu/policies'],
         ],
         'copyright' => null,
     ],

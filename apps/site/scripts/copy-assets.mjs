@@ -97,7 +97,7 @@ replace(CSS_DIST, join(APP, 'public', 'v2'))
  *
  * Vite copies public/ into dist/ and then writes the built documents over the
  * top, so a collision does not error. It resolves silently in the build's
- * favour, and the first symptom was the template gallery rendering itself
+ * favor, and the first symptom was the template gallery rendering itself
  * inside its own frame, twice, which looked entirely plausible until somebody
  * read the frame.
  */

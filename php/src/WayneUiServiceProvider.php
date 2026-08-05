@@ -172,9 +172,22 @@ class WayneUiServiceProvider extends ServiceProvider
         ], 'wayne-ui-config');
 
         // The prebuilt stylesheet, theme runtime, icon sprite, marks and fonts.
-        // These live in the npm package so the four consumer paths share one
-        // build; Laravel applications get them copied into public/.
-        $assets = realpath(__DIR__.'/../../packages/css/dist');
+        // These are built once from packages/css/src for all four consumer
+        // paths and committed under php/resources/dist, kept in step by
+        // `node scripts/sync-example-assets.mjs` (--check fails the build if
+        // it drifts). Laravel applications get them copied into public/.
+        //
+        // WHY committed here and not read from packages/css/dist directly: that
+        // directory is build output, gitignored, and packages/ is export-ignore'd
+        // out of the archive Packagist builds from a tag (.gitattributes). A
+        // Composer install of this package never had packages/css/dist on disk,
+        // so this realpath() always resolved to false for every real consumer,
+        // this tag was never registered, `wayne-ui:install` reported the publish
+        // step as done anyway, and every icon and mark 404'd. php/ is what
+        // Composer actually ships, so the built copy has to live inside it. See
+        // qa/claims/install-laravel-blade.md and ADR-0013 for the same reasoning
+        // applied to a different deploy path.
+        $assets = realpath(__DIR__.'/../resources/dist');
 
         if ($assets !== false) {
             $this->publishes([
@@ -188,16 +201,6 @@ class WayneUiServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../resources/views' => resource_path('views/vendor/wayne-ui'),
         ], 'wayne-ui-views');
-
-        // The Vue components, for Inertia applications that want to edit them
-        // in place rather than consume them from node_modules.
-        $vue = realpath(__DIR__.'/../../packages/vue/src');
-
-        if ($vue !== false) {
-            $this->publishes([
-                $vue => resource_path('js/wayne-ui'),
-            ], 'wayne-ui-vue');
-        }
     }
 
     /**

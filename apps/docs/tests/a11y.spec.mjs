@@ -24,11 +24,11 @@ const PAGES = [
   'guide/raw-php',
   'guide/laravel-blade',
   'guide/laravel-inertia',
+  'guide/vue',
   'tokens',
   'theming',
   'components/',
   'accessibility',
-  'vpat',
   'migrating',
   'contributing',
   ...components.map((component) => `components/${component.slug}`),
@@ -80,7 +80,7 @@ const NOT_A_PAGE = new Set(['bypass', 'landmark-one-main', 'page-has-heading-one
  * a glyph outside the Basic Multilingual Plane and it will not judge those (the
  * 16 tick marks on the tokens page), the text has scrolled out of a horizontally
  * scrolling code block (37 on the static HTML guide), or the run is too short to
- * sample. The colours themselves come from the token layer, where every declared
+ * sample. The colors themselves come from the token layer, where every declared
  * pairing is measured in both themes by the tokens suite. Every other rule fails
  * here, because for every other rule an undecided result is a question nobody
  * has answered.

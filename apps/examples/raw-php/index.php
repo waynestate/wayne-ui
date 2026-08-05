@@ -106,7 +106,7 @@ echo wsu_shell_start([
 <?= wsu_progress('Credits enrolled toward the 15 required', 12, ['max' => 15]) ?>
 
 <!-- Alerts. Each one carries an icon and a title, so the status survives
-     without colour (WCAG 1.4.1). -->
+     without color (WCAG 1.4.1). -->
 <div class="wsu-stack" style="margin-block-end:var(--wsu-space-6)">
 <?= wsu_alert([
     'variant' => 'warning',

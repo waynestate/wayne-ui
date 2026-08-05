@@ -26,7 +26,7 @@ touches this repository for a month, this file says where it was left.
 - [x] Static HTML. `apps/examples/static-html`, both templates.
 - [x] Raw PHP. `php/standalone` works with one `require` and no framework;
       `apps/examples/raw-php` demonstrates both templates.
-- [x] Vue library. 35 components, no CSS emitted, behaviour reused from
+- [x] Vue library. 35 components, no CSS emitted, behavior reused from
       `packages/css/src/theme.js`. 153 tests.
 - [x] Laravel package. Provider, 29 Blade components, request-scoped
       breadcrumbs, Inertia middleware, install command. 403 assertions.
@@ -102,6 +102,44 @@ touches this repository for a month, this file says where it was left.
 - [!] The same one-line change to Citadel's stretch `php-apache:7.2r1` image is
       still open. Nothing on this side depends on it, since the showcase runs on
       8.3, but any 7.2 application on the platform has the same silent gap.
+
+## Next release
+
+**What a version bump means here.** A release is not a version number. It is the
+point at which every documented claim becomes true of something deployed. So a
+bump carries all of the work needed to go from "the documentation says this" to
+"this is deployed and behaves as worded", and nothing is deferred past it on the
+grounds that the number can be raised again later. If a guide is wrong, the fix
+ships in the release, not after it. If a page says a thing the artefact does not
+do, one of the two changes before the tag exists.
+
+The reason is that installation is the one thing there is no second chance at.
+A reader who follows a broken guide does not file an issue, they conclude the
+system does not work and leave.
+
+
+- [ ] Cut v2.0.1 so the Composer archive is what the package is rather than the
+      whole repository. `.gitattributes` with `export-ignore` is committed and
+      takes effect from the next tag; measured, 24.3 MB against 0.58 MB. It
+      cannot be applied to v2.0.0, because Packagist serves the archive built
+      from the tag that already exists. The raw PHP guide says plainly what a
+      reader gets today rather than claiming the slim version, so this is tidy
+      up and not a correction.
+- [!] npm trusted publishers, on whom: a person with the npm pages open. Each of
+      the three packages needs organization `waynestate`, repository
+      `wayne-ui`, workflow `release.yml`, action `npm publish`, added on its own
+      settings page. Until that is done the release workflow fails at the
+      publish step, which it already did once. A trusted publisher cannot be
+      configured for a package that does not exist, which is why 2.0.0 went out
+      by other means and is recorded as finding 111.
+- [ ] Revoke the granular access token generated for the 2.0.0 bootstrap. It was
+      never used: `NPM_CONFIG_TOKEN` is not a real npm config, so the CLI fell
+      through to browser authentication and the publish happened by passkey. It
+      expires on its own in seven days and should not wait for that.
+- [!] The Packagist GitHub hook, on whom: a person with the Packagist page open.
+      Without it Packagist never learns about a new tag, so v2.0.1 would be
+      published and `composer require` would keep serving v2.0.0 with nothing
+      appearing wrong.
 
 ## Known gaps
 

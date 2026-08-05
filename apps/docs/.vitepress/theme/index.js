@@ -1,7 +1,7 @@
 /**
  * The docs theme.
  *
- * VitePress's default theme with WSU colour and a handful of accessibility
+ * VitePress's default theme with WSU color and a handful of accessibility
  * corrections, rather than a theme of our own. The site is documentation, and
  * the effort belongs in the pages.
  *

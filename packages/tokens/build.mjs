@@ -82,10 +82,10 @@ for (const path of Object.keys(flat)) {
 /**
  * Map a dotted token path to a CSS custom property name.
  *
- * Semantic colours get short, ergonomic names because they are what component
+ * Semantic colors get short, ergonomic names because they are what component
  * authors type all day: --wsu-brand, --wsu-text-muted, --wsu-on-accent.
  * Everything else stays mechanically prefixed by its group so that names
- * cannot collide across groups (notably --wsu-focus-ring, a colour, against
+ * cannot collide across groups (notably --wsu-focus-ring, a color, against
  * --wsu-size-focus-ring-width, a length).
  */
 function cssName(path) {
@@ -158,7 +158,7 @@ const banner = `/**
  * Source: packages/tokens/src/*.json
  * Rebuild: pnpm --filter @waynestate/wayne-ui-tokens build
  *
- * Colours come from the Wayne State Identity Style Guide. Contrast minima are
+ * Colors come from the Wayne State Identity Style Guide. Contrast minima are
  * declared alongside the tokens themselves and enforced by
  * packages/tokens/test/contrast.test.js: a value changed here without
  * satisfying its declared minimum will fail the build.
@@ -186,7 +186,7 @@ ${lightSemantic.map(decl).join('\n')}
  *
  * Both selectors are emitted because the two ecosystems WayneUI supports
  * disagree: daisyUI switches on [data-theme], Tailwind and shadcn-vue switch on
- * a .dark class. Honouring both means one toggle drives the whole page no
+ * a .dark class. Honoring both means one toggle drives the whole page no
  * matter which flavour is installed.
  */
 [data-theme='wsu-dark'],
@@ -196,7 +196,7 @@ ${darkSemantic.map(decl).join('\n')}
 }
 
 /**
- * Honour the operating system when the page has not been told otherwise.
+ * Honor the operating system when the page has not been told otherwise.
  *
  * The :not() guards keep this out of the way once a theme has been set
  * explicitly, whether by the pre-paint script or by the user's own choice.
@@ -229,7 +229,7 @@ const js = `${banner}
 /** Primitives, dimensions, type and the light theme: the default surface. */
 export const tokens = ${JSON.stringify({ ...mapOf(primitives), ...mapOf(nonColor), ...mapOf(lightSemantic) }, null, 2)}
 
-/** Semantic colours per theme. Same keys, different values. */
+/** Semantic colors per theme. Same keys, different values. */
 export const themes = ${JSON.stringify({ light: mapOf(lightSemantic), dark: mapOf(darkSemantic) }, null, 2)}
 
 /**
@@ -290,6 +290,6 @@ writeFileSync(join(DIST, 'tokens.json'), JSON.stringify(manifest, null, 2))
 
 console.log(
   `tokens: ${paths.length} tokens -> dist/ (${primitives.length} primitive, ` +
-    `${lightSemantic.length} light, ${darkSemantic.length} dark, ${nonColor.length} non-colour); ` +
+    `${lightSemantic.length} light, ${darkSemantic.length} dark, ${nonColor.length} non-color); ` +
     `${contrastPairs.length} contrast pairs declared`,
 )

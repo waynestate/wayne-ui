@@ -21,7 +21,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 const SPRITE_ID = 'wsu-icon-sprite'
 
 const fakeSprite = (id) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">` +
+  `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">` +
   `<symbol id="${id}" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol></svg>`
 
 let init
@@ -103,8 +103,10 @@ describe('icon sprite injection', () => {
 
     // The injected root is the build's own sprite element, hidden the way it
     // already hides itself, not a wrapper of our own that hides it a second,
-    // different way.
-    expect(document.getElementById(SPRITE_ID).getAttribute('style')).toContain('display:none')
+    // different way. width/height rather than a style attribute, so injecting
+    // this markup does not need a page's CSP to allow inline style attributes.
+    expect(document.getElementById(SPRITE_ID).getAttribute('width')).toBe('0')
+    expect(document.getElementById(SPRITE_ID).getAttribute('height')).toBe('0')
   })
 
   it('fetches once no matter how many times init() runs against it', async () => {

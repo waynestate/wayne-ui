@@ -7,7 +7,7 @@
       "name": "wsu-theme",
       "type": "registry:theme",
       "title": "Wayne State theme",
-      "description": "The WSU token layer and the shadcn-vue variables mapped onto it, so shadcn components render in Wayne State colours with no per-component edits. It follows the operating system unless a theme has been chosen, and falls back to light.",
+      "description": "The WSU token layer and the shadcn-vue variables mapped onto it, so shadcn components render in Wayne State colors with no per-component edits. It follows the operating system unless a theme has been chosen, and falls back to light.",
       "categories": [
         "theme",
         "wayne-state"
@@ -374,7 +374,7 @@
         "{{REGISTRY}}/wsu-footer.json",
         "{{REGISTRY}}/wsu-env-ribbon.json"
       ],
-      "docs": "Import the stylesheet once in your entry: `import '@waynestate/wayne-ui-css'` for an internal application, `/official` for a publicly accessible one. Then provide the icon sprite: `app.use(WayneUI, { sprite: '/assets/wayne-ui/icons.svg' })`. WsuDashboard.vue is a starting page; delete it once you have your own.",
+      "docs": "Import the stylesheet once in your entry: `import '@waynestate/wayne-ui-css'`. A publicly accessible page adds `import '@waynestate/wayne-ui-css/official'` after it, for the university masthead and footer. The official import is an addition and not a replacement: on its own it renders almost no styling. Then provide the icon sprite: `app.use(WayneUI, { sprite: '/assets/wayne-ui/icons.svg' })`. WsuDashboard.vue is a starting page; delete it once you have your own.",
       "files": [
         {
           "path": "src/wsu/WsuAppShell.vue",
@@ -514,7 +514,7 @@
       "name": "wsu-env-ribbon",
       "type": "registry:block",
       "title": "WSU environment ribbon",
-      "description": "Non-production indicator. The colour is the familiar cue but the strip says what it means in words, so it survives without colour vision (1.4.1).",
+      "description": "Non-production indicator. The color is the familiar cue but the strip says what it means in words, so it survives without color vision (1.4.1).",
       "categories": [
         "chrome",
         "wayne-state"
@@ -562,7 +562,7 @@
       "name": "wsu-sidebar-nav",
       "type": "registry:component",
       "title": "SidebarNav",
-      "description": "A labelled group of sidebar links, with one level of nesting.",
+      "description": "A labeled group of sidebar links, with one level of nesting.",
       "categories": [
         "chrome",
         "wayne-state"
@@ -754,7 +754,7 @@
       "name": "wsu-badge",
       "type": "registry:component",
       "title": "Badge",
-      "description": "A small status chip. The word inside is the status; the colour reinforces it.",
+      "description": "A small status chip. The word inside is the status; the color reinforces it.",
       "categories": [
         "content",
         "wayne-state"
@@ -778,7 +778,7 @@
       "name": "wsu-status-dot",
       "type": "registry:component",
       "title": "StatusDot",
-      "description": "A coloured dot with a text label beside it, the same division of labour as a badge.",
+      "description": "A colored dot with a text label beside it, the same division of labor as a badge.",
       "categories": [
         "content",
         "wayne-state"

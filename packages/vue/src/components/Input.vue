@@ -1,6 +1,6 @@
 <script setup>
 /**
- * A labelled text input.
+ * A labeled text input.
  *
  * The invalid state is three things at once: a thicker border, an inline
  * message with an icon, and `aria-invalid`, never the red border alone

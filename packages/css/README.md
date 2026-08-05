@@ -38,10 +38,13 @@ Import the source and let Tailwind process it as part of your own build:
 @import "@waynestate/wayne-ui-css";
 ```
 
-Add `/official` for the publicly accessible variant:
+For the publicly accessible variant, import both, in this order. `/official`
+overlays the wayne.edu masthead and footer onto the base stylesheet; imported
+on its own, without the line above it, it renders almost no styling at all:
 
 ```css
 @import "tailwindcss";
+@import "@waynestate/wayne-ui-css";
 @import "@waynestate/wayne-ui-css/official";
 ```
 
@@ -67,7 +70,7 @@ stylesheet, or the marks and fonts it points at will be missing.
 | Import | What it is |
 | --- | --- |
 | `@waynestate/wayne-ui-css` | Source entry point, tokens through components, for a project with its own Tailwind build |
-| `@waynestate/wayne-ui-css/official` | Source entry point with the official masthead and footer compiled in |
+| `@waynestate/wayne-ui-css/official` | Overlay: the official wayne.edu masthead and footer, layered on top of the base import above, imported after it and in addition to it, never on its own |
 | `@waynestate/wayne-ui-css/daisy` | daisyUI adapter: registers `wsu` and `wsu-dark` as daisyUI themes aliased to the semantic tokens |
 | `@waynestate/wayne-ui-css/shadcn` | shadcn-vue adapter: points shadcn's fixed variable set at the same tokens |
 | `@waynestate/wayne-ui-css/theme` | The runtime as source, for a project that imports it through a bundler rather than loading a built file by URL |
@@ -76,7 +79,7 @@ stylesheet, or the marks and fonts it points at will be missing.
 
 The daisyUI and shadcn-vue adapters are aliases over the same semantic
 tokens, one per ecosystem's variable naming, so a daisyUI `btn-primary` or a
-shadcn component copied in from its registry renders in Wayne State colours
+shadcn component copied in from its registry renders in Wayne State colors
 with no per-component edits. Neither is imported by the base entry point,
 since a project that has not installed daisyUI or shadcn-vue should not pay
 for a theme registration or a variable set it never asked for; import the one

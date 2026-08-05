@@ -29,7 +29,7 @@ const MANIFEST = join(ROOT, 'packages', 'tokens', 'dist', 'tokens.json')
 const GROUPS = [
   {
     id: 'color',
-    title: 'Colour ramps',
+    title: 'Color ramps',
     prefix: 'color.',
     lede:
       'The primitive layer. These match waynestate/base-site stop for stop, so green-400 means ' +
@@ -38,15 +38,15 @@ const GROUPS = [
   },
   {
     id: 'semantic-light',
-    title: 'Semantic colour, light',
+    title: 'Semantic color, light',
     prefix: 'semantic.light.',
     lede:
-      'The layer components are allowed to use. Every name says what the colour is for rather ' +
+      'The layer components are allowed to use. Every name says what the color is for rather ' +
       'than what it looks like, which is what makes one component set work in two themes.',
   },
   {
     id: 'semantic-dark',
-    title: 'Semantic colour, dark',
+    title: 'Semantic color, dark',
     prefix: 'semantic.dark.',
     lede:
       'The same names, resolved against the dark surfaces. A component that uses the semantic ' +
@@ -86,7 +86,7 @@ const GROUPS = [
     id: 'shadow',
     title: 'Shadow',
     prefix: 'shadow.',
-    lede: 'Elevation. Depth is never the only signal for a state, because a shadow is invisible in forced colours.',
+    lede: 'Elevation. Depth is never the only signal for a state, because a shadow is invisible in forced colors.',
   },
   {
     id: 'duration',
@@ -217,7 +217,7 @@ export default {
       )
     }
 
-    /* ------------------------------- semantic colours with no declaration */
+    /* ------------------------------- semantic colors with no declaration */
 
     const declared = new Set(
       manifest.contrastPairs.flatMap((pair) => [pair.foreground, pair.background]),

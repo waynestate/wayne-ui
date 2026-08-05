@@ -5,7 +5,7 @@
  * The copy button carries no script of its own. `[data-wsu-codeblock]` and
  * `[data-wsu-codeblock-copy]` are read by the shared runtime in
  * `@waynestate/wayne-ui-css/theme`, the same module the static, raw-PHP and
- * Blade paths load directly, so the clipboard behaviour is one implementation
+ * Blade paths load directly, so the clipboard behavior is one implementation
  * rather than four. `useChromeRuntime`, called once by `AppShell`, wires it up
  * for markup Vue has only just mounted.
  *

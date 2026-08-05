@@ -198,7 +198,7 @@ if (! function_exists('wsu_e')) {
                 ['label' => 'wayne.edu', 'url' => 'https://wayne.edu/'],
                 ['label' => 'Help Desk', 'url' => 'https://tech.wayne.edu/'],
                 ['label' => 'Accessibility', 'url' => 'https://wayne.edu/accessibility/'],
-                ['label' => 'Privacy', 'url' => 'https://wayne.edu/privacy/'],
+                ['label' => 'Privacy and University Policies', 'url' => 'https://wayne.edu/policies'],
             ],
             'copyright' => null,
         ];

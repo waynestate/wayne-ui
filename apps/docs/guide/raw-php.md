@@ -46,8 +46,12 @@ sibling of the theme script the same way it does everywhere else, which is why
 this is the whole change and not one of several.
 
 If the machine has Composer, `composer require waynestate/wayne-ui` gives
-you the same file at `vendor/waynestate/wayne-ui/php/standalone/wayne-ui.php`
-and publishes nothing else. Composer is convenient here, not required.
+you the same file at `vendor/waynestate/wayne-ui/php/standalone/wayne-ui.php`,
+and from `v2.0.1` onwards it installs the PHP source and nothing else. The
+`v2.0.0` archive carried the whole repository, about 19 MB against the 724 kB
+that is actually PHP, because the `export-ignore` rules postdate that tag and
+Composer serves the archive built from the tag that exists. Composer is
+convenient here, not required.
 
 ### Content-Security-Policy has to name the CDN
 
@@ -74,6 +78,16 @@ You also need `marks/` and `fonts/` from the same place. The
 [static HTML guide](/guide/static-html#_2-or-copy-it-for-a-machine-with-no-network)
 lists them. Point `assets` at `/assets/wayne-ui` instead of the CDN URL and
 nothing else about the page changes.
+
+Using the [public template](#_6-the-public-template) as well? It needs three
+more files that nothing above this line fetches:
+
+```bash
+# Only if you use the public template (step 6):
+curl -o public/assets/wayne-ui/official-header.html  $BASE/official-header.html
+curl -o public/assets/wayne-ui/official-footer.html  $BASE/official-footer.html
+curl -o public/assets/wayne-ui/wayne-ui-official.css $BASE/wayne-ui-official.css
+```
 
 ### Per-asset overrides
 
@@ -103,6 +117,9 @@ guess a sprite location from wherever its own script tag happened to load.
 ```php
 <?php
 require_once __DIR__.'/wayne-ui.php';
+// Used Composer instead of the curl in step 1? Comment out the line above and
+// uncomment this one; Composer puts the file under vendor/, not next to yours.
+// require_once __DIR__.'/vendor/waynestate/wayne-ui/php/standalone/wayne-ui.php';
 
 echo wsu_shell_start([
     'app_name' => 'Course Registration',
@@ -125,9 +142,10 @@ pre-paint theme script, the skip link, the app bar, `<main>` with
 `tabindex="-1"`, the footer and the closing tags. Every accessible detail is
 already in it, and none of it is something you have to remember.
 
-`require_once __DIR__.'/wayne-ui.php'` is the entire installation. Everything in
-the file is a plain function in the global namespace behind a `wsu_` prefix,
-because that is what a PHP application written in 2009 can consume.
+That one `require_once` is the entire installation, whichever path matches how
+you got the file in step 1. Everything in the file is a plain function in the
+global namespace behind a `wsu_` prefix, because that is what a PHP
+application written in 2009 can consume.
 
 ## 3. How the API is shaped
 
@@ -387,6 +405,15 @@ your bar and the university footer below it, read at render time from
 `official-header.html` and `official-footer.html` in your assets folder. They are
 never copied into a template, because that is exactly how 1.x's masthead went
 nine years out of date without anyone noticing.
+
+Those two files, plus `wayne-ui-official.css`, have to already be on disk under
+your assets folder before you render this template; fetch them with the block
+in [step 1](#or-copy-the-assets-too-for-a-machine-with-no-network). There is no
+CDN fallback the way there is for the stylesheet and the sprite, because
+`wsu_masthead()` and `wsu_university_footer()` resolve them against your
+document root, not against an absolute `assets` URL. Miss one and
+`wsu_shell_start()` throws a `RuntimeException` naming the file it could not
+find, rather than rendering a page with no university identity.
 
 ## Where to look next
 

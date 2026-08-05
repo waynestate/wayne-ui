@@ -3,7 +3,7 @@
   "name": "wsu-sidebar-nav",
   "type": "registry:component",
   "title": "SidebarNav",
-  "description": "A labelled group of sidebar links, with one level of nesting.",
+  "description": "A labeled group of sidebar links, with one level of nesting.",
   "categories": [
     "chrome",
     "wayne-state"

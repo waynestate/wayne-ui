@@ -6,10 +6,16 @@
  * That is what keeps the Vue, Blade, raw-PHP and static-HTML paths rendering
  * the same markup rather than four things that merely resemble each other.
  *
- * Import the stylesheet once in your application entry:
+ * Import the stylesheet once in your application entry. This line is
+ * required either way:
  *
- *   import '@waynestate/wayne-ui-css'          // internal application
- *   import '@waynestate/wayne-ui-css/official' // publicly accessible site
+ *   import '@waynestate/wayne-ui-css'
+ *
+ * If the public can reach the page, also import the official chrome
+ * overlay, after the line above and never instead of it; on its own it
+ * renders almost no styling at all.
+ *
+ *   import '@waynestate/wayne-ui-css/official'
  */
 
 /* Components, the same list the plugin registers globally. */

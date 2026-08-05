@@ -2,8 +2,8 @@
 /**
  * A small status chip.
  *
- * The word inside is the status: the colour only reinforces it (1.4.1). A
- * badge whose content is a colour-coded dot with no text is not something this
+ * The word inside is the status: the color only reinforces it (1.4.1). A
+ * badge whose content is a color-coded dot with no text is not something this
  * component can produce, which is the point.
  *
  * Not interactive, and not announced on change. A badge that updates in place

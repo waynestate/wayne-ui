@@ -43,7 +43,7 @@ const nav = navFor(props.current)
         mark-reverse.svg rather than mark-mono.svg, because the bar is brand
         green and the reverse variant is the one drawn for a dark surface. It
         stays an img rather than becoming a CSS mask: a mask carries a single
-        colour, and the gold tab is gold in every variant of the mark.
+        color, and the gold tab is gold in every variant of the mark.
 
         alt="" because the word beside it says the same thing. An accessible
         name here would read "WayneUI WayneUI".
@@ -59,7 +59,7 @@ const nav = navFor(props.current)
         renders whether or not the page has a drawer for it to open. It used
         to render on every page and open a drawer that only existed on three
         of them: on the home and templates pages the button was a visible
-        36px control labelled "Open navigation menu" with no aria-expanded
+        36px control labeled "Open navigation menu" with no aria-expanded
         and no listener, because the element its aria-controls named was not
         on the page. axe and Lighthouse both pass a page like that, which is
         why it survived. Passing null when the page has genuinely built no
@@ -105,7 +105,7 @@ const nav = navFor(props.current)
 
         The visually hidden text is the accessible name. The element the
         stylesheet draws into carries no role or label of its own on this path,
-        and a mark with no name is an unlabelled graphic. The static template
+        and a mark with no name is an unlabeled graphic. The static template
         spells the same thing as role="img" with aria-label, which is a
         difference between the two paths worth knowing about.
       -->

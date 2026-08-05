@@ -186,7 +186,7 @@ describe('the chrome blocks', () => {
     }
   })
 
-  it('depends on the theme, so the colours arrive with the markup', () => {
+  it('depends on the theme, so the colors arrive with the markup', () => {
     for (const block of blocks) {
       expect(block.registryDependencies.join(' ')).toContain('wsu-theme.json')
     }
@@ -255,7 +255,7 @@ describe('the theme item', () => {
   })
 
   it('defines every WSU token it refers to', () => {
-    // A dangling var() is the failure mode of a hand-copied theme: the colour
+    // A dangling var() is the failure mode of a hand-copied theme: the color
     // silently falls back to the browser's initial value, which is usually
     // black text on a transparent background and looks almost right.
     const declared = new Set(

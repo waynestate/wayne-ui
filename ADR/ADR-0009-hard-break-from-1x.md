@@ -18,7 +18,7 @@ since. The specific defects that decided this:
   navigation, which means on every page. The `composer.json` claim of
   `^5.2 || ^6.0 || ^7.0 || ^8.0` is false above 5.8.
 - **`navActive()` said nothing to a screen reader.** It emitted `class="active"`,
-  so the current page was conveyed by colour alone. That is a 1.4.1 failure.
+  so the current page was conveyed by color alone. That is a 1.4.1 failure.
 - **`setTitle()` never worked.** The getter tests `$title` and returns
   `$subTitle`. Setting a title and nothing else rendered `<title></title>`. The
   bug is present from the initial 2017 commit, and the 1.x documentation says
@@ -32,7 +32,7 @@ since. The specific defects that decided this:
   re-entered the master layout from inside its own section, so with
   `use-wsu-header` the header could render twice. The two layouts also disagreed
   about whether the page header or the breadcrumbs came first.
-- **The primary green was not a Wayne State colour.** `#006666` is a teal that
+- **The primary green was not a Wayne State color.** `#006666` is a teal that
   appears nowhere in the Identity Style Guide, and it shipped on every button,
   link and footer rule since 2017. It also appeared in two spellings, `#006666`
   in 28 places and `#066` in five more, so a find-and-replace on the long form
@@ -71,7 +71,7 @@ three days for a large one.
   local copy of the navigation helper, so their starting point is not stock 1.x.
 - The runtime cost falls. About 102 kB of CSS and a 33 kB module replace
   Bootstrap 3, jQuery and Font Awesome, against roughly 1.5 MB of 1.x assets.
-- Behaviour changes on upgrade in at least one place people will notice. A
+- Behavior changes on upgrade in at least one place people will notice. A
   `setTitle()` call that has been doing nothing for years starts setting the
   browser tab.
 

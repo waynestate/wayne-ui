@@ -80,7 +80,7 @@ const known = new Set([...fromContract, ...fromStylesheet])
  * list so a reader can see which it is.
  *
  * A consumer writing `.wsu-dialog__title { ... }` in their own stylesheet gets
- * no design system behaviour underneath it. That is worth knowing.
+ * no design system behavior underneath it. That is worth knowing.
  *
  * The tab set wrapper used to be here and has earned a rule of its own, which
  * is why the check below refuses a stale entry rather than ignoring one. An
@@ -109,7 +109,7 @@ const dataAttributesIn = (html) =>
 /**
  * The component set the samples are compiled against.
  *
- * Everything exported with a capitalised name and a render function. Taken
+ * Everything exported with a capitalized name and a render function. Taken
  * from the package's own exports rather than listed here, so a component added
  * to the library is usable in a sample immediately and a component removed
  * from it breaks the sample that used it.
@@ -344,8 +344,8 @@ const highlighter = await createHighlighter({
  * Highlighted at build time, both themes at once, as CSS variables.
  *
  * `defaultColor: false` makes Shiki emit `--wsu-shiki-light` and
- * `--wsu-shiki-dark` on every span instead of a colour, and the site's own
- * stylesheet picks between them. That means the theme toggle recolours code
+ * `--wsu-shiki-dark` on every span instead of a color, and the site's own
+ * stylesheet picks between them. That means the theme toggle recolors code
  * with no JavaScript and no second render, and it is the reason the pages
  * ship as plain HTML rather than shipping a highlighter.
  */

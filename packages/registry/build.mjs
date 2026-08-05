@@ -18,7 +18,7 @@
  *
  * The theme item is GENERATED rather than written by hand. Its variables are
  * read out of packages/tokens (the token layer) and packages/css/src/adapters/
- * shadcn.css (the mapping onto shadcn's variable names), so a colour changed in
+ * shadcn.css (the mapping onto shadcn's variable names), so a color changed in
  * the tokens reaches the registry without anyone remembering to copy it. The
  * generated values are written back into registry.json, and `--check` fails if
  * that file is stale, the same arrangement as contract/markup-contract.json.

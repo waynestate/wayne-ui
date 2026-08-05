@@ -1,6 +1,6 @@
 ---
 title: Tokens
-description: Every WayneUI design token, its value, and the measured contrast of every declared colour pairing.
+description: Every WayneUI design token, its value, and the measured contrast of every declared color pairing.
 outline: [2, 3]
 ---
 
@@ -35,9 +35,9 @@ justify itself in the token source.
 
 ## Contrast
 
-Every colour pairing the system relies on is declared on the tokens themselves,
+Every color pairing the system relies on is declared on the tokens themselves,
 with the minimum it has to meet and, often, why. The test suite reads those
-declarations back, so adding a colour without one is caught by a coverage test
+declarations back, so adding a color without one is caught by a coverage test
 rather than discovered later.
 
 The minima are not all the same. Body text is held to 7:1, which is WCAG AAA
@@ -54,13 +54,13 @@ the non-text requirement in 1.4.11.
 <ContrastTable theme="dark" />
 
 ::: info The gold
-PMS 1225c sits at 1.5:1 against white, so it is never a text colour on a light
+PMS 1225c sits at 1.5:1 against white, so it is never a text color on a light
 surface and never the foreground of a control. The foreground on gold is always
 ink. That is declared on the token, which is why a component cannot quietly get
 it wrong.
 :::
 
-## Colour
+## Color
 
 <TokenTable group="color" />
 
@@ -108,7 +108,7 @@ import { contrastRatio, WCAG } from '@waynestate/wayne-ui-tokens/contrast'
 ```
 
 `@waynestate/wayne-ui-tokens/json` is the manifest this page is built from,
-including the contrast declarations. If you are writing a colour check of your
+including the contrast declarations. If you are writing a color check of your
 own, use the exported `contrastRatio` rather than reimplementing the maths: the
 token tests, the component tests, this site and your application then all compute
 it the same way instead of each being slightly wrong in a different direction.

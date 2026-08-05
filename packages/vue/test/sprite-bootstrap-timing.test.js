@@ -24,7 +24,7 @@
  * vi.resetModules() plus a dynamic import inside each test is what lets the
  * module's own top-level bootstrap run again for that test: an ordinary
  * `import` at the top of a file only ever evaluates it once per file, exactly
- * the browser behaviour this defect depended on.
+ * the browser behavior this defect depended on.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -104,9 +104,9 @@ describe('the module bootstrap that runs at import time', () => {
    * path calls init() again on mount, and did nothing on the other three.
    *
    * Comparing the two paths catches the next thing that gets added to one of
-   * them, which naming one behaviour in a test does not.
+   * them, which naming one behavior in a test does not.
    */
-  it('wires the same behaviour whether the document was still loading or not', async () => {
+  it('wires the same behavior whether the document was still loading or not', async () => {
     const wiring = async (readyState) => {
       vi.resetModules()
       vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))))

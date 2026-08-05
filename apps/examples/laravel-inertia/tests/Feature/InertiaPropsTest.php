@@ -185,7 +185,7 @@ final class InertiaPropsTest extends TestCase
                     ->where('production', false)
                     ->where('ribbon', true)
                     // 1.x said this by turning the bar maroon, which is
-                    // information by colour alone.
+                    // information by color alone.
                     ->where('label', 'Testing. Data here is not real')
                 )
             );

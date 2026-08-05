@@ -5,7 +5,7 @@
  * Every number on that page is measured here, at build time, with the same
  * contrast module the token test suite uses (packages/tokens/src/contrast.mjs).
  * Nothing is transcribed. A hand-written swatch table records what the palette
- * was on the day someone typed it out, and cannot notice a colour changing
+ * was on the day someone typed it out, and cannot notice a color changing
  * underneath it.
  *
  * Two things fail the build rather than render:
@@ -13,7 +13,7 @@
  *   - a declared contrast pairing that does not meet its own minimum. The
  *     token tests already gate this, so a failure here means the site is
  *     looking at a manifest the tests did not.
- *   - a colour token no group claims. Without that check a new colour is
+ *   - a color token no group claims. Without that check a new color is
  *     simply absent from the page, which looks the same as there not being one.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -34,7 +34,7 @@ const { tokens, contrastPairs } = manifest
  * How the palette is presented.
  *
  * Prose only. Which tokens land in which group is decided by the prefix, so
- * adding a colour puts it on the page without anyone editing this list, and
+ * adding a color puts it on the page without anyone editing this list, and
  * adding one that fits no prefix stops the build.
  */
 const GROUPS = [
@@ -42,19 +42,19 @@ const GROUPS = [
     id: 'green',
     title: 'Green',
     prefix: 'color.green.',
-    lede: 'PMS 561c sits at green-400, not at green-700 where a stock Tailwind palette would put a primary. The stops match waynestate/base-site exactly, so green-400 means the same colour to a C&IT developer and to a marketing developer.',
+    lede: 'PMS 561c sits at green-400, not at green-700 where a stock Tailwind palette would put a primary. The stops match waynestate/base-site exactly, so green-400 means the same color to a C&IT developer and to a marketing developer.',
   },
   {
     id: 'gold',
     title: 'Gold',
     prefix: 'color.gold.',
-    lede: 'PMS 1225c at gold-400. It measures 1.51:1 against white, so it is never a text colour and never a background for white text. The token tests assert that rather than trusting anyone to remember it.',
+    lede: 'PMS 1225c at gold-400. It measures 1.51:1 against white, so it is never a text color and never a background for white text. The token tests assert that rather than trusting anyone to remember it.',
   },
   {
     id: 'neutral',
     title: 'Neutral',
     prefix: 'color.neutral.',
-    lede: 'Tailwind zinc, matching base-site’s gray values stop for stop. The name differs only because gray collides with the CSS named colour.',
+    lede: 'Tailwind zinc, matching base-site’s gray values stop for stop. The name differs only because gray collides with the CSS named color.',
   },
   {
     id: 'ink',
@@ -112,7 +112,7 @@ const groups = GROUPS.map((group) => {
 const orphans = colourKeys.filter((key) => !claimed.has(key))
 if (orphans.length) {
   throw new Error(
-    `These colour tokens belong to no group on the tokens page, so nothing would show them:\n  ${orphans.join('\n  ')}`,
+    `These color tokens belong to no group on the tokens page, so nothing would show them:\n  ${orphans.join('\n  ')}`,
   )
 }
 
@@ -147,7 +147,7 @@ const pairs = contrastPairs.map((pair) => {
     measured,
     headroom: Number((measured - pair.min).toFixed(2)),
     // The token notes carry an em dash in a couple of places. The site does
-    // not print one, so the separator is normalised rather than the note
+    // not print one, so the separator is normalized rather than the note
     // being dropped or reworded here, which would put two versions of the
     // same sentence in the repository.
     note: pair.note ? pair.note.replace(/\s*[—–]\s*/g, ', ') : null,
@@ -161,7 +161,7 @@ if (failures.length) {
   )
 }
 
-/** Semantic colours nothing declares a requirement for. Worth naming out loud. */
+/** Semantic colors nothing declares a requirement for. Worth naming out loud. */
 const gated = new Set(contrastPairs.flatMap((pair) => [pair.foreground, pair.background]))
 const undeclared = colourKeys.filter((key) => key.startsWith('semantic.') && !gated.has(key))
 
@@ -169,7 +169,9 @@ const data = {
   $generated: 'apps/site/scripts/generate-tokens.mjs from packages/tokens/dist/tokens.json',
   counts: {
     tokens: Object.keys(tokens).length,
+    // check-copy: allow -- `colours` is the property name Tokens.vue reads; not prose.
     colours: colourKeys.length,
+    // check-copy: end
     pairs: pairs.length,
     light: pairs.filter((pair) => pair.theme === 'light').length,
     dark: pairs.filter((pair) => pair.theme === 'dark').length,
@@ -200,8 +202,10 @@ const out = join(APP, 'src', 'generated')
 mkdirSync(out, { recursive: true })
 writeFileSync(join(out, 'tokens.json'), `${JSON.stringify(data, null, 2)}\n`)
 
+// check-copy: allow -- reads the `colours` property above; not prose.
 console.log(
-  `site: tokens page from ${data.counts.tokens} tokens, ${data.counts.colours} colours, ` +
+  `site: tokens page from ${data.counts.tokens} tokens, ${data.counts.colours} colors, ` +
     `${data.counts.pairs} pairings measured (${data.counts.light} light, ${data.counts.dark} dark), ` +
     `${data.counts.undeclared} undeclared`,
 )
+// check-copy: end

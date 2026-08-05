@@ -6,7 +6,7 @@
  * component's job is to make that markup impossible to get wrong:
  *
  *   - a <caption>, always. It names the table for anyone who lands on it out
- *     of context, and it is what the scroll region is labelled by.
+ *     of context, and it is what the scroll region is labeled by.
  *   - `scope` on every header cell, and the first column as <th scope="row">,
  *     so a screen reader announces "CSC 2110, Credits, 4" instead of "4".
  *   - `aria-sort` on the sorted column. The arrow glyph is decorative; without
@@ -94,7 +94,7 @@ function sortHint(column) {
   <div class="wsu-table-wrap" tabindex="0" role="region" :aria-labelledby="captionId">
     <!--
       This component sorts its own rows, so the shared runtime must not also
-      bind to the sort buttons. Two handlers on one button cancelled each other
+      bind to the sort buttons. Two handlers on one button canceled each other
       out: the reactive update landed between them and the runtime read it back
       and inverted it, so the first press did nothing and the rest sorted the
       wrong way.

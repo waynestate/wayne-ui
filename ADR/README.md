@@ -39,7 +39,7 @@ harder as plainly as what got easier.
 
 Write an ADR when a choice constrains work that comes after it, when it will
 otherwise be re-argued every few months, or when reversing it would cost real
-effort. The colour ramps matching base-site, how the theme is resolved and the
+effort. The color ramps matching base-site, how the theme is resolved and the
 templates being the contract are all of that shape.
 
 Do not write one for a bug fix, a rename, or a preference that nothing else
@@ -56,7 +56,7 @@ rather than inventing one that sounds plausible.
 | --- | --- |
 | [0001](./ADR-0001-two-application-templates.md) | Two application templates, internal and publicly accessible |
 | [0002](./ADR-0002-one-component-set-with-adapters.md) | One component set on semantic tokens, with daisyUI and shadcn-vue as adapters |
-| [0003](./ADR-0003-colour-ramps-match-base-site.md) | Colour ramps match waynestate/base-site stop for stop |
+| [0003](./ADR-0003-color-ramps-match-base-site.md) | Color ramps match waynestate/base-site stop for stop |
 | [0004](./ADR-0004-official-chrome-as-dependencies.md) | The official masthead and footer are npm dependencies, never copied |
 | [0005](./ADR-0005-theme-follows-the-operating-system.md) | The theme follows the operating system, and falls back to light |
 | [0006](./ADR-0006-static-templates-are-the-markup-contract.md) | The static templates are the markup contract |

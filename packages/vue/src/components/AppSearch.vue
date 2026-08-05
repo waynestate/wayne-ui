@@ -19,7 +19,7 @@
  * The growth is animated by the stylesheet, not by this component: the width
  * transition is what tells you the icon and the field are one control, and it
  * has to look the same in the Blade and static-HTML output. Everything
- * behavioural (expanding, focusing the field, collapsing only when it is
+ * behavioral (expanding, focusing the field, collapsing only when it is
  * empty, Cmd/Ctrl+K) is wayne-ui-css/theme's, wired off `data-wsu-search-expand`
  * and `data-wsu-search-hotkey`.
  *

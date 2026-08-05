@@ -3,7 +3,7 @@
  *
  * Every semantic token that participates in a contrast requirement declares it
  * inline in semantic.color.json. This suite reads those declarations back and
- * verifies them against the built values, in BOTH themes. A colour that is
+ * verifies them against the built values, in BOTH themes. A color that is
  * adjusted without meeting its stated minimum fails here, before it can reach a
  * component, an example app, or a Wayne State application.
  *
@@ -73,7 +73,7 @@ describe('coverage — requirements that must exist, not just pass', () => {
 
   for (const [fg, bg] of REQUIRED) {
     const key = `${fg}|${bg}`
-    // brand.on is nested as semantic.<theme>.brand.on; normalise the lookup.
+    // brand.on is nested as semantic.<theme>.brand.on; normalize the lookup.
     const alt = key.replace('semantic.light.on.brand', 'semantic.light.brand.on')
     it(`${fg} vs ${bg} is still gated`, () => {
       expect(declared.has(key) || declared.has(alt)).toBe(true)
@@ -118,10 +118,10 @@ describe('brand fidelity', () => {
    * The ramps must match waynestate/base-site stop for stop.
    *
    * This is the whole point of adopting the official scale: `green-400` has to
-   * mean the same colour to a C&IT developer as it does to a marketing
+   * mean the same color to a C&IT developer as it does to a marketing
    * developer. If someone "improves" a ramp here, the two diverge silently and
    * the shared vocabulary is gone — so the full scale is asserted, not just the
-   * two brand colours.
+   * two brand colors.
    *
    * Source: https://github.com/waynestate/base-site/blob/master/tailwind.config.js
    */
@@ -152,7 +152,7 @@ describe('brand fidelity', () => {
     }
   }
 
-  it('the two brand colours are exactly the Identity Style Guide values', () => {
+  it('the two brand colors are exactly the Identity Style Guide values', () => {
     expect(valueOf('color.green.400').toUpperCase()).toBe('#0C5449') // PMS 561c
     expect(valueOf('color.gold.400').toUpperCase()).toBe('#FFCC33') // PMS 1225c
   })
@@ -185,10 +185,10 @@ describe('brand fidelity', () => {
     expect(offending).toEqual([])
   })
 
-  it('every colour token is a parseable hex', () => {
-    const colours = Object.entries(manifest.tokens).filter(([, t]) => t.type === 'color')
-    expect(colours.length).toBeGreaterThan(40)
-    for (const [path, token] of colours) {
+  it('every color token is a parseable hex', () => {
+    const colors = Object.entries(manifest.tokens).filter(([, t]) => t.type === 'color')
+    expect(colors.length).toBeGreaterThan(40)
+    for (const [path, token] of colors) {
       expect(() => parseHex(token.value), `${path} = ${token.value}`).not.toThrow()
     }
   })
@@ -211,8 +211,8 @@ describe('mockup surfaces never equal a page surface', () => {
    * semantic.mockup is deliberately fixed across both themes, the same way
    * chrome.masthead is: a phone case, a terminal panel and a phone screen do
    * not repaint themselves because the page around them changed theme. That
-   * only reads as a device or a panel sitting ON the page if its colour is
-   * never exactly the colour of a surface the page itself might use under it.
+   * only reads as a device or a panel sitting ON the page if its color is
+   * never exactly the color of a surface the page itself might use under it.
    * wsu-terminal has no border of its own to fall back on if that ever
    * happens again: --wsu-mockup-panel measured identical to
    * semantic.dark.surface.base before this test existed, and the whole panel

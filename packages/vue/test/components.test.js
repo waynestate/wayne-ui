@@ -3,7 +3,7 @@
  *
  * The assertions concentrate on the parts a visual review cannot catch: the
  * roles and ARIA state, the keyboard contract, and the fact that every status
- * is carried in text as well as in colour.
+ * is carried in text as well as in color.
  */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -108,7 +108,7 @@ describe('Badge', () => {
 })
 
 describe('StatusDot', () => {
-  it('never carries the status by colour alone', () => {
+  it('never carries the status by color alone', () => {
     const dot = mount(StatusDot, { props: { variant: 'success' }, slots: { default: 'Registration open' } })
     expect(dot.classes()).toEqual(expect.arrayContaining(['wsu-status-dot', 'wsu-status-dot--success']))
     // The dot is decorative; the word is what the status actually is (1.4.1).
@@ -199,7 +199,7 @@ describe('Progress', () => {
 })
 
 describe('Alert', () => {
-  it('states the status in text as well as in colour', () => {
+  it('states the status in text as well as in color', () => {
     const alert = mount(Alert, { props: { variant: 'warning', title: 'Advising hold' } })
     expect(alert.classes()).toEqual(expect.arrayContaining(['wsu-alert', 'wsu-alert--warning']))
     expect(alert.find('.wsu-sr-only').text()).toBe('Warning:')
@@ -763,10 +763,10 @@ describe('Browser', () => {
     expect(browser.classes()).toContain('wsu-browser--bordered')
   })
 
-  it('carries a colour variant modifier, and drops an unknown one', () => {
+  it('carries a color variant modifier, and drops an unknown one', () => {
     expect(mount(Browser, { props: { variant: 'danger' } }).classes()).toContain('wsu-browser--danger')
-    expect(mount(Browser, { props: { variant: 'not-a-real-colour' } }).classes()).not.toContain(
-      'wsu-browser--not-a-real-colour',
+    expect(mount(Browser, { props: { variant: 'not-a-real-color' } }).classes()).not.toContain(
+      'wsu-browser--not-a-real-color',
     )
   })
 
@@ -776,7 +776,7 @@ describe('Browser', () => {
     ).toHaveNoViolations()
   })
 
-  it('has no accessibility violations bordered and coloured', async () => {
+  it('has no accessibility violations bordered and colored', async () => {
     expect(
       await auditComponent(Browser, {
         props: { url: 'reg.wayne.edu/schedule', bordered: true, variant: 'brand' },
@@ -811,10 +811,10 @@ describe('Window', () => {
     expect(window_.classes()).toContain('wsu-window--bordered')
   })
 
-  it('carries a colour variant modifier, and drops an unknown one', () => {
+  it('carries a color variant modifier, and drops an unknown one', () => {
     expect(mount(Window, { props: { variant: 'success' } }).classes()).toContain('wsu-window--success')
-    expect(mount(Window, { props: { variant: 'not-a-real-colour' } }).classes()).not.toContain(
-      'wsu-window--not-a-real-colour',
+    expect(mount(Window, { props: { variant: 'not-a-real-color' } }).classes()).not.toContain(
+      'wsu-window--not-a-real-color',
     )
   })
 
@@ -824,7 +824,7 @@ describe('Window', () => {
     ).toHaveNoViolations()
   })
 
-  it('has no accessibility violations bordered and coloured', async () => {
+  it('has no accessibility violations bordered and colored', async () => {
     expect(
       await auditComponent(Window, {
         props: { title: 'ee6515.ics', bordered: true, variant: 'accent' },
@@ -844,11 +844,11 @@ describe('Phone', () => {
     expect(phone.find('.wsu-phone__screen').text()).toContain('Next class: CSC 2110 at 10:30')
   })
 
-  it('carries a colour variant on the case and the notch, and drops an unknown one', () => {
+  it('carries a color variant on the case and the notch, and drops an unknown one', () => {
     const phone = mount(Phone, { props: { variant: 'accent' } })
     expect(phone.classes()).toContain('wsu-phone--accent')
-    expect(mount(Phone, { props: { variant: 'not-a-real-colour' } }).classes()).not.toContain(
-      'wsu-phone--not-a-real-colour',
+    expect(mount(Phone, { props: { variant: 'not-a-real-color' } }).classes()).not.toContain(
+      'wsu-phone--not-a-real-color',
     )
   })
 
@@ -856,7 +856,7 @@ describe('Phone', () => {
     expect(await auditComponent(Phone, { slots: { default: '<p>Content</p>' } })).toHaveNoViolations()
   })
 
-  it('has no accessibility violations with a colour variant', async () => {
+  it('has no accessibility violations with a color variant', async () => {
     expect(
       await auditComponent(Phone, { props: { variant: 'success' }, slots: { default: '<p>Content</p>' } }),
     ).toHaveNoViolations()
@@ -912,18 +912,18 @@ describe('Terminal', () => {
     expect(terminal.classes()).toContain('wsu-terminal--nowrap')
   })
 
-  it('carries a colour variant modifier, and drops an unknown one', () => {
+  it('carries a color variant modifier, and drops an unknown one', () => {
     expect(mount(Terminal, { props: { lines, variant: 'brand' } }).classes()).toContain('wsu-terminal--brand')
     expect(
-      mount(Terminal, { props: { lines, variant: 'not-a-real-colour' } }).classes(),
-    ).not.toContain('wsu-terminal--not-a-real-colour')
+      mount(Terminal, { props: { lines, variant: 'not-a-real-color' } }).classes(),
+    ).not.toContain('wsu-terminal--not-a-real-color')
   })
 
   it('has no accessibility violations', async () => {
     expect(await auditComponent(Terminal, { props: { lines, label: 'Subscribing to the calendar feed' } })).toHaveNoViolations()
   })
 
-  it('has no accessibility violations with a colour variant', async () => {
+  it('has no accessibility violations with a color variant', async () => {
     expect(
       await auditComponent(Terminal, { props: { lines, variant: 'danger', label: 'Build output' } }),
     ).toHaveNoViolations()
@@ -1010,7 +1010,7 @@ describe('Dialog', () => {
   const props = { title: 'Confirm registration', open: true }
   const slots = { default: '<p>Register for 4 credits?</p>' }
 
-  it('is a native dialog labelled by its heading', async () => {
+  it('is a native dialog labeled by its heading', async () => {
     const wrapper = mountInPage(Dialog, { props, slots })
     await nextTick()
 

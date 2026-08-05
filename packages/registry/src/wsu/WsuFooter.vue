@@ -25,7 +25,7 @@ defineProps({
       { label: 'wayne.edu', href: 'https://wayne.edu/' },
       { label: 'Help Desk', href: 'https://tech.wayne.edu/' },
       { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
-      { label: 'Privacy', href: 'https://wayne.edu/privacy/' },
+      { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },
     ],
   },
   /** Falls back to a copyright line for the current year. */

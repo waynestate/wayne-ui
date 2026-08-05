@@ -5,7 +5,7 @@
  * The markup arrives already highlighted from the build (see
  * scripts/generate-gallery.mjs), as spans carrying both themes as custom
  * properties, so nothing here loads a highlighter and the theme toggle
- * recolours the code with no JavaScript at all.
+ * recolors the code with no JavaScript at all.
  *
  * The copy button is a real button, before the code in the DOM, and it
  * announces its own result. A button that changes its label silently is one a

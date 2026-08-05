@@ -142,7 +142,7 @@ const courses = [
   { course: 'HIS 1300', title: 'The American Experience', credits: 3, seats: '22 of 60', status: 'Open' },
 ]
 
-/** Status is a word first and a colour second, never colour alone (1.4.1). */
+/** Status is a word first and a color second, never color alone (1.4.1). */
 const badge = { Open: 'success', Closed: 'danger', Waitlist: 'accent' }
 
 const override = ref({ course: 'MAT 2010', reason: '', term: 'Winter 2027', advisor: false })
@@ -166,8 +166,8 @@ function submit() {
 
   <AppShell>
     <!--
-      Non-production indicator. 1.x signalled this by turning the whole
-      navigation bar maroon. Information by colour alone. Here the colour is
+      Non-production indicator. 1.x signaled this by turning the whole
+      navigation bar maroon. Information by color alone. Here the color is
       kept as the familiar cue but the strip says what it means.
     -->
     <template #ribbon>
@@ -229,7 +229,7 @@ function submit() {
           { label: 'wayne.edu', href: 'https://wayne.edu/' },
           { label: 'Help Desk', href: 'https://tech.wayne.edu/' },
           { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
-          { label: 'Privacy', href: 'https://wayne.edu/privacy/' },
+          { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },
         ]"
       />
     </template>

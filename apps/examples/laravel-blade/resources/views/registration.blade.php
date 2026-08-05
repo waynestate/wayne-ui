@@ -12,7 +12,7 @@
     named the navigation; the shell does the rest.
 --}}
 @php
-    /** Status is a word first and a colour second, never colour alone (WCAG 1.4.1). */
+    /** Status is a word first and a color second, never color alone (WCAG 1.4.1). */
     $badge = ['Open' => 'success', 'Closed' => 'danger', 'Waitlist' => 'accent'];
 @endphp
 

@@ -22,7 +22,7 @@
  * Each preview carries its own theme switch, defaulting to light. WayneUI's
  * own rule is that an application starts light and does not follow the
  * operating system, and a reader still has to be able to check dark, which is
- * where most colour defects have turned up.
+ * where most color defects have turned up.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
@@ -154,7 +154,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 
       <!--
         A group of two toggles rather than a single switch. "Light" and "Dark"
-        each say what they do; a single button labelled with the theme it is
+        each say what they do; a single button labeled with the theme it is
         currently in and the theme it would move to is the control everybody
         gets wrong.
       -->
@@ -238,7 +238,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 }
 
 /* The pressed state is a fill and a weight change, so it survives without
-   colour vision and in a printout. */
+   color vision and in a printout. */
 .wsu-preview__theme[aria-pressed='true'] {
   background: var(--vp-c-brand-1);
   border-color: var(--vp-c-brand-1);

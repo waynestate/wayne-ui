@@ -151,7 +151,7 @@ navigation, which means on every page of the application. That one line is why
 1.x cannot run on a supported framework version.
 
 **It said nothing to a screen reader.** It emitted `class="active"`, so the
-current page was conveyed by colour alone, which is a WCAG 1.4.1 failure.
+current page was conveyed by color alone, which is a WCAG 1.4.1 failure.
 
 The replacement is a class and a Blade directive. Namespaced rather than global,
 so two packages cannot collide, and mockable in tests:
@@ -330,10 +330,9 @@ one.
 | `--tag=public` | `--tag=wayne-ui-assets` |
 | `--tag=layouts` | `--tag=wayne-ui-views` |
 | `--tag=partials` | `--tag=wayne-ui-views` |
-| No equivalent | `--tag=wayne-ui-vue` |
 
 The 1.x README's command passed `--tag` three times, and only the last one was
-honoured on Laravel 5. Most applications ended up with a partial publish and
+honored on Laravel 5. Most applications ended up with a partial publish and
 never found out.
 
 You do not normally need any of these. `php artisan wayne-ui:install` does the
@@ -410,8 +409,8 @@ JavaScript hooks and none of them do anything now. The 2.0 equivalents are
 ### bootstrap-select
 
 `.selectpicker` and bootstrap-select 1.12.2 are gone. Use a native `<select>`.
-The platform control gets keyboard behaviour, type-ahead, the mobile picker and
-forced-colours support for free, and none of those survive a rebuild in divs.
+The platform control gets keyboard behavior, type-ahead, the mobile picker and
+forced-colors support for free, and none of those survive a rebuild in divs.
 
 ## Font Awesome to Lucide
 
@@ -469,11 +468,11 @@ to the `ICONS` list in `packages/css/build.mjs` and rebuild. Lucide has about
 Glyphicons were shipped by 1.x and never used by any of its own markup. If your
 application uses `.glyphicon-*`, map those to Lucide too.
 
-## The colour
+## The color
 
 1.x's primary green was `#006666`.
 
-That is not a Wayne State colour. The WSU primary is PMS 561c, `#0C5449`.
+That is not a Wayne State color. The WSU primary is PMS 561c, `#0C5449`.
 `#006666` is a teal that appears nowhere in the Identity Style Guide, and it
 shipped on every button, every link and every footer rule in every application
 that used 1.x since 2017.
@@ -482,10 +481,10 @@ It also appeared in two spellings. `wayne-ui.css` had `#006666` in 28 places and
 `wayne-ui-custom.css` had the three-digit form `#066` in five more, so a
 find-and-replace on the long form missed a third of them. Search for both.
 
-| 1.x colour | Where | 2.0 |
+| 1.x color | Where | 2.0 |
 | --- | --- | --- |
 | `#006666` | Buttons, links, footer rule, pagination | `--wsu-brand`, which is `#0c5449` |
-| `#066` | `wayne-ui-custom.css`, the same colour spelled short | `--wsu-brand` |
+| `#066` | `wayne-ui-custom.css`, the same color spelled short | `--wsu-brand` |
 | `#007a7a` | Button hover | `--wsu-brand-hover`, `#0b4a40` |
 | `#005757` | Button hover border | `--wsu-brand-active`, `#094038` |
 | `#0c5449` | Footer background. The correct green, used in the wrong place | `--wsu-surface-inverse` where you want a dark block |
@@ -494,11 +493,11 @@ find-and-replace on the long form missed a third of them. Search for both.
 | `#8B2145`, `#671931` | The non-production maroon | `--wsu-nonproduction`, with `--wsu-on-nonproduction` for text on it |
 | `#093f39` | The pasted masthead gradient | Not yours. The official component owns it |
 
-If your application defined its own colours in `wayne-ui-custom.css`, this is the
+If your application defined its own colors in `wayne-ui-custom.css`, this is the
 moment to move them onto semantic tokens rather than carrying the hexes across.
 [Theming](./apps/docs/theming.md) covers extending the token layer.
 
-Every colour pairing in 2.0 is contrast tested in both themes by the token
+Every color pairing in 2.0 is contrast tested in both themes by the token
 suite, with the measured figures published on
 [Tokens](./apps/docs/tokens.md).
 `#006666` on white measures 6.79:1, which passes AA and misses the 7:1 AAA bar
@@ -528,7 +527,7 @@ their first visit after the upgrade, without touching anything. A stored choice
 from the toggle overrides it. [Theming](./apps/docs/theming.md) has the full
 reasoning.
 
-If your application has its own colours in a stylesheet, they will be wrong in
+If your application has its own colors in a stylesheet, they will be wrong in
 dark until you move them onto semantic tokens. Check every page in both themes
 before you ship the upgrade.
 

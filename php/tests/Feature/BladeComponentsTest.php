@@ -79,6 +79,33 @@ it('applies the stored theme before first paint', function () {
         ->toContain("root.setAttribute('data-theme', dark ? 'wsu-dark' : 'wsu')");
 });
 
+it('loads the theme runtime whether or not the Vite asset strategy is enabled', function () {
+    // THE 2.x DEFECT: this used to be @unless ($wsuVite), on the assumption
+    // that a Vite-enabled application would import the runtime itself. Nothing
+    // did, wayne-ui:install never touches resources/js/app.js, so a Blade
+    // application with a vite.config.js, which is what `laravel new` produces
+    // by default, got no WayneUI JavaScript at all: the theme toggle, the
+    // drawer and the error summary's autofocus were all inert.
+    Config::set('wayne-ui.vite.enabled', false);
+    expect($this->raw('<x-wsu::app-shell />'))
+        ->toContain('<script type="module" src="http://localhost/vendor/wayne-ui/wayne-ui-theme.js"></script>');
+
+    // @vite() needs either a manifest or a running dev server; a "hot" file is
+    // how Laravel spots the latter, and is the least invasive way to exercise
+    // the Vite branch here without shipping a built manifest.json into the
+    // test fixtures.
+    $hotFile = public_path('hot');
+    file_put_contents($hotFile, 'http://localhost:5173');
+
+    try {
+        Config::set('wayne-ui.vite.enabled', true);
+        expect($this->raw('<x-wsu::app-shell />'))
+            ->toContain('<script type="module" src="http://localhost/vendor/wayne-ui/wayne-ui-theme.js"></script>');
+    } finally {
+        @unlink($hotFile);
+    }
+});
+
 it('renders one compact bar for the internal template', function () {
     $html = $this->render('<x-wsu::app-bar brand="Course Registration" />');
 

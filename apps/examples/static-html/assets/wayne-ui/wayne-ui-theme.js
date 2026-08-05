@@ -3,7 +3,7 @@
  *
  * Everything here works with no framework, no build step and no dependencies,
  * because the static-site and raw-PHP paths have none of those. The Vue package
- * reuses this same module rather than reimplementing the behaviour, so a drawer
+ * reuses this same module rather than reimplementing the behavior, so a drawer
  * behaves identically in a Blade page and an Inertia page.
  *
  * Three responsibilities:
@@ -45,7 +45,7 @@ function systemPrefersDark() {
  * The theme that should currently apply.
  *
  * An explicit choice wins. Failing that the operating system's preference is
- * honoured, because someone who has set their machine to dark has already said
+ * honored, because someone who has set their machine to dark has already said
  * what they want and should not have to say it again in every application.
  *
  * Light is the fallback when neither is present, which covers a machine with no
@@ -110,7 +110,7 @@ export function toggleTheme() {
  *
  * The button keeps aria-pressed in sync and updates its own accessible name, so
  * a screen reader user is told what the control will do rather than being left
- * with an unlabelled icon.
+ * with an unlabeled icon.
  */
 function initThemeToggles(root = document) {
   const toggles = root.querySelectorAll('[data-wsu-theme-toggle]')
@@ -213,9 +213,12 @@ function injectSprite() {
       const root = parsed.documentElement
       if (!root || root.querySelector('parsererror')) return false
 
-      // The build's own sprite already carries style="display:none" on this
-      // element, which is the pattern that keeps a <use> resolving against a
-      // symbol whose ancestor is hidden. Reused as-is rather than wrapped in a
+      // The build's own sprite already carries width="0" height="0"
+      // aria-hidden="true" on this element, which is the pattern that keeps a
+      // <use> resolving against a symbol whose ancestor occupies no space.
+      // Presentation attributes rather than a style attribute, so injecting
+      // this markup does not require a page's Content-Security-Policy to
+      // allow inline style attributes. Reused as-is rather than wrapped in a
       // container of our own: a wrapper hidden a different way, a `hidden`
       // attribute or a `display: none` somewhere else in the chain, is exactly
       // the kind of change that has silently broken this technique elsewhere.
@@ -494,7 +497,7 @@ function initDrawers(root = document) {
 /**
  * Application search.
  *
- * Two behaviours, both optional and both driven by data attributes so a page
+ * Two behaviors, both optional and both driven by data attributes so a page
  * that does not want them pays nothing:
  *
  *   [data-wsu-search-toggle="id"]  reveals the collapsed search row on narrow
@@ -671,7 +674,7 @@ function initSearch(root = document) {
     }
 
     // Nothing on this page can reveal the field from here. Leave the browser's
-    // own Cmd/Ctrl+K behaviour alone rather than swallowing the key for
+    // own Cmd/Ctrl+K behavior alone rather than swallowing the key for
     // nothing: a dead shortcut is worse than no shortcut at all.
   })
 }
@@ -686,7 +689,7 @@ function initSearch(root = document) {
  * class, so without this they show a control that looks identical to the one in
  * the Vue app and does nothing at all when you press it.
  *
- * Behaviour lives here for the same reason the drawer does. A table has to sort
+ * Behavior lives here for the same reason the drawer does. A table has to sort
  * the same way whichever path rendered it, and that only holds if there is one
  * implementation rather than one per path.
  *
@@ -1007,7 +1010,7 @@ function initCodeBlocks(root = document) {
  * A count to a fixed moment.
  *
  * The digits are cosmetic. `[data-wsu-countdown-time]` is the one thing a
- * screen reader user needs: a single `<time>`, labelled by the sentence
+ * screen reader user needs: a single `<time>`, labeled by the sentence
  * beside it, carrying the whole remaining duration as ordinary text. It is
  * never written to a live region, because a region repeating itself every
  * second would drown out the rest of the page; a screen reader user reaches

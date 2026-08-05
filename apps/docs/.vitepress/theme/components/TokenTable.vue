@@ -3,7 +3,7 @@
  * Every token in a group, straight out of packages/tokens/dist/tokens.json.
  *
  * The swatch is decoration. The hex value sits next to it as text, because a
- * colour square is not information anyone can read out, copy, or see in a
+ * color square is not information anyone can read out, copy, or see in a
  * printout.
  */
 import { data } from '../../data/tokens.data.mjs'
@@ -89,7 +89,7 @@ const groups = Object.fromEntries(data.groups.map((g) => [g.id, g]))
   block-size: 20px;
   border-radius: 4px;
   /* A dark swatch on a dark background and a white swatch on white both need an
-     edge, or the reader cannot tell where the colour stops. */
+     edge, or the reader cannot tell where the color stops. */
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(255 255 255 / 0.35);
   flex: none;
 }

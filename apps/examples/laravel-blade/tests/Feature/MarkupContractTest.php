@@ -193,11 +193,11 @@ final class MarkupContractTest extends TestCase
             static fn (string $attribute): bool => ! str_contains($html, $attribute)
         ));
 
-        // These are the behavioural half of the contract. wayne-ui-theme.js finds
+        // These are the behavioral half of the contract. wayne-ui-theme.js finds
         // the drawer, the search and the theme toggle through them, so a page
         // that renders the right classes without them looks correct and does
         // nothing at all.
-        $this->assertSame([], $missing, 'Missing behaviour hooks: '.implode(', ', $missing));
+        $this->assertSame([], $missing, 'Missing behavior hooks: '.implode(', ', $missing));
     }
 
     /* ---------------------------------------------------------- component */

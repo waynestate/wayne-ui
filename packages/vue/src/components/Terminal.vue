@@ -28,7 +28,7 @@ const props = defineProps({
    * `''` | `brand` | `accent` | `success` | `danger`. The panel is a fixed
    * near-black by default, the same in both themes, because a real terminal
    * does not repaint when the page around it changes theme. This is the one
-   * fixed set of colours a caller can ask for instead, drawn from the
+   * fixed set of colors a caller can ask for instead, drawn from the
    * semantic layer so every option is already proven at 7:1 against its own
    * text in both themes.
    */

@@ -36,7 +36,13 @@ AddType image/svg+xml .svg
     # applications link them by name. Those are versioned by the v2 prefix
     # instead: a breaking change becomes v3 and the old URL keeps serving the
     # old bytes, which is the same promise by a different mechanism.
-    <FilesMatch "\.(js|mjs|css|woff2)$">
+    #
+    # svg was missing from this list and nothing noticed, because a missing
+    # cache header is invisible from a browser and from every test here. It
+    # meant the two files every consuming page fetches on load, the icon sprite
+    # and the marks, were the only assets served uncached, revalidated on every
+    # page view of every application using the CDN.
+    <FilesMatch "\.(js|mjs|css|woff2|svg)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 

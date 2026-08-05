@@ -52,12 +52,12 @@ export const GROUPS = [
   {
     id: 'forms',
     title: 'Forms',
-    lede: 'Every control carries its own label, hint, error and aria-describedby wiring. There is no path through these that produces an unlabelled field.',
+    lede: 'Every control carries its own label, hint, error and aria-describedby wiring. There is no path through these that produces an unlabeled field.',
   },
   {
     id: 'feedback',
     title: 'Feedback',
-    lede: 'Telling the user what happened. Meaning is never carried by colour alone.',
+    lede: 'Telling the user what happened. Meaning is never carried by color alone.',
   },
 ]
 
@@ -225,10 +225,10 @@ export const EXAMPLES = [
     group: 'chrome',
     contract: 'wsu-sidebar__list',
     preview: 'frame',
-    summary: 'A labelled group of sidebar links, with one level of nesting.',
+    summary: 'A labeled group of sidebar links, with one level of nesting.',
     a11y: [
       'The current page is aria-current="page", and the stylesheet keys its highlight off that attribute. The visible state and the announced state are the same fact, so they cannot drift.',
-      '1.x emitted class="active" and nothing else, so the current page was conveyed by colour alone. That is a 1.4.1 failure, and it is why this emits aria-current instead: the styling keys off the accessible state, so the two cannot drift apart.',
+      '1.x emitted class="active" and nothing else, so the current page was conveyed by color alone. That is a 1.4.1 failure, and it is why this emits aria-current instead: the styling keys off the accessible state, so the two cannot drift apart.',
     ],
     vue: `<SidebarNav heading="Registration" :items="items" />`,
     blade: `<x-wsu::sidebar-nav :items="$items" />`,
@@ -256,7 +256,7 @@ export const EXAMPLES = [
     /**
      * Isolated for the same reason app-shell and sidebar are: page-level
      * chrome whose meaning depends on being the page's own landmark. Inline,
-     * this nav and the showcase page's own trail are both labelled
+     * this nav and the showcase page's own trail are both labeled
      * "Breadcrumb", so a reader crossing the accessibility tree meets two
      * landmarks with the same role and the same name and cannot tell them
      * apart. It was the only axe violation on the whole showcase, and
@@ -267,7 +267,7 @@ export const EXAMPLES = [
     preview: 'frame',
     summary: 'Where this page sits. The last entry is the current page and is not a link.',
     a11y: [
-      'The nav is labelled "Breadcrumb", the list is an ol, and the current page is a span with aria-current="page" rather than a link to itself.',
+      'The nav is labeled "Breadcrumb", the list is an ol, and the current page is a span with aria-current="page" rather than a link to itself.',
       'Separators are aria-hidden, so the trail is not read as "Home chevron right Registration".',
     ],
     vue: `<Breadcrumbs :items="items" />`,
@@ -329,7 +329,7 @@ export const EXAMPLES = [
     contract: 'wsu-env-ribbon',
     summary: 'A strip saying this is not production. Hidden automatically when it is.',
     a11y: [
-      '1.x signalled staging by turning the whole navigation bar maroon, which is information by colour alone. The strip keeps the colour as a familiar cue and says what it means in words.',
+      '1.x signaled staging by turning the whole navigation bar maroon, which is information by color alone. The strip keeps the color as a familiar cue and says what it means in words.',
       'role="status", so it is announced without interrupting.',
     ],
     vue: `<EnvRibbon environment="staging" label="Staging. Data here is not real" />`,
@@ -357,7 +357,7 @@ export const EXAMPLES = [
         { label: 'wayne.edu', href: 'https://wayne.edu/' },
         { label: 'Help Desk', href: 'https://tech.wayne.edu/' },
         { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
-        { label: 'Privacy', href: 'https://wayne.edu/privacy/' },
+        { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },
       ],
     },
     bladeData: {
@@ -365,7 +365,7 @@ export const EXAMPLES = [
         { label: 'wayne.edu', url: 'https://wayne.edu/' },
         { label: 'Help Desk', url: 'https://tech.wayne.edu/' },
         { label: 'Accessibility', url: 'https://wayne.edu/accessibility/' },
-        { label: 'Privacy', url: 'https://wayne.edu/privacy/' },
+        { label: 'Privacy and University Policies', url: 'https://wayne.edu/policies' },
       ],
     },
   },
@@ -379,7 +379,7 @@ export const EXAMPLES = [
       'WayneUI’s own masthead, for a public page that wants university identity without the full official chrome.',
     a11y: [
       'The search field and its submit button are one seated control. The wrapper owns the focus ring and draws it on :focus-within, because that is the control the user perceives.',
-      'The wordmark is an img, not a mask, so it keeps its own colours and does not inherit the chrome text colour. The masthead background is brand green in both themes, so this is the one place the reverse wordmark is the correct file and the standard one is nearly invisible.',
+      'The wordmark is an img, not a mask, so it keeps its own colors and does not inherit the chrome text color. The masthead background is brand green in both themes, so this is the one place the reverse wordmark is the correct file and the standard one is nearly invisible.',
     ],
     vue: `<Masthead wordmark="/assets/wayne-ui/marks/wsu-wordmark-reverse.svg" :links="links" search />`,
     blade: `<x-wsu::masthead variant="wsu" :links="$links" search />`,
@@ -443,7 +443,7 @@ export const EXAMPLES = [
     summary:
       'WayneUI’s own university footer, with the legal links a public university page is expected to carry.',
     a11y: [
-      'Accessibility, Privacy, non-discrimination and university policies are defaulted rather than left to each application, because "we forgot the non-discrimination link" should not be a mistake anyone can make by omission.',
+      'Accessibility and the combined privacy and policies page are defaulted rather than left to each application, because "we forgot the accessibility link" should not be a mistake anyone can make by omission.',
     ],
     vue: `<UniversityFooter
   mark="/assets/wayne-ui/marks/wsu-wordmark-reverse.svg"
@@ -537,9 +537,9 @@ export const EXAMPLES = [
     name: 'Badge',
     group: 'content',
     contract: 'wsu-badge',
-    summary: 'A small status chip. The word inside is the status; the colour reinforces it.',
+    summary: 'A small status chip. The word inside is the status; the color reinforces it.',
     a11y: [
-      'A badge whose content is a coloured dot with no text is not something this component can produce, which is the point (1.4.1).',
+      'A badge whose content is a colored dot with no text is not something this component can produce, which is the point (1.4.1).',
       'Not a live region. A badge that updates in place and needs announcing belongs in an Alert.',
     ],
     vue: `<Badge variant="neutral">Neutral</Badge>
@@ -558,9 +558,9 @@ export const EXAMPLES = [
     name: 'StatusDot',
     group: 'content',
     contract: 'wsu-status-dot',
-    summary: 'A coloured dot with a text label beside it, the same division of labour as a badge.',
+    summary: 'A colored dot with a text label beside it, the same division of labor as a badge.',
     a11y: [
-      'The dot is generated markup, aria-hidden and never a slot, so there is no way to render one with no label and no way for the status to be carried by colour alone (1.4.1).',
+      'The dot is generated markup, aria-hidden and never a slot, so there is no way to render one with no label and no way for the status to be carried by color alone (1.4.1).',
     ],
     vue: `<StatusDot variant="success">Registration open</StatusDot>
 <StatusDot variant="danger">Registration closed</StatusDot>
@@ -789,7 +789,7 @@ export const EXAMPLES = [
     contract: 'wsu-countdown',
     summary: 'A count to a fixed moment: a registration deadline, an application closing.',
     a11y: [
-      'The digits are cosmetic. The <time> beside the label is labelled by that sentence and read on request, aria-live="off", rather than announced on every tick, because a live region repeating itself every second would drown out the rest of the page.',
+      'The digits are cosmetic. The <time> beside the label is labeled by that sentence and read on request, aria-live="off", rather than announced on every tick, because a live region repeating itself every second would drown out the rest of the page.',
       'The pause button is the WCAG 2.2.2 mechanism for a display that moves on its own for more than five seconds with nothing essential about the movement: it freezes the digits and the <time> text, never the target moment itself, which keeps arriving on schedule either way.',
       'data-wsu-countdown carries no script of its own on any of the four paths; the ticking lives once in wayne-ui-css/theme.',
     ],
@@ -900,7 +900,7 @@ export const EXAMPLES = [
     contract: 'wsu-table',
     summary: 'A sortable table of records, with a caption and row headers.',
     a11y: [
-      'The scroll container is a labelled region with tabindex="0", so a keyboard user can scroll it sideways without a pointer (2.1.1).',
+      'The scroll container is a labeled region with tabindex="0", so a keyboard user can scroll it sideways without a pointer (2.1.1).',
       'Sort state is aria-sort on the column header, and the sort control is a real button inside the th.',
       'The caption is not optional in practice. A table with no caption is a wall of numbers to anyone arriving by keyboard.',
     ],
@@ -1216,7 +1216,7 @@ export const EXAMPLES = [
     contract: 'wsu-alert',
     summary: 'An inline message about the page or the last action.',
     a11y: [
-      'Meaning is carried three ways: the icon, the status word, and the colour. The status word is visually hidden when a title is given, because the title is already doing that job on screen.',
+      'Meaning is carried three ways: the icon, the status word, and the color. The status word is visually hidden when a title is given, because the title is already doing that job on screen.',
       'role follows severity. alert interrupts what is being read, which is right for a failure and wrong for "your tuition has been assessed", so everything below danger is a polite status.',
     ],
     vue: `<Alert variant="info" title="Term opens Monday">Registration for Winter 2027 opens at 07:00.</Alert>
@@ -1228,7 +1228,7 @@ export const EXAMPLES = [
 <x-wsu::alert variant="warning" title="Advising hold">You must meet with an advisor before registering for more than 12 credits.</x-wsu::alert>
 <x-wsu::alert variant="danger" title="Registration failed">CSC 2110 has no seats. Nothing was changed.</x-wsu::alert>`,
     divergence:
-      'The Vue component renders a visually hidden severity word ("Warning:", "Error:") before the body; the Blade component does not. With a title, both paths say what happened in words. Without one, the Blade alert carries its severity in the icon and the colour only, and the icon is aria-hidden. The generator found this by comparing the two renders: the Vue output emits wsu-sr-only and the Blade output does not.',
+      'The Vue component renders a visually hidden severity word ("Warning:", "Error:") before the body; the Blade component does not. With a title, both paths say what happened in words. Without one, the Blade alert carries its severity in the icon and the color only, and the icon is aria-hidden. The generator found this by comparing the two renders: the Vue output emits wsu-sr-only and the Blade output does not.',
   },
   {
     slug: 'dialog',
@@ -1268,7 +1268,7 @@ export const EXAMPLES = [
     contract: 'wsu-empty',
     summary: 'Nothing here yet, and what to do about it.',
     a11y: [
-      'The icon is decorative and the sentence carries the meaning. An empty state that is only a grey illustration says nothing to anyone not looking at it.',
+      'The icon is decorative and the sentence carries the meaning. An empty state that is only a gray illustration says nothing to anyone not looking at it.',
     ],
     vue: `<EmptyState icon="book-open" message="No saved course plans yet.">
   <template #action>
@@ -1286,7 +1286,7 @@ export const EXAMPLES = [
     contract: 'wsu-skeleton',
     summary: 'A placeholder while content loads.',
     a11y: [
-      'Announced as "Loading" by default rather than being a silent grey rectangle. Set label to an empty string where a live region is already saying it.',
+      'Announced as "Loading" by default rather than being a silent gray rectangle. Set label to an empty string where a live region is already saying it.',
       'The shimmer is removed under prefers-reduced-motion, which is handled globally rather than per component.',
     ],
     vue: `<Skeleton width="60%" height="1.5rem" />

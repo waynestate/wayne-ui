@@ -121,7 +121,7 @@ console.log('docs: /brand <- brand (3 marks)')
  * Extracting rather than transcribing means the face set cannot drift: add a
  * weight to the package and the docs pick it up on the next run. The relative
  * `./fonts/` in the bundle becomes `/v2/fonts/`, which is where those files are
- * actually served from here. Vite recognises that as a public-directory path
+ * actually served from here. Vite recognizes that as a public-directory path
  * and rewrites it with the site's base when it builds, so the shipped rule
  * points at /docs/v2/fonts/ without this file having to know about the
  * subdirectory.

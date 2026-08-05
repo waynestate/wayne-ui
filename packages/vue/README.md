@@ -14,15 +14,33 @@ Blade and Vue paths render identically rather than merely similarly.
 pnpm add @waynestate/wayne-ui-vue @waynestate/wayne-ui-css
 ```
 
-Import the stylesheet once, in your application entry:
+Import the stylesheet once, in your application entry. This one line is
+required for both templates:
 
 ```js
-import '@waynestate/wayne-ui-css'          // internal application
-import '@waynestate/wayne-ui-css/official' // publicly accessible site
+import '@waynestate/wayne-ui-css'
 ```
 
-Copy `icons.svg` and the marks from `@waynestate/wayne-ui-css/dist` into
-your public directory, and tell the components where the sprite ended up.
+If the public can reach the page, also import the official chrome overlay,
+after the line above and never instead of it. `/official` layers the
+wayne.edu masthead and footer on top of the base stylesheet; on its own it
+renders almost no styling at all:
+
+```js
+import '@waynestate/wayne-ui-css'
+import '@waynestate/wayne-ui-css/official'
+```
+
+Copy `icons.svg` and the `marks/` directory from
+`node_modules/@waynestate/wayne-ui-css/dist` into your app's `public/`
+directory, at `public/assets/wayne-ui`, so a Vite build serves them at
+`/assets/wayne-ui/icons.svg` and `/assets/wayne-ui/marks/*.svg` unchanged.
+That is also the components' default sprite path, so no further
+configuration is needed if you copy them there. Somewhere else instead, pass
+that URL as the `sprite` option shown below, or as the `mark` prop on
+`AppBar` for a mark. The `<use>` elements the icon components render resolve
+against whatever URL you pass, not against where the npm package itself
+lives, so the path has to match where you actually copied the files.
 
 ## Use
 
@@ -49,7 +67,7 @@ import { AppShell, AppBar, Sidebar, SidebarNav, PageHeader, Footer } from '@wayn
 ```
 
 Or register everything globally. Useful in Blade-adjacent setups where no
-bundler analyses the templates:
+bundler analyzes the templates:
 
 ```js
 import WayneUI from '@waynestate/wayne-ui-vue'
@@ -80,7 +98,7 @@ consumed as dependencies; their scoped styles are stripped at build time so the
 vendored `header.css`/`footer.css` in `wayne-ui-css/official` remains the single
 source of their appearance, for every consumer path.
 
-## Behaviour is shared, not reimplemented
+## Behavior is shared, not reimplemented
 
 Theme switching, the mobile drawer, the expanding search and the Cmd/Ctrl+K
 shortcut all come from `@waynestate/wayne-ui-css/theme`. The same module
@@ -88,7 +106,7 @@ the no-build paths load. Wired through `data-wsu-*` attributes. A drawer
 therefore behaves identically in a Blade page and an Inertia page, and a bug
 fixed in one is fixed in all four.
 
-`AppShell` initialises that runtime for markup Vue has just mounted, and only
+`AppShell` initializes that runtime for markup Vue has just mounted, and only
 once the document has finished loading; before that the runtime's own bootstrap
 handles it. Wiring both would give every toggle two click listeners, and a
 drawer that opens and immediately closes.
@@ -146,8 +164,10 @@ What that means in practice for these components:
   agree with.
 - `Tabs` implements the APG roving tabindex; `DataTable` puts sort state in
   `aria-sort`, not only in an arrow.
-- Icon-only controls always carry a name. There is no path through `Button` that
-  produces an unnamed control.
+- Icon-only controls take their name from the `label` prop, rendered for screen
+  readers only. Note that `label` is not enforced here: `<Button icon>` with no
+  label renders an unnamed control. The Blade component throws in that case and
+  the Vue one does not, which is a gap rather than a decision.
 - Toasts never disappear while they are being read: hovering or focusing the
   region pauses the countdown, and `duration: 0` pins one open (2.2.1).
 

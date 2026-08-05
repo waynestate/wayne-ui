@@ -50,6 +50,7 @@ const guide = [
   { text: 'Raw PHP', link: '/guide/raw-php' },
   { text: 'Laravel and Blade', link: '/guide/laravel-blade' },
   { text: 'Laravel, Inertia and Vue', link: '/guide/laravel-inertia' },
+  { text: 'Vue, no Laravel', link: '/guide/vue' },
 ]
 
 /**
@@ -107,7 +108,6 @@ const reference = [
   { text: 'Theming', link: '/theming' },
   { text: 'Components', link: '/components/' },
   { text: 'Accessibility', link: '/accessibility' },
-  { text: 'Conformance report', link: '/vpat' },
   { text: 'Upgrading from 1.x', link: '/migrating' },
   { text: 'Contributing', link: '/contributing' },
 ]
@@ -205,7 +205,7 @@ export default defineConfig({
      * showcase's key is the authority: it is the one a reader sets from the
      * application chrome the whole site is advertising.
      *
-     * Only a value this recognises is copied across. Anything else is left
+     * Only a value this recognizes is copied across. Anything else is left
      * alone so that VitePress falls back to the operating system preference,
      * which is the same order the showcase site resolves in (ADR-0005).
      */
@@ -288,7 +288,6 @@ export default defineConfig({
         items: [
           { text: 'Theming', link: '/theming' },
           { text: 'Accessibility', link: '/accessibility' },
-          { text: 'Conformance report', link: '/vpat' },
           { text: 'Upgrading from 1.x', link: '/migrating' },
           { text: 'Contributing', link: '/contributing' },
         ],
@@ -341,13 +340,13 @@ export default defineConfig({
     },
 
     editLink: {
-      pattern: 'https://git.wayne.edu/waynestate/wayne-ui/-/edit/main/apps/docs/:path',
+      pattern: 'https://git.wayne.edu/enterprise-apps/wayne-ui/-/edit/main/apps/docs/:path',
       text: 'Edit this page',
     },
 
     footer: {
       message:
-        'MIT licensed. Wayne State trademarks are not covered by that licence. ' +
+        'MIT licensed. Wayne State trademarks are not covered by that license. ' +
         '<a href="https://wayne.edu/accessibility/">Accessibility at Wayne State</a>',
       copyright: `Copyright ${new Date().getFullYear()} Wayne State University`,
     },

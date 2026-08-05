@@ -27,7 +27,10 @@ Thumbs.db
 # Generated files. A second copy in the repository is a copy that goes stale.
 /public/vendor/wayne-ui
 
-# Published out of packages/vue by `artisan vendor:publish --tag=wayne-ui-vue`,
-# the same way public/vendor/wayne-ui is. A committed copy is a copy that goes
-# stale against the package it came from.
+# The `wayne-ui-vue` publish tag that used to fill this directory is retired
+# (D-015): it depended on packages/vue/src, which .gitattributes now
+# export-ignores from the Composer archive, so it would have started
+# publishing nothing anyway. Kept ignored because a copy from before the tag
+# was removed may still sit here in an existing working tree, and it must
+# never be committed if it does.
 /resources/js/wayne-ui

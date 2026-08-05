@@ -71,7 +71,7 @@ function osRule() {
 }
 
 describe('the token layer resolves the theme the way ADR-0005 says', () => {
-  it('offers both colour schemes on :root, so native controls follow the machine', () => {
+  it('offers both color schemes on :root, so native controls follow the machine', () => {
     const root = bodyAt(css.indexOf(':root {'))
 
     // `light dark`, not one keyword. This is what tells the browser how to paint

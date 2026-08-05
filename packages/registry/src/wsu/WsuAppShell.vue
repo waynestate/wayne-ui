@@ -5,7 +5,7 @@
  * This is the whole of the WSU chrome in one file: the environment ribbon, the
  * compact bar, the section sidebar, the footer, and the skip link that has to
  * come before all of them. Wrap a page in it and the page gets the layout,
- * the landmarks and the keyboard behaviour without composing anything.
+ * the landmarks and the keyboard behavior without composing anything.
  *
  *   internal application  ->  compact bar, shield only, full-bleed   (this file)
  *   publicly accessible   ->  official masthead and footer, 1200px

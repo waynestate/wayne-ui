@@ -27,7 +27,7 @@ semantics   ->  --wsu-brand, --wsu-surface, --wsu-text, --wsu-focus-ring
 adapters    ->  daisyUI @plugin theme  |  shadcn-vue :root / .dark
 ```
 
-The daisyUI adapter registers `wsu` and `wsu-dark` as themes whose colours are
+The daisyUI adapter registers `wsu` and `wsu-dark` as themes whose colors are
 aliases of `--wsu-*`. The shadcn-vue adapter points `--background`, `--primary`,
 `--ring`, `--sidebar-*` and the rest at the same tokens. Nothing is redefined in
 either file, so `<button class="btn btn-primary">` and `<Button>` come out in

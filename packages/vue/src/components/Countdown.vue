@@ -12,7 +12,7 @@
  * called once by `AppShell`, wires it up for markup Vue has only just mounted.
  *
  * The digits are cosmetic; the `<time>` beside the label is what a screen
- * reader user needs, labelled by that sentence and read on request rather
+ * reader user needs, labeled by that sentence and read on request rather
  * than announced on every tick, because a live region repeating itself every
  * second would drown out the rest of the page.
  *

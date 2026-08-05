@@ -2,7 +2,7 @@
 /**
  * An inline message about the page or the last action.
  *
- * Meaning is carried three ways (the icon, the status word, and the colour)
+ * Meaning is carried three ways (the icon, the status word, and the color)
  * so it survives for anyone who cannot distinguish the hues (1.4.1). The status
  * word is visually hidden when a title is given, because the title is already
  * doing that job on screen; without a title it is the only thing separating

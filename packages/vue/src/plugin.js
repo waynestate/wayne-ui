@@ -13,7 +13,7 @@
  * Global registration is optional. Importing the named exports per file works
  * exactly the same and tree-shakes, which is what a Vite application should
  * prefer; the plugin exists for Blade-adjacent setups where components are used
- * from templates that no bundler analyses.
+ * from templates that no bundler analyzes.
  */
 import * as components from './components/index.js'
 import { DEFAULT_SPRITE, spriteKey } from './composables/sprite.js'

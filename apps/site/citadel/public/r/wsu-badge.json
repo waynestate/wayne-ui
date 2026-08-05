@@ -3,7 +3,7 @@
   "name": "wsu-badge",
   "type": "registry:component",
   "title": "Badge",
-  "description": "A small status chip. The word inside is the status; the colour reinforces it.",
+  "description": "A small status chip. The word inside is the status; the color reinforces it.",
   "categories": [
     "content",
     "wayne-state"

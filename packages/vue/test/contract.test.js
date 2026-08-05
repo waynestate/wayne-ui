@@ -623,7 +623,7 @@ describe.each(Object.entries(contract.templates))('%s template', (name, spec) =>
   it('emits every data attribute the shared runtime binds to', () => {
     const emitted = dataAttributesInDom(render())
 
-    // These are the whole behavioural contract with wayne-ui-css/theme. Drop one
+    // These are the whole behavioral contract with wayne-ui-css/theme. Drop one
     // and the markup still looks right while the drawer, the theme toggle or the
     // search shortcut quietly stops working.
     expect(spec.dataAttributes.filter((attribute) => !emitted.has(attribute)).sort()).toEqual([])

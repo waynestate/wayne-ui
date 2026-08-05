@@ -119,8 +119,8 @@ export const components = [
       ],
       vue: [
         ['sidebar', 'Boolean, inferred', 'Two-column layout. Inferred from the sidebar slot; set it explicitly when the slot is present but conditionally empty.'],
-        ['centered', 'Boolean, false', 'Centred single-purpose page: sign-in, an error, a confirmation.'],
-        ['panel', 'Boolean, false', 'Wraps the content in .wsu-shell__panel. Only meaningful when centred.'],
+        ['centered', 'Boolean, false', 'Centered single-purpose page: sign-in, an error, a confirmation.'],
+        ['panel', 'Boolean, false', 'Wraps the content in .wsu-shell__panel. Only meaningful when centered.'],
         ['mainId', "String, 'main'", 'Must match the SkipLink target.'],
       ],
     },
@@ -142,7 +142,7 @@ export const components = [
     a11y: [
       'aria-current="page" on the current item, never a class (1.4.1, 4.1.2).',
       'The menu button and theme toggle are icon-only and each carries a .wsu-sr-only name.',
-      'nav is labelled "Primary" so a screen reader\'s landmark list distinguishes it from the sidebar.',
+      'nav is labeled "Primary" so a screen reader\'s landmark list distinguishes it from the sidebar.',
     ],
     preview: `<header class="wsu-app-bar wsu-app-bar--compact">
   <div class="wsu-app-bar__inner">
@@ -260,7 +260,7 @@ export const components = [
     a11y: [
       'hidden on the nav until opened, so a closed drawer is genuinely out of the tab order (2.4.3).',
       'tabindex="-1" so focus can be moved to the drawer itself.',
-      'The list is labelled by its heading with aria-labelledby.',
+      'The list is labeled by its heading with aria-labelledby.',
     ],
     preview: `<nav class="wsu-sidebar" aria-label="Sections" style="position:static;block-size:auto">
   <div class="wsu-sidebar__inner">
@@ -361,7 +361,7 @@ export const components = [
       'On the Blade path a controller pushes crumbs and the layout says nothing about them. Rendering the trail does not consume it, so the page header can still read the last crumb for the h1.',
     ],
     a11y: [
-      'nav labelled "Breadcrumb" (2.4.1, 4.1.2).',
+      'nav labeled "Breadcrumb" (2.4.1, 4.1.2).',
       'An ordered list, so position and count are announced.',
       'aria-current="page" on the final item (2.4.8).',
     ],
@@ -538,12 +538,12 @@ Breadcrumbs::pushAsHeading('Select courses');
     contract: 'wsu-env-ribbon',
     summary: 'A strip saying which non-production environment this is.',
     notes: [
-      '1.x signalled this by turning the whole navigation bar maroon, which is information carried by colour alone. The colour is kept here as the familiar cue, but the strip also says what it means, so the warning survives without colour vision and in a printout.',
+      '1.x signaled this by turning the whole navigation bar maroon, which is information carried by color alone. The color is kept here as the familiar cue, but the strip also says what it means, so the warning survives without color vision and in a printout.',
       'It renders nothing in production, so it can sit in the layout unconditionally.',
     ],
     a11y: [
       'role="status", so it is announced without interrupting (4.1.3).',
-      'Text plus an icon, never colour alone (1.4.1).',
+      'Text plus an icon, never color alone (1.4.1).',
     ],
     preview: `<div class="wsu-env-ribbon" role="status">
   <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-triangle-alert"/></svg>
@@ -581,8 +581,8 @@ Breadcrumbs::pushAsHeading('Select courses');
     summary: 'The compact footer used by the internal template.',
     notes: [
       'Accessibility and privacy are in the default link list because the university is obliged to publish them. An application that quietly drops them is a compliance problem rather than a design choice.',
-      'The Warrior Strong mark is a masked element with role="img" and a name on it, so it takes the theme colour rather than shipping two images.',
-      'Public applications get the official university footer instead. That one is @waynestate/wsufooter, and WayneUI does not fork or restyle its identity. The one exception: its own stylesheet never sets a colour on its bare copyright text, so in dark theme that text falls through to the surrounding page and fails contrast. The adapter pins it to the same green the footer already uses for its links, and nothing else about the footer changes.',
+      'The Warrior Strong mark is a masked element with role="img" and a name on it, so it takes the theme color rather than shipping two images.',
+      'Public applications get the official university footer instead. That one is @waynestate/wsufooter, and WayneUI does not fork or restyle its identity. The one exception: its own stylesheet never sets a color on its bare copyright text, so in dark theme that text falls through to the surrounding page and fails contrast. The adapter pins it to the same green the footer already uses for its links, and nothing else about the footer changes.',
     ],
     a11y: [
       'The mark carries role="img" and an accessible name (1.1.1).',
@@ -595,7 +595,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       <li><a href="https://wayne.edu/">wayne.edu</a></li>
       <li><a href="https://tech.wayne.edu/">Help Desk</a></li>
       <li><a href="https://wayne.edu/accessibility/">Accessibility</a></li>
-      <li><a href="https://wayne.edu/privacy/">Privacy</a></li>
+      <li><a href="https://wayne.edu/policies">Privacy and University Policies</a></li>
     </ul>
     <p class="wsu-footer__meta">&copy; 2026 Wayne State University</p>
   </div>
@@ -608,7 +608,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       <li><a href="https://wayne.edu/">wayne.edu</a></li>
       <li><a href="https://tech.wayne.edu/">Help Desk</a></li>
       <li><a href="https://wayne.edu/accessibility/">Accessibility</a></li>
-      <li><a href="https://wayne.edu/privacy/">Privacy</a></li>
+      <li><a href="https://wayne.edu/policies">Privacy and University Policies</a></li>
     </ul>
     <p class="wsu-footer__meta">&copy; 2026 Wayne State University</p>
   </div>
@@ -620,7 +620,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     { label: 'wayne.edu', href: 'https://wayne.edu/' },
     { label: 'Help Desk', href: 'https://tech.wayne.edu/' },
     { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
-    { label: 'Privacy', href: 'https://wayne.edu/privacy/' },
+    { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },
   ]"
 />`,
     },
@@ -777,10 +777,10 @@ Breadcrumbs::pushAsHeading('Select courses');
     group: 'content',
     summary: 'A small status pill. The text is not optional.',
     notes: [
-      'A badge is usually the only thing in its table cell, and its colour is usually the only thing separating Open from Closed. A badge with no label is a coloured dot, which is information carried by colour alone.',
+      'A badge is usually the only thing in its table cell, and its color is usually the only thing separating Open from Closed. A badge with no label is a colored dot, which is information carried by color alone.',
       'srLabel on the Blade component adds the context a sighted reader gets from the column header and a screen reader user, hearing the cell on its own, does not.',
     ],
-    a11y: ['Text plus colour, never colour alone (1.4.1).', 'Every variant meets its declared contrast against the surface it sits on.'],
+    a11y: ['Text plus color, never color alone (1.4.1).', 'Every variant meets its declared contrast against the surface it sits on.'],
     preview: `<div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
   <span class="wsu-badge wsu-badge--neutral">Neutral</span>
   <span class="wsu-badge wsu-badge--brand">Brand</span>
@@ -795,7 +795,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       blade: `<x-wsu::badge variant="success">Open</x-wsu::badge>
 
 {{-- In a table cell, where the column header is not read with the cell --}}
-<x-wsu::badge variant="danger" sr-label="Enrolment status:">Closed</x-wsu::badge>`,
+<x-wsu::badge variant="danger" sr-label="Enrollment status:">Closed</x-wsu::badge>`,
       vue: `<Badge variant="success">Open</Badge>
 <Badge variant="danger">Closed</Badge>`,
     },
@@ -842,13 +842,13 @@ Breadcrumbs::pushAsHeading('Select courses');
     title: 'Status dot',
     group: 'content',
     contract: 'wsu-status-dot',
-    summary: 'A coloured dot with a text label beside it. Five variants, matching Badge.',
+    summary: 'A colored dot with a text label beside it. Five variants, matching Badge.',
     notes: [
-      'The same division of labour as Badge: the word is the status, the colour only reinforces it (1.4.1). The dot is generated by the stylesheet off wsu-status-dot__dot rather than passed as a slot, so there is no way to render one with no label next to it.',
+      'The same division of labor as Badge: the word is the status, the color only reinforces it (1.4.1). The dot is generated by the stylesheet off wsu-status-dot__dot rather than passed as a slot, so there is no way to render one with no label next to it.',
       'Every variant carries the same neutral ring regardless of its own fill. --wsu-accent is validated for text sitting on top of it, not for its own edge against the page, and a dot this small has no text on top of it to fall back on: an unringed gold dot on a light surface all but disappears. The ring is --wsu-border-strong, the token already proven at 3:1 against both surfaces, not the decorative --wsu-border.',
     ],
     a11y: [
-      'Text plus colour, never colour alone (1.4.1).',
+      'Text plus color, never color alone (1.4.1).',
       'wsu-status-dot__dot is generated, aria-hidden markup; the label beside it is what a screen reader announces.',
     ],
     preview: `<div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center">
@@ -1453,7 +1453,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       'An <ol> rather than a stack of divs, for the same reason Timeline is one: the sequence is the information (1.3.2). aria-live="polite" marks it as a region that grows, so an application that pushes a new message onto items gets it read out without moving focus, while a transcript that is only ever rendered once announces nothing extra, because a live region only speaks to changes made after it exists.',
       "The live region sits on the list itself rather than on a wrapping role=\"log\", because a non-list role on the ol would leave its own li children with no list to belong to.",
       'Which side a bubble sits on is a visual convenience, not the only way to tell who is speaking. The name is always real text in the header, sent or received alike (1.4.1).',
-      'This is on the internal template only. The example is a student asking their advisor about a hold, and an advisor relationship is exactly the thing the anonymous public catalogue page does not have: nobody has signed in on it, and there is no one for a message to be from.',
+      'This is on the internal template only. The example is a student asking their advisor about a hold, and an advisor relationship is exactly the thing the anonymous public catalog page does not have: nobody has signed in on it, and there is no one for a message to be from.',
     ],
     a11y: [
       'aria-live="polite" on the list, so new messages are announced without moving focus (4.1.3).',
@@ -1556,7 +1556,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     contract: 'wsu-codeblock',
     summary: 'A block of code with a button that copies it.',
     notes: [
-      'The copy button carries no script of its own. data-wsu-codeblock and data-wsu-codeblock-copy are read by the shared runtime in @waynestate/wayne-ui-css/theme, the same module the static, raw PHP and Blade paths load directly, so the clipboard behaviour is one implementation rather than four. On the Vue path that runtime is wired up by useChromeRuntime, which AppShell calls, so a CodeBlock rendered outside an AppShell has a copy button that never copies anything.',
+      'The copy button carries no script of its own. data-wsu-codeblock and data-wsu-codeblock-copy are read by the shared runtime in @waynestate/wayne-ui-css/theme, the same module the static, raw PHP and Blade paths load directly, so the clipboard behavior is one implementation rather than four. On the Vue path that runtime is wired up by useChromeRuntime, which AppShell calls, so a CodeBlock rendered outside an AppShell has a copy button that never copies anything.',
       'The three outcomes, idle, copied and failed, are real elements in the markup, shown and hidden with the hidden attribute rather than written in by script, so a reader inspecting the DOM sees the same state a screen reader is told about. A separate role="status" carries the announcement, because a button whose own visible text changes while it already has focus is not guaranteed to be re-announced.',
       "pre carries tabindex=\"0\" and role=\"region\", the same pairing the table's scroll wrapper uses. A line of code longer than the box scrolls horizontally, and a scrollable region with nothing else focusable inside it is otherwise unreachable by keyboard.",
     ],
@@ -1646,9 +1646,9 @@ Breadcrumbs::pushAsHeading('Select courses');
     contract: 'wsu-browser',
     summary: 'A browser window around whatever the slot holds: a page, a screenshot, a live embed.',
     notes: [
-      'This is chrome around someone else\'s content, the same relationship a Card has to what it wraps. It does not constrain the slot: a full-bleed screenshot and a padded paragraph are both reasonable things to put inside it, so nothing here adds its own padding. The content area does centre a caller\'s own capped-width text by default (the same default Phone\'s screen already uses), which costs a full-bleed screenshot nothing: something already given its own width fills the area before centering is asked to do anything.',
+      'This is chrome around someone else\'s content, the same relationship a Card has to what it wraps. It does not constrain the slot: a full-bleed screenshot and a padded paragraph are both reasonable things to put inside it, so nothing here adds its own padding. The content area does center a caller\'s own capped-width text by default (the same default Phone\'s screen already uses), which costs a full-bleed screenshot nothing: something already given its own width fills the area before centering is asked to do anything.',
       'The whole toolbar is aria-hidden. A real browser toolbar names something, a site, a security state; this one only draws the shape of one, and the address text is illustration rather than a place anybody is going. Hiding it costs nothing, because the slot content is what a reader came for and is never touched by this.',
-      '`bordered` swaps the frame\'s own edge for a single accent colour, border.brand, proven at 3:1 (WCAG 1.4.11) against the page in both themes. `variant` recolours the toolbar strip only, its fill and its dots, never the content slot: this component cannot see the foreground colour of a caller\'s own markup, so it never paints a background behind text it does not control. Both are the fixed set drawn from the semantic layer that wsu-badge and wsu-alert already use (brand, accent, success, danger), each already proven at 7:1 against its own text in both themes, rather than a free colour a caller could pair with the wrong foreground.',
+      '`bordered` swaps the frame\'s own edge for a single accent color, border.brand, proven at 3:1 (WCAG 1.4.11) against the page in both themes. `variant` recolors the toolbar strip only, its fill and its dots, never the content slot: this component cannot see the foreground color of a caller\'s own markup, so it never paints a background behind text it does not control. Both are the fixed set drawn from the semantic layer that wsu-badge and wsu-alert already use (brand, accent, success, danger), each already proven at 7:1 against its own text in both themes, rather than a free color a caller could pair with the wrong foreground.',
     ],
     a11y: [
       'The toolbar, dots and address text carry no information of their own and are aria-hidden as a group (1.1.1: nothing to alt, nothing to hide selectively).',
@@ -1716,13 +1716,13 @@ Breadcrumbs::pushAsHeading('Select courses');
     props: {
       blade: [
         ['url', "''", 'Decorative address bar text. Omit for a bare bar.'],
-        ['bordered', 'false', "Swaps the frame's own edge for the accent border colour."],
-        ['variant', "''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolours the toolbar strip only, never the content slot."],
+        ['bordered', 'false', "Swaps the frame's own edge for the accent border color."],
+        ['variant', "''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolors the toolbar strip only, never the content slot."],
       ],
       vue: [
         ['url', "String, ''", 'Decorative address bar text. Omit for a bare bar.'],
-        ['bordered', 'Boolean, false', "Swaps the frame's own edge for the accent border colour."],
-        ['variant', "String, ''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolours the toolbar strip only, never the content slot."],
+        ['bordered', 'Boolean, false', "Swaps the frame's own edge for the accent border color."],
+        ['variant', "String, ''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolors the toolbar strip only, never the content slot."],
       ],
     },
   },
@@ -1739,7 +1739,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       'Give it a title when the window is showing something with a name of its own. Leave it off for a bare frame, the same decision Browser makes about its address bar.',
       'Unlike Browser, this frame has no toolbar strip: a browser has a filled, bordered bar because a real one does, and a plain window is not a browser. The dots and the title sit directly on the frame\'s own background instead, with padding around them rather than a second surface under them, and the border that used to sit under the bar now sits above the content, which is what still reads as chrome above a body without needing a strip to draw it with.',
       'The example below is a small application, not a caption, on purpose: a heading, a checklist with one item already done, and a way to add another, built from Checkbox, Input and Button rather than hand-rolled markup, so it doubles as a composition example. Its own layout (the grid the checklist sits in, the spacing around the button) is on its own elements, never on a wsu- class, the boundary ADR-0012 draws.',
-      '`bordered` swaps the frame\'s own edge for a single accent colour, border.brand, proven at 3:1 (WCAG 1.4.11) against the page in both themes. `variant` recolours the toolbar strip only, its fill, its dots and its title text: never the content slot, which is a caller\'s own markup this component cannot see the foreground colour of. Both are the fixed set drawn from the semantic layer that wsu-badge and wsu-alert already use (brand, accent, success, danger), each already proven at 7:1 against its own text in both themes.',
+      '`bordered` swaps the frame\'s own edge for a single accent color, border.brand, proven at 3:1 (WCAG 1.4.11) against the page in both themes. `variant` recolors the toolbar strip only, its fill, its dots and its title text: never the content slot, which is a caller\'s own markup this component cannot see the foreground color of. Both are the fixed set drawn from the semantic layer that wsu-badge and wsu-alert already use (brand, accent, success, danger), each already proven at 7:1 against its own text in both themes.',
     ],
     a11y: [
       'The dots are aria-hidden; the title, when given, is not, so a screen reader user reaches it in the same order a sighted reader sees it (1.3.1).',
@@ -1851,13 +1851,13 @@ Breadcrumbs::pushAsHeading('Select courses');
     props: {
       blade: [
         ['title', "''", 'What the window is showing, e.g. a filename. Omit for a bare bar.'],
-        ['bordered', 'false', "Swaps the frame's own edge for the accent border colour."],
-        ['variant', "''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolours the toolbar strip only, never the content slot."],
+        ['bordered', 'false', "Swaps the frame's own edge for the accent border color."],
+        ['variant', "''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolors the toolbar strip only, never the content slot."],
       ],
       vue: [
         ['title', "String, ''", 'What the window is showing, e.g. a filename. Omit for a bare bar.'],
-        ['bordered', 'Boolean, false', "Swaps the frame's own edge for the accent border colour."],
-        ['variant', "String, ''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolours the toolbar strip only, never the content slot."],
+        ['bordered', 'Boolean, false', "Swaps the frame's own edge for the accent border color."],
+        ['variant', "String, ''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolors the toolbar strip only, never the content slot."],
       ],
     },
   },
@@ -1873,12 +1873,12 @@ Breadcrumbs::pushAsHeading('Select courses');
       'Browser and Window are decoration: hiding their chrome loses nothing, because a screenshot or a filename already says what it needs to say on its own. A phone body is different. Its shape is what tells a sighted reader "this is what it looks like on a phone", a fact nothing else on the page states, so aria-hiding the frame the way the other two are hidden would remove that fact for anyone not looking at it.',
       'So this carries role="group" and a label instead of aria-hidden. The notch is the one piece with nothing of its own to say, and stays aria-hidden.',
       'A wallpaper is already just an <img> in wsu-phone__screen, sized to the slot the same way a full-bleed Browser screenshot is: nothing to add, and nothing this page builds twice.',
-      '`variant` recolours the case, and the notch along with it so the notch still reads as a cutout in the case rather than a second colour sitting on top of it. The bezel, the ring of hardware around the case, stays neutral regardless: a real case\'s rim does not usually match its shell either. Neither the case nor the notch carries text, so there is no foreground to prove contrast for here the way wsu-terminal below has to.',
+      '`variant` recolors the case, and the notch along with it so the notch still reads as a cutout in the case rather than a second color sitting on top of it. The bezel, the ring of hardware around the case, stays neutral regardless: a real case\'s rim does not usually match its shell either. Neither the case nor the notch carries text, so there is no foreground to prove contrast for here the way wsu-terminal below has to.',
     ],
     a11y: [
-      'The frame is a labelled group rather than hidden, so the "on a phone" context a sighted reader gets from the shape has a spoken equivalent (1.1.1).',
+      'The frame is a labeled group rather than hidden, so the "on a phone" context a sighted reader gets from the shape has a spoken equivalent (1.1.1).',
       'The label is a prop rather than fixed text, so two phones on one page can be told apart instead of both announcing themselves identically.',
-      'The slot content stays a plain, reachable child of the group. Nothing about labelling the frame removes or wraps what is inside it.',
+      'The slot content stays a plain, reachable child of the group. Nothing about labeling the frame removes or wraps what is inside it.',
     ],
     preview: `<div class="wsu-phone" role="group" aria-label="Phone preview">
   <span class="wsu-phone__notch" aria-hidden="true"></span>
@@ -1917,11 +1917,11 @@ Breadcrumbs::pushAsHeading('Select courses');
     props: {
       blade: [
         ['label', "'Phone preview'", 'What a screen reader hears in place of the shape a sighted reader sees.'],
-        ['variant', "''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolours the case and the notch."],
+        ['variant', "''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolors the case and the notch."],
       ],
       vue: [
         ['label', "String, 'Phone preview'", 'What a screen reader hears in place of the shape a sighted reader sees.'],
-        ['variant', "String, ''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolours the case and the notch."],
+        ['variant', "String, ''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolors the case and the notch."],
       ],
     },
   },
@@ -1936,19 +1936,19 @@ Breadcrumbs::pushAsHeading('Select courses');
     notes: [
       'CodeBlock and this component are for opposite things. CodeBlock presents real code somebody is meant to take, which is why it has a language label and a copy button. This presents a pretend terminal, used to show what running something looks like, so it has neither: nobody copies a screenshot of a terminal, and offering a copy button on one would be a lie about what it is.',
       'Each line\'s prompt, the $ or > at the start, is part of the illustration rather than something a reader would want read out or selected, the same treatment a Timeline gives its marker. It is aria-hidden and unselectable in the stylesheet; the line\'s own text is never touched by that and stays exactly as reachable as any other text on the page.',
-      'A line can carry highlight to point at the one line an example is actually about, the same job a highlighted line does in a diff. It reads with a heavier weight as well as a fill, so the emphasis never rests on colour alone (1.4.1). A whole session can carry nowrap when its own line length is part of what it is showing, a long path or URL: the panel already scrolls horizontally, so nowrap keeps that one line exactly as recorded instead of folding it into lines that were never really there. Ordinary sessions leave both off and wrap, which is free for a screen reader and for reflow (1.4.10).',
+      'A line can carry highlight to point at the one line an example is actually about, the same job a highlighted line does in a diff. It reads with a heavier weight as well as a fill, so the emphasis never rests on color alone (1.4.1). A whole session can carry nowrap when its own line length is part of what it is showing, a long path or URL: the panel already scrolls horizontally, so nowrap keeps that one line exactly as recorded instead of folding it into lines that were never really there. Ordinary sessions leave both off and wrap, which is free for a screen reader and for reflow (1.4.10).',
       'The panel is a fixed dark surface in both themes, the same in light or dark, because a real terminal does not repaint itself when the page around it changes theme. `variant` is a fixed set drawn from the semantic layer instead (brand, accent, success, danger), the same one wsu-badge and wsu-alert already use: every line in this panel is plain text the component itself sets `color` on, never a caller\'s own markup, so the matching on-X/X pairing is proven at 7:1 against the whole panel, in both themes, by the token suite rather than asserted here.',
     ],
     a11y: [
       'The prompt is aria-hidden and CSS user-select: none, so it is announced by nothing and copied by nothing, the way the marker before a Timeline entry is (2.1.1, 1.1.1).',
       'pre carries tabindex="0" and role="region" with a required label, the same pairing CodeBlock and DataTable use for a horizontally scrolling area with nothing else focusable inside it (1.4.10, 2.1.1).',
       'Every line is a real code element in the document, not painted with CSS content, so a screen reader reads the command exactly as printed.',
-      'highlight is a visual pointer, not a state, so it changes nothing in the accessibility tree; the heavier weight it carries alongside its fill is what keeps the emphasis from resting on colour alone.',
+      'highlight is a visual pointer, not a state, so it changes nothing in the accessibility tree; the heavier weight it carries alongside its fill is what keeps the emphasis from resting on color alone.',
     ],
     preview: `<pre class="wsu-terminal" tabindex="0" role="region" aria-label="Subscribing to the calendar feed"><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">$</span>curl -O webcal://calendar.wayne.edu/registration/ee6515.ics</code><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">&gt;</span>Downloading ee6515.ics...</code><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">&gt;</span>Done.</code></pre>
 <pre class="wsu-terminal" tabindex="0" role="region" aria-label="Build output, with the failing line highlighted" style="margin-block-start:var(--wsu-space-4)"><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">$</span>npm run build</code><code class="wsu-terminal__line">Compiling 214 modules...</code><code class="wsu-terminal__line wsu-terminal__line--highlight"><span class="wsu-terminal__prompt" aria-hidden="true">&gt;</span>Error: budget.css exceeds the size limit</code></pre>
 <pre class="wsu-terminal wsu-terminal--nowrap" tabindex="0" role="region" aria-label="Cloning the shared repository" style="margin-block-start:var(--wsu-space-4)"><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">$</span>git clone https://git.wayne.edu/cit/registration-tools/course-registration-shared-components.git</code></pre>
-<pre class="wsu-terminal wsu-terminal--success" tabindex="0" role="region" aria-label="Tests passing, shown in the success colour variant" style="margin-block-start:var(--wsu-space-4)"><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">$</span>npm test</code><code class="wsu-terminal__line">247 passed</code></pre>`,
+<pre class="wsu-terminal wsu-terminal--success" tabindex="0" role="region" aria-label="Tests passing, shown in the success color variant" style="margin-block-start:var(--wsu-space-4)"><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">$</span>npm test</code><code class="wsu-terminal__line">247 passed</code></pre>`,
     code: {
       html: `<pre class="wsu-terminal" tabindex="0" role="region" aria-label="Subscribing to the calendar feed"><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">$</span>curl -O webcal://calendar.wayne.edu/registration/ee6515.ics</code><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">&gt;</span>Downloading ee6515.ics...</code><code class="wsu-terminal__line"><span class="wsu-terminal__prompt" aria-hidden="true">&gt;</span>Done.</code></pre>`,
       blade: `<x-wsu::terminal label="Subscribing to the calendar feed" :lines="[
@@ -1984,13 +1984,13 @@ Breadcrumbs::pushAsHeading('Select courses');
         ['lines', 'required', '[{ prompt, text, highlight }]. prompt is optional, for a continuation line with no leading $ or >. highlight marks the one line an example is about.'],
         ['label', "'terminal output'", 'Names the scrollable region for a line too long to fit.'],
         ['nowrap', 'false', 'Scrolls a long line instead of wrapping it, for a line whose own length is part of what it shows.'],
-        ['variant', "''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolours the whole panel, proven at 7:1 against its own text."],
+        ['variant', "''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolors the whole panel, proven at 7:1 against its own text."],
       ],
       vue: [
         ['lines', 'Array, required', '[{ prompt, text, highlight }]. prompt is optional, for a continuation line with no leading $ or >. highlight marks the one line an example is about.'],
         ['label', "String, 'terminal output'", 'Names the scrollable region for a line too long to fit.'],
         ['nowrap', 'Boolean, false', 'Scrolls a long line instead of wrapping it, for a line whose own length is part of what it shows.'],
-        ['variant', "String, ''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolours the whole panel, proven at 7:1 against its own text."],
+        ['variant', "String, ''", "'' | 'brand' | 'accent' | 'success' | 'danger'. Recolors the whole panel, proven at 7:1 against its own text."],
       ],
     },
   },
@@ -2004,11 +2004,11 @@ Breadcrumbs::pushAsHeading('Select courses');
     summary: 'A count to a fixed moment, such as a registration deadline or an application closing.',
     notes: [
       'The ticking carries no script of its own. data-wsu-countdown and the attributes beside it are read by the shared runtime in @waynestate/wayne-ui-css/theme, the same module the static, raw PHP and Blade paths load directly, so every path answers how much time is left the same way, rather than running four separate interval timers that could each round differently. On the Vue path that runtime is wired up by useChromeRuntime, which AppShell calls, so a Countdown rendered outside an AppShell shows 00 for every unit and never moves.',
-      'The digits are cosmetic. The value a screen reader user needs is the labelled <time role="timer" aria-live="off">, read on request rather than announced on every tick, because a live region repeating itself every second would drown out the rest of the page.',
+      'The digits are cosmetic. The value a screen reader user needs is the labeled <time role="timer" aria-live="off">, read on request rather than announced on every tick, because a live region repeating itself every second would drown out the rest of the page.',
       'The pause button is the WCAG 2.2.2 mechanism for a display that moves on its own for more than five seconds with nothing essential riding on the motion. Pausing freezes the digits and the time text. It never freezes the target moment itself, which keeps arriving on schedule whether the display is paused or not.',
     ],
     a11y: [
-      'The value lives in a labelled time with role="timer" and aria-live="off", read on request rather than forced onto the page every second (4.1.2, 4.1.3).',
+      'The value lives in a labeled time with role="timer" and aria-live="off", read on request rather than forced onto the page every second (4.1.2, 4.1.3).',
       'A pause control for content that moves on its own past five seconds (2.2.2).',
       'Pausing stops the display, never the deadline it counts to.',
     ],
@@ -2086,7 +2086,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     summary: 'A rule between blocks of content, with an optional label.',
     notes: [
       'role="separator" rather than <hr>. <hr> cannot contain the label, so a divider reading "Saved plans" between two sections would have to paint the word as a pseudo-element, which puts it in front of sighted users and nowhere in the accessibility tree. The label here is real content instead.',
-      'An unlabelled divider renders with nothing between its rules, the same shape a plain <hr> would have drawn anyway, so leaving the label out costs nothing.',
+      'An unlabeled divider renders with nothing between its rules, the same shape a plain <hr> would have drawn anyway, so leaving the label out costs nothing.',
     ],
     a11y: [
       'role="separator" names what the rule is for (1.3.1).',
@@ -2128,7 +2128,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     a11y: [
       'Every item stays in the accessibility tree, so nothing here depends on catching a phrase before it rotates away (1.3.1).',
       'A pause control for content that moves on its own past five seconds (2.2.2).',
-      'The list is labelled, so a screen reader announces what the rotating items are examples of.',
+      'The list is labeled, so a screen reader announces what the rotating items are examples of.',
     ],
     preview: `<div class="wsu-rotator" data-wsu-rotate data-wsu-rotate-interval="6000">
   <p class="wsu-rotator__label" id="rotate-preview-label">Announcements</p>
@@ -2398,7 +2398,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       'The Vue component also prefixes a screen-reader-only word (Success, Warning, Error) so the variant is spoken, not just drawn.',
     ],
     a11y: [
-      'Icon plus text plus colour (1.4.1).',
+      'Icon plus text plus color (1.4.1).',
       'role="status" is polite, role="alert" is assertive. Choose deliberately (4.1.3).',
     ],
     preview: `<div style="display:grid;gap:1rem">
@@ -2442,7 +2442,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     props: {
       blade: [
         ['variant', "'info'", 'info, success, warning or danger. Sets the icon too.'],
-        ['title', 'null', 'The message in words, so meaning survives without colour.'],
+        ['title', 'null', 'The message in words, so meaning survives without color.'],
         ['assertive', 'false', 'role="alert" instead of role="status".'],
       ],
       vue: [
@@ -2460,7 +2460,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     group: 'feedback',
     summary: 'A transient message in a live region, paused while it has focus or the pointer.',
     notes: [
-      'The container is a labelled region that pauses its timers on mouseenter and focusin. A message that disappears while someone is reading it or tabbing to its dismiss button fails 2.2.1.',
+      'The container is a labeled region that pauses its timers on mouseenter and focusin. A message that disappears while someone is reading it or tabbing to its dismiss button fails 2.2.1.',
       'A toast is the wrong place for anything the user must act on. If it matters, it belongs on the page.',
     ],
     a11y: [
@@ -2528,7 +2528,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     group: 'feedback',
     summary: 'A loading placeholder that is announced once and drawn as decoration.',
     notes: [
-      'The shape itself is aria-hidden. A screen reader reading twelve grey rectangles is worse than silence.',
+      'The shape itself is aria-hidden. A screen reader reading twelve gray rectangles is worse than silence.',
       'A single visually hidden status carries the announcement. Set label to empty where a surrounding region already says it is loading.',
       'The shimmer respects prefers-reduced-motion through the global rule in base.css.',
     ],
@@ -2565,7 +2565,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     contract: 'wsu-loading',
     summary: 'An in-progress marker with a text label beside it.',
     notes: [
-      'The same division of labour as StatusDot: the spinner is decorative and aria-hidden, the word is what tells anyone, sighted or not, what is happening (1.4.1).',
+      'The same division of labor as StatusDot: the spinner is decorative and aria-hidden, the word is what tells anyone, sighted or not, what is happening (1.4.1).',
       'role="status" makes the whole thing a polite live region, so replacing the label, "Saving changes…" to "Changes saved", is announced without moving focus.',
       'label is required on every path. Blade and the standalone function throw rather than render an unnamed spinner (4.1.2).',
     ],
@@ -2607,7 +2607,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     notes: [
       '<progress> already tells assistive technology its role and current value. What it cannot supply on its own is what the number means, so label is required on every path, and Blade and the standalone function throw rather than render "40 percent" of nothing in particular (4.1.2).',
       "Leaving value unset renders the browser's own indeterminate state rather than a fake animation standing in for one.",
-      'This example lives on the internal template, where it shows a signed-in student\'s own credits toward a requirement. The public catalogue page is browsed anonymously, with nobody signed in to have progress to show.',
+      'This example lives on the internal template, where it shows a signed-in student\'s own credits toward a requirement. The public catalog page is browsed anonymously, with nobody signed in to have progress to show.',
     ],
     a11y: [
       'label is required, because a number with nothing to say it is 40 percent of is worse than silence (4.1.2).',
@@ -2647,7 +2647,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     title: 'Input',
     group: 'forms',
     contract: 'wsu-field',
-    summary: 'A labelled text field with its hint above and its error below, both wired with aria-describedby.',
+    summary: 'A labeled text field with its hint above and its error below, both wired with aria-describedby.',
     notes: [
       'The hint sits above the control so it is read before the user starts typing rather than discovered afterwards.',
       'The error is text, has an icon, and is referenced by aria-describedby. Never the red border alone.',
@@ -2742,7 +2742,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     group: 'forms',
     summary: 'A native select with the same label, hint and error wiring as every other field.',
     notes: [
-      'Native, not a custom listbox. The platform control gets keyboard behaviour, type-ahead, mobile pickers and forced-colours support for free, and none of them survive a rebuild in divs.',
+      'Native, not a custom listbox. The platform control gets keyboard behavior, type-ahead, mobile pickers and forced-colors support for free, and none of them survive a rebuild in divs.',
       'The placeholder option is disabled and has an empty value, so it cannot be submitted as an answer.',
     ],
     a11y: ['A label element with for (1.3.1).', 'aria-invalid and aria-describedby on error (3.3.1).'],
@@ -2802,7 +2802,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
       'The label wraps the control, so the text is part of the click target rather than a separate 16px box next to it.',
       'A radio set is a fieldset with a legend. Without it a screen reader user hears the options and not the question.',
       'The fieldset carries an id and tabindex="-1" of its own, the same as the field it groups. A radio question is answered or not as a whole, so when an error summary links at it, the link has to land on the fieldset, and a fieldset only takes focus when something has given it a negative tabindex first.',
-      'The control keeps its native appearance under forced colours, which is why the styling is an accent-color and a focus ring rather than a hidden input and a drawn box.',
+      'The control keeps its native appearance under forced colors, which is why the styling is an accent-color and a focus ring rather than a hidden input and a drawn box.',
     ],
     a11y: [
       'Group of radios wrapped in fieldset with legend (1.3.1, 3.3.2).',

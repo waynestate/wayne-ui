@@ -8,7 +8,7 @@
  *
  * What this file adds is the Vue-shaped seam: a ref that tracks the current
  * theme so a template can react to it, and a mount-time hook that wires up the
- * data-attribute behaviour for markup Vue has only just put in the document.
+ * data-attribute behavior for markup Vue has only just put in the document.
  */
 import { computed, onMounted, onUnmounted, readonly, ref } from 'vue'
 import { applyTheme, init, resolveTheme, setTheme, toggleTheme } from '@waynestate/wayne-ui-css/theme'

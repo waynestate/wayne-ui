@@ -300,12 +300,12 @@ export const DECISIONS = [
   {
     title: 'The current page is aria-current, not a class',
     criterion: '1.4.1',
-    body: 'The stylesheet keys its highlight off aria-current="page", so the visible state and the announced state are the same fact and cannot drift. WayneUI 1.x emitted class="active" and nothing else, which conveyed the current page by colour alone.',
+    body: 'The stylesheet keys its highlight off aria-current="page", so the visible state and the announced state are the same fact and cannot drift. WayneUI 1.x emitted class="active" and nothing else, which conveyed the current page by color alone.',
   },
   {
     title: 'Every status carries an icon and a word',
     criterion: '1.4.1',
-    body: 'A badge whose content is a coloured dot is not something the component can produce. The staging ribbon says "Staging. Data here is not real" rather than turning the navigation bar maroon, which is what 1.x did.',
+    body: 'A badge whose content is a colored dot is not something the component can produce. The staging ribbon says "Staging. Data here is not real" rather than turning the navigation bar maroon, which is what 1.x did.',
   },
   {
     title: 'Errors are text, wired to their field',
@@ -349,11 +349,11 @@ export const LIMITS = [
     body: 'The wayne.edu header and footer come from @waynestate/wsuheader and @waynestate/wsufooter and are rendered unmodified. Their login link, search icon and Warrior Strong lockup are all smaller than 24 pixels and pass 2.5.8 only through the spacing exception. Forcing 44 pixels onto them would distort marks the university owns. The best-practice axe pass excludes them for the same reason.',
   },
   {
-    title: 'Automated testing finds between a third and a half of defects',
-    body: 'Everything on this page is a machine check. The manual matrix is Safari with VoiceOver, Chrome with NVDA and Firefox with NVDA. A green pipeline means no known defect, not no defect.',
+    title: 'No assistive technology has been used on this system',
+    body: 'Everything on this page is a machine check, and automated tooling finds somewhere between a third and a half of accessibility defects. There has been no testing with VoiceOver, NVDA or JAWS, and no review by an accessibility specialist. A green run means no defect a machine can see, which is a floor rather than a finding. A manual review is the next thing this system needs.',
   },
   {
     title: 'Headline type is not yet the brand face',
-    body: 'The Identity Style Guide names Stratium 1 Black for headlines. No web licence has been confirmed, so --wsu-font-family-display falls through to Lato Black. Pages are correct and not fully on brand. Swapping it is a one-token change that touches no component.',
+    body: 'The Identity Style Guide names Stratium 1 Black for headlines. No web license has been confirmed, so --wsu-font-family-display falls through to Lato Black. Pages are correct and not fully on brand. Swapping it is a one-token change that touches no component.',
   },
 ]

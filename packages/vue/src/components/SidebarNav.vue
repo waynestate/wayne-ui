@@ -1,6 +1,6 @@
 <script setup>
 /**
- * One labelled group of sidebar links.
+ * One labeled group of sidebar links.
  *
  * The heading is a real element referenced by `aria-labelledby` on the list,
  * rather than an `aria-label` string. That way the group's name is on screen as

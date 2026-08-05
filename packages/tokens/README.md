@@ -1,6 +1,6 @@
 # @waynestate/wayne-ui-tokens
 
-Wayne State University's brand colour, type, spacing and motion, as design
+Wayne State University's brand color, type, spacing and motion, as design
 tokens rather than hex values copied between projects.
 
 This is part of Wayne UI, the design system for Wayne State C&IT and DSOE
@@ -9,7 +9,7 @@ internal applications. If you are building for the public web, you want
 
 ## Contrast is declared on the tokens, not hoped for
 
-Colours are the Wayne State Identity Style Guide's, but each token that
+Colors are the Wayne State Identity Style Guide's, but each token that
 participates in a text or UI contrast requirement carries the requirement
 inline, under `$extensions['wsu.contrast']`: which token it is measured
 against, and the ratio it has to clear. For example, the default body text
@@ -18,7 +18,7 @@ merely AA, because body copy is what most of a page is.
 
 That declaration is not decoration. The package's test suite reads every one
 of them, computes the real WCAG contrast ratio between the two tokens as
-built, and fails if any pairing misses its own stated minimum. A colour
+built, and fails if any pairing misses its own stated minimum. A color
 change that quietly drops a pairing below what it promises does not ship; it
 fails `pnpm --filter @waynestate/wayne-ui-tokens test`. Copying a hex value
 out of a screenshot gives you none of that. This package gives you a value

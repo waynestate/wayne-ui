@@ -1,6 +1,6 @@
 <script setup>
 /**
- * A labelled multi-line input. Same error contract as Input.
+ * A labeled multi-line input. Same error contract as Input.
  *
  * The stylesheet allows vertical resizing only. Horizontal resizing lets a user
  * drag the field wider than its container and force the page to scroll

@@ -3,7 +3,7 @@
  *
  * `renderInPage` exists because axe needs context. A component mounted on its
  * own is missing the landmark structure, heading outline and unique-id
- * neighbourhood that half the useful rules operate on, so components are
+ * neighborhood that half the useful rules operate on, so components are
  * mounted into the document inside whatever wrapper makes them legal there.
  */
 import { mount } from '@vue/test-utils'
@@ -12,7 +12,7 @@ import { axe } from 'vitest-axe'
 /**
  * Rules that cannot produce a meaningful result under jsdom.
  *
- * Disabled, not ignored: colour contrast is gated far more strictly than axe
+ * Disabled, not ignored: color contrast is gated far more strictly than axe
  * would manage anyway, by the token contrast suite in packages/tokens, which
  * checks every semantic pair in both themes before any of this is built.
  * jsdom has no layout or paint, so axe can only return "incomplete" here.

@@ -12,16 +12,16 @@ const props = defineProps({
   /** What the window is showing, e.g. "schedule.ics". Omit for a bare bar. */
   title: { type: String, default: '' },
   /**
-   * Swaps the frame's own edge for the accent border colour, a single
-   * colour rather than the fixed set below: an edge reads as "this frame is
+   * Swaps the frame's own edge for the accent border color, a single
+   * color rather than the fixed set below: an edge reads as "this frame is
    * branded", not "this frame is red", so one accent says that.
    */
   bordered: { type: Boolean, default: false },
   /**
-   * `''` | `brand` | `accent` | `success` | `danger`. Recolours the toolbar
+   * `''` | `brand` | `accent` | `success` | `danger`. Recolors the toolbar
    * strip only, its fill, its dots and its title text: never the content
    * slot, which is a caller's own markup this component cannot see the
-   * foreground colour of.
+   * foreground color of.
    */
   variant: { type: String, default: '' },
 })

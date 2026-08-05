@@ -11,7 +11,9 @@ anyone can run rather than a claim a README makes.
 ## Pick your path
 
 WayneUI meets you where you already are. All four paths render the same markup
-and carry the same accessibility guarantees.
+and carry the same accessibility guarantees. Vue is one of the four either way;
+which guide you want depends on whether Laravel is already wiring the chrome's
+data for you.
 
 | You are building | Start here |
 |---|---|
@@ -19,6 +21,7 @@ and carry the same accessibility guarantees.
 | Raw PHP, no framework | [docs/raw-php](./apps/docs/guide/raw-php.md) |
 | Laravel with Blade | [docs/laravel-blade](./apps/docs/guide/laravel-blade.md) |
 | Laravel with Inertia and Vue | [docs/laravel-inertia](./apps/docs/guide/laravel-inertia.md) |
+| Vue with no Laravel | [docs/vue](./apps/docs/guide/vue.md) |
 
 ### Static site, with no build step
 
@@ -91,7 +94,7 @@ WayneUI targets WCAG 2.2 Level AA as a floor, and AAA wherever the brand
 palette allows. Each of these is a command that fails on a violation, and
 `pnpm verify` runs all of them:
 
-- Every semantic colour pair is contrast-tested in both light and dark themes
+- Every semantic color pair is contrast-tested in both light and dark themes
 - axe-core runs across every component and example at three viewports, in both themes
 - Reflow at 320px, 200% and 400% zoom, and text-spacing overrides are all tested
 - Lighthouse accessibility must score 100
@@ -106,7 +109,7 @@ The theme follows the operating system. An explicit choice, stored under
 `wsu-theme`, wins over it; light is the fallback when there is neither. Someone
 who has set their machine to dark has already said what they want, and should
 not have to say it again in every application. Dark is a first-class theme, not
-a courtesy: every colour pairing is contrast tested in both.
+a courtesy: every color pairing is contrast tested in both.
 
 ## Repository layout
 
@@ -133,7 +136,7 @@ pnpm dev             # docs site with live component previews
 
 ## Brand
 
-Colours and type come from the WSU
+Colors and type come from the WSU
 [Identity Style Guide](https://universityrelations.wayne.edu/ucam/identity-guidelines),
 and the ramps match [`waynestate/base-site`](https://github.com/waynestate/base-site)
 stop for stop, so `green-400` means the same thing in both. Primary green is

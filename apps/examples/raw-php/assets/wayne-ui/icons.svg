@@ -5,8 +5,16 @@
   An icon that carries meaning on its own needs a name: drop aria-hidden and
   add role="img" with an <title>, or label the control around it.
   Lucide is ISC licensed.
+
+  The root carries width="0" height="0" aria-hidden="true" rather than a
+  style attribute. Presentation attributes are not governed by style-src-attr,
+  so a page whose Content-Security-Policy has no 'unsafe-inline' for style
+  attributes still gets a sprite that occupies no space and is announced to
+  nothing, whether this file is fetched and inlined by theme.js or opened
+  directly. <use> still resolves against a symbol whose ancestor is sized to
+  0x0: it is the <svg> viewport that collapses, not the definitions inside it.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
 <symbol id="wsu-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.545.0 - ISC --> <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>
 <symbol id="wsu-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- @license lucide-static v0.545.0 - ISC --> <path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
 <symbol id="wsu-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(24 0) scale(-1 1)"><!-- @license lucide-static v0.545.0 - ISC --> <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></g></symbol>

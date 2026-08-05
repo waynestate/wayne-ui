@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-07-31
 - **Deciders:** Adam Perkins (Enterprise Applications).
-- **Supersedes:** the behaviour recorded in `eaac13a` and `70cf46c`, which removed `prefers-color-scheme` support entirely.
+- **Supersedes:** the behavior recorded in `eaac13a` and `70cf46c`, which removed `prefers-color-scheme` support entirely.
 
 ## Context
 
@@ -63,8 +63,8 @@ another:
   page may have either, both or neither, and WayneUI does not make the author
   declare which.
 - Anything that renders an asset has to follow the theme rather than assume
-  light. Warrior Strong ships as two coloured SVGs swapped by a `data-theme`
-  rule, because an `img` has no parent colour to inherit. That is the same trap
+  light. Warrior Strong ships as two colored SVGs swapped by a `data-theme`
+  rule, because an `img` has no parent color to inherit. That is the same trap
   that left the wordmark dark on dark.
 
 ## Alternatives considered

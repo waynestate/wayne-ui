@@ -57,10 +57,10 @@ docs defect. Read that before rewriting any install URL.
 `--wsu-font-family-display` already lists `"Stratium 1"` first and falls through
 to Lato. Stratium is proprietary and is not redistributed with this package.
 
-If a web licence exists, dropping the files in and pointing the token at them is
+If a web license exists, dropping the files in and pointing the token at them is
 a one-token change that touches no component. If it does not, the fallback is
 the permanent answer and the token comment should say so instead of implying a
-licence is coming.
+license is coming.
 
 ## D-003 Refreshing the university marks from the Digital Asset Management Library
 
@@ -75,11 +75,11 @@ licence is coming.
 wordmark, Warrior Strong and a reverse of Warrior Strong. All five trace back to
 the 1.x package, where they lived as raw path data inlined into a Blade template
 and duplicated per layout. They date from 2017. The reverse Warrior Strong is
-newer only as a file: it is the same 2017 artwork in the other colour, because a
-mark carrying a fixed colour needs a second file rather than a CSS mask.
+newer only as a file: it is the same 2017 artwork in the other color, because a
+mark carrying a fixed color needs a second file rather than a CSS mask.
 
 The architecture around them is right. They are built once by `packages/css`,
-drawn as CSS masks where they need to inherit colour, and referenced by every
+drawn as CSS masks where they need to inherit color, and referenced by every
 consumer path. The source files are the stale part, and replacing them is a file
 swap. This is the same class of problem ADR-0004 solved for the masthead by
 depending on a package rather than copying it, except that no package exists for
@@ -133,7 +133,7 @@ neither destination has been exercised against a real credential.
 
 `brand/` holds a mark for the design system itself, deliberately not a shield
 and not a W, so that it sits beside the university identity rather than
-imitating it. Its colours are PMS 561c and PMS 1225c from the Identity Style
+imitating it. Its colors are PMS 561c and PMS 1225c from the Identity Style
 Guide, and the type in the lockups is Lato, which the guide names for unit
 lockups.
 
@@ -209,16 +209,17 @@ description and the constraints on retracing it.
   wrapper cannot drift, and it cannot be edited either.
 - **Worth knowing:** a middle answer exists. Chrome stays vendored because it is
   composition a reader is meant to change, plain components stay wrapped because
-  they are behaviour a reader is meant to receive, and the README says so
+  they are behavior a reader is meant to receive, and the README says so
   plainly. That is what is built today, but it was arrived at by generation
   rather than chosen.
 - **Who can answer:** the project.
 
 ## D-010 What a second `wayne-ui:install` owes a copy somebody already published
 
-- **Status:** `{status:OPEN}`
-- **Blocks:** nothing in this repository. It is a defect for an outside Laravel
-  and Inertia consumer, recorded as finding 105.
+- **Status:** `{status:OPEN}` in the same sense as D-014 and D-015: this file
+  only records open questions and this one has an answer already implemented,
+  by removing the mechanism rather than by picking one of the three ownership
+  answers below. See D-015.
 - **The problem:** `vendor:publish --tag=wayne-ui-vue` skips files already at
   the destination. On a republish after an upgrade, new component files are
   copied in because they are absent, and `index.js` is skipped because it is
@@ -235,9 +236,14 @@ description and the constraints on retracing it.
   - A third answer is to keep copying but detect the inconsistency and fail
     loudly with the missing exports named. That preserves both properties and is
     the most code.
-- **Worth knowing:** the current behaviour is not any of these. It is the first
+- **Worth knowing:** the current behavior is not any of these. It is the first
   answer's ownership rule applied to one file and the second answer's applied to
   the rest, which is why the result is a copy that is neither.
+- **How it was actually answered:** `--tag=wayne-ui-vue` is retired (D-015).
+  There is no published copy left to own inconsistently, so none of the three
+  answers above needed choosing. This does not generalize to `wayne-ui-views`,
+  the Blade component copy, which still has the same shape of question and is
+  not addressed here.
 - **Who can answer:** the project.
 
 ## D-011 No unauthenticated route to the standalone PHP file
@@ -271,7 +277,7 @@ description and the constraints on retracing it.
   and reads tags from it. Every existing `waynestate/*` package on Packagist
   names `github.com/waynestate/<name>` as its source. This project's source is
   `git.wayne.edu:enterprise-apps/wayne-ui`, which is private, and searching the
-  `waynestate` GitHub organisation for `wayne-ui` returns nothing across all 39
+  `waynestate` GitHub organization for `wayne-ui` returns nothing across all 39
   repositories. So `composer require waynestate/wayne-ui` cannot resolve today,
   and no amount of Packagist permission changes that. Publishing rights were the
   gap everyone was waiting on. This is a second one underneath it.
@@ -295,6 +301,93 @@ description and the constraints on retracing it.
   Packagist reads tags, and no tag exists yet.
 - **Who can answer:** the project.
 
+## D-014 Where the Composer-shipped built assets live, decided while fixing the Blade install path
+
+- **Status:** `{status:OPEN}` in the sense that this file only records open
+  questions and this one has an answer already implemented, not in the sense
+  that it is unresolved. Recorded here rather than silently, per the standing
+  instruction to write down a decision instead of just making it.
+- **The problem, found by installing from real Packagist:**
+  `WayneUiServiceProvider::registerPublishing()` only registered the
+  `wayne-ui-assets` publish tag `if (realpath(__DIR__.'/../../packages/css/dist')
+  !== false)`. `packages/css/dist` is build output, gitignored, and never once
+  existed inside a Composer archive: it is not tracked by git at all, so no
+  `export-ignore` rule was ever the cause and none could have fixed it. Every
+  real `composer require waynestate/wayne-ui` therefore registered no publish
+  tag, `wayne-ui:install` printed "Published public/vendor/wayne-ui ..........
+  DONE" regardless, and the sprite, the marks and the stylesheet 404'd on every
+  page. Full walkthrough in `qa/claims/install-laravel-blade.md`.
+- **What was decided:** the built assets are now committed at
+  `php/resources/dist`, inside what Composer actually ships (`php/` is not
+  `export-ignore`'d; `packages/` is, per `.gitattributes`), and
+  `WayneUiServiceProvider` publishes from there instead. They are kept in step
+  with `packages/css/src` the same way the two self-contained example apps
+  already were: `node scripts/sync-example-assets.mjs` copies
+  `packages/css/dist` into all three targets, `--check` fails if any of them
+  drifted, and that check runs in CI (`pnpm check:assets`, in
+  `build:packages`). `InstallCommand::publishAssets()` and `publishVue()` also
+  now check the filesystem for what actually landed before printing "DONE",
+  rather than trusting `vendor:publish`'s exit code, which is 0 whether or not
+  the tag was registered.
+- **The alternative not taken:** leaving the assets out of git and having the
+  install command shell out to `npm` to build them, or fetch them from the CDN
+  at install time. Both add a runtime dependency (a package manager, or
+  network access from inside `artisan`) to a step that, for every other
+  package in this ecosystem, is just files landing on disk. Committing a
+  build product is not unprecedented here; ADR-0013 commits the whole built
+  site for the same reason, Citadel and Composer both need something to exist
+  that the tool receiving it cannot build itself.
+- **A second decision made at the same time:** `php/resources/views/components/app-shell.blade.php`
+  used to emit the theme runtime `<script>` only `@unless ($wsuVite)`, on the
+  unstated assumption that a Vite-enabled application would import the
+  runtime itself, the way the Inertia guide's Vue plugin does internally.
+  Nothing did. The alternative considered was wiring an
+  `import '@waynestate/wayne-ui-css/theme'` into `resources/js/app.js` from
+  `wayne-ui:install`, mirroring the Vue path. That was rejected: the runtime
+  is already resolved independently of the bundling strategy everywhere else
+  in this package, `theme_js` is one of five keys under `wayne-ui.assets`
+  that can be moved to a CDN on its own, so making it depend on the
+  application's own Vite entry points would have been a new, narrower rule
+  for one asset. The shell now emits the `<script type="module">` tag
+  unconditionally, exactly as the framework-free and raw-PHP paths already
+  did.
+- **Who can answer:** the project. Recorded, not blocked; a maintainer who
+  disagrees with either choice above should revisit this rather than
+  discovering it from a diff.
+
+## D-015 The Vue-source publish tag depends on `packages/`, which the next tag stops shipping
+
+- **Status:** `{status:OPEN}` in the same sense as D-014: this file only records
+  open questions and this one has an answer already implemented, not one still
+  unresolved.
+- **The problem, as found:** `WayneUiServiceProvider::registerPublishing()`
+  resolved the `wayne-ui-vue` tag from
+  `realpath(__DIR__.'/../../packages/vue/src')`. `packages/vue/src` was
+  tracked by git, unlike `packages/css/dist`, so it really was inside the
+  `v2.0.0` archive and the tag published correctly against that release. From
+  the next tag it would not be: `/packages` is now `export-ignore`'d in full,
+  so the tag would silently start publishing nothing, the same failure mode
+  `wayne-ui-assets` had already shipped once (D-014).
+- **What was decided:** retire the tag rather than carry it inside `php/` or
+  carve `packages/vue/src` out of `export-ignore`. It was designed before
+  `@waynestate/wayne-ui-vue` was published to npm, and by the time this was
+  found nothing pointed a reader at it: every guide already installs from npm,
+  and `apps/a11y/prepare-examples.mjs`'s own use of `wayne-ui:install` proved
+  to be the only thing in the repository exercising it, producing a gitignored
+  local copy that nothing imported (`qa/apps/inertia-vendored-copy.md`).
+  Retiring it also removes the trap D-010 described: a republish without
+  `--force` skipped `index.js` because it already existed while copying in new
+  component files, so a second publish carried components the copy could not
+  export. `WayneUiServiceProvider::registerPublishing()` no longer registers
+  the tag and `InstallCommand::publishVue()` is deleted along with the call
+  that ran it on the Inertia stack.
+  `php artisan vendor:publish --tag=wayne-ui-vue` now reports the tag does not
+  exist. `apps/docs/guide/laravel-blade.md`'s tag table lost its row; a reader
+  who wants an editable Vue component is pointed at the shadcn-vue registry's
+  chrome blocks, the only items in it that are real source rather than a
+  wrapper around the npm package (D-009).
+- **Who can answer:** the project. Recorded, not blocked, the same as D-014.
+
 ### D-006, measured on 2026-08-04
 
 Not a preference. `packages/vue` declares `"@waynestate/wayne-ui-css":
@@ -307,3 +400,28 @@ be reused, only deprecated and replaced by `2.0.1`.
 So the release command must be pnpm. The remaining question in D-006 is only
 whether to enforce that, since nothing currently stops somebody running the
 wrong one.
+
+## D-013 Packagist needs a maintainer to let this vendor be used
+
+- **Status:** `{status:BLOCKED}` on a person, not on a decision.
+- **Blocks:** `composer require waynestate/wayne-ui`, which the Blade, Inertia
+  and raw PHP guides all tell a reader to run. npm is unaffected and is done.
+- **What happened:** the public mirror at `github.com/waynestate/wayne-ui` now
+  exists with a `v2.0.0` tag, which is what D-012 was about, and submitting it
+  to Packagist was refused: "The vendor name waynestate was already claimed by
+  someone else on Packagist.org."
+- **Why:** Packagist vendor namespaces belong to whoever submitted the first
+  package in them, and membership of the GitHub organization does not carry
+  across. `ck7939` is a maintainer of no `waynestate/*` package there, so cannot
+  add one.
+- **The fix, which is one action by one person:** any existing maintainer adds
+  `ck7939` as a maintainer on any `waynestate/*` package. That is sufficient;
+  it does not have to be a package anybody here works on. New packages in the
+  namespace can be submitted from then on.
+- **Who can do it:** `nickdenardis`, `chrispelzer` or `anthonywayne`, the three
+  maintainers listed on the existing packages. The first two are also the npm
+  publishers for the same organization, so they are already the people who hold
+  this ground.
+- **Then:** resubmit `https://github.com/waynestate/wayne-ui` at
+  `packagist.org/packages/submit`, and take the GitHub hook it offers, or
+  Packagist will never notice a tag after `v2.0.0`.

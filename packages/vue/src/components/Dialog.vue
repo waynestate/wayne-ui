@@ -9,7 +9,7 @@
  * It also returns focus to whatever opened it, so a keyboard user is not
  * dropped at the top of the document.
  *
- * What is left for us is the labelling: `aria-labelledby` pointing at the
+ * What is left for us is the labeling: `aria-labelledby` pointing at the
  * heading, so the dialog announces what it is rather than "dialog".
  *
  * `dismissible: false` cancels the Escape key: appropriate only when closing

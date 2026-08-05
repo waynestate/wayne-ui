@@ -39,11 +39,11 @@ const TEMPLATES = [
       ['Width', 'Full bleed'],
       ['Stylesheet', 'wayne-ui.css'],
       ['Search', 'Inline in the bar, collapsing to a row below 768px'],
-      ['Footer', 'Warrior Strong, drawn as a CSS mask so it takes the theme colour'],
+      ['Footer', 'Warrior Strong, drawn as a CSS mask so it takes the theme color'],
     ],
     notes: [
       'The bar went from about 140 pixels of chrome to 89 by dropping a marketing masthead an internal tool has no use for. The shield establishes Wayne State, the application name establishes the tool, and the rest of the bar belongs to the tool.',
-      'The environment ribbon is text, not a maroon navigation bar. 1.x signalled staging by recolouring the whole bar, which is information by colour alone.',
+      'The environment ribbon is text, not a maroon navigation bar. 1.x signaled staging by recoloring the whole bar, which is information by color alone.',
     ],
   },
   {

@@ -109,9 +109,9 @@ exists to avoid.
 
 | File | What it is | Size |
 | --- | --- | --- |
-| `wayne-ui.css` | Tokens, base, components and the WSU chrome | about 86 kB |
-| `wayne-ui-theme.js` | Theme switching, the drawer, and the sprite injector. No dependencies | about 14 kB |
-| `icons.svg` | Lucide sprite, subset to what the components use | about 11 kB |
+| `wayne-ui.css` | Tokens, base, components and the WSU chrome | about 164 kB |
+| `wayne-ui-theme.js` | Theme switching, the drawer, and the sprite injector. No dependencies | about 58 kB |
+| `icons.svg` | Lucide sprite, subset to what the components use | about 14 kB |
 | `fonts/` | Self-hosted Lato and the metric-matched fallback | |
 | `marks/` | The shield, the wordmark and Warrior Strong | |
 
@@ -264,11 +264,39 @@ layout.
       </nav>
 
       <div class="wsu-app-bar__end">
+        <label class="wsu-sr-only" for="app-search">Search courses and students</label>
+        <form class="wsu-app-bar__search" role="search" action="#" method="get">
+          <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-search"/></svg>
+          <input class="wsu-app-bar__search-field" id="app-search" name="q" type="search"
+                 placeholder="Search courses, students, sections"
+                 aria-describedby="app-search-hint" data-wsu-search-hotkey>
+          <span class="wsu-sr-only" id="app-search-hint">Press Command or Control plus K to search</span>
+          <kbd class="wsu-app-bar__search-hint" aria-hidden="true">&#8984;K</kbd>
+        </form>
+
+        <button class="wsu-btn wsu-btn--icon wsu-app-bar__toggle wsu-app-bar__search-toggle"
+                type="button" data-wsu-search-toggle="app-search-row">
+          <span class="wsu-sr-only">Search this application</span>
+          <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-search"/></svg>
+        </button>
+
         <button class="wsu-btn wsu-btn--icon wsu-app-bar__toggle" type="button" data-wsu-theme-toggle>
           <svg class="wsu-icon" aria-hidden="true" data-wsu-theme-icon="light"><use href="assets/wayne-ui/icons.svg#wsu-moon"/></svg>
           <svg class="wsu-icon" aria-hidden="true" data-wsu-theme-icon="dark" hidden><use href="assets/wayne-ui/icons.svg#wsu-sun"/></svg>
         </button>
       </div>
+    </div>
+
+    <!-- Revealed by the search toggle below the medium breakpoint, where
+         the search field above has no room left next to the logo and the
+         drawer trigger. -->
+    <div class="wsu-app-bar__search-row" id="app-search-row" hidden>
+      <label class="wsu-sr-only" for="app-search-narrow">Search courses and students</label>
+      <form class="wsu-app-bar__search" role="search" action="#" method="get">
+        <svg class="wsu-icon" aria-hidden="true"><use href="assets/wayne-ui/icons.svg#wsu-search"/></svg>
+        <input class="wsu-app-bar__search-field" id="app-search-narrow" name="q" type="search"
+               placeholder="Search courses, students, sections">
+      </form>
     </div>
   </header>
 
@@ -324,7 +352,7 @@ layout.
         <li><a href="https://wayne.edu/">wayne.edu</a></li>
         <li><a href="https://tech.wayne.edu/">Help Desk</a></li>
         <li><a href="https://wayne.edu/accessibility/">Accessibility</a></li>
-        <li><a href="https://wayne.edu/privacy/">Privacy</a></li>
+        <li><a href="https://wayne.edu/policies">Privacy and University Policies</a></li>
       </ul>
       <p class="wsu-footer__meta">&copy; 2026 Wayne State University</p>
     </div>
@@ -335,7 +363,7 @@ layout.
 </html>
 ```
 
-Five things in there are not decoration:
+Six things in there are not decoration:
 
 - The skip link is the first element in `<body>`. One that comes after the
   navigation it exists to skip is decoration.
@@ -353,13 +381,18 @@ Five things in there are not decoration:
   below 768px, and the drawer is the only place left on the page to reach it
   at that width. Leave the repeat out and the primary navigation is simply
   gone for anyone on a narrow screen, not folded into a smaller menu.
+- The search field in `.wsu-app-bar__end` is repeated in
+  `#app-search-row`, `hidden` until `data-wsu-search-toggle` reveals it. The
+  stylesheet drops the first copy at the same width it drops `.wsu-app-bar__nav`,
+  so the toggle is what keeps search reachable on a narrow screen rather than
+  simply gone with it.
 
 ## 5. What the module does
 
 `wayne-ui-theme.js` is an ES module with no dependencies. Alongside the icon
 sprite handling above, it wires these data attributes:
 
-| Attribute | On | Behaviour |
+| Attribute | On | Behavior |
 | --- | --- | --- |
 | `data-wsu-theme-toggle` | a button | Switches theme and stores the choice |
 | `data-wsu-theme-icon` | an svg inside it | `light` or `dark`. The other one is hidden |
@@ -381,7 +414,7 @@ also closes itself if the viewport crosses 768px while it is still open,
 because above that width the sidebar docks and the button that would have
 closed it is gone, and it holds the page behind it still while it is open, so
 a wheel over the backdrop cannot scroll the content the user is about to
-return to. None of that is optional behaviour you can leave out, which is why
+return to. None of that is optional behavior you can leave out, which is why
 it is in the module rather than in your page.
 
 If the sprite ever needs to live somewhere other than next to
@@ -425,7 +458,7 @@ stylesheet.
 - Narrow the window to 320px. The page itself must not scroll sideways. Tables
   scroll inside their own box, which is allowed.
 - Zoom to 400%. Same test.
-- Switch to dark and read it again. Most of the colour defects found in this
+- Switch to dark and read it again. Most of the color defects found in this
   system were only visible in one theme.
 - Turn the stylesheet off. The page should still be readable in document order,
   because the order in the DOM is the reading order.

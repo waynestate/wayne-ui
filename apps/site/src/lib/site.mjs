@@ -120,7 +120,7 @@ export const FOOTER_LINKS = [
   { label: 'Repository', href: REPO },
   { label: 'wayne.edu', href: 'https://wayne.edu/' },
   { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
-  { label: 'Privacy', href: 'https://wayne.edu/privacy/' },
+  { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },
 ]
 
 /** Marks the bar item for the page being viewed. Compared as a path prefix. */

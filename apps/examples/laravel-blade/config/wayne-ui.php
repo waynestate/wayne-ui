@@ -95,7 +95,7 @@ return [
 
     /*
     | The ribbon says which environment this is in words. 1.x said it by turning
-    | the whole bar maroon, which is information by colour alone: someone who
+    | the whole bar maroon, which is information by color alone: someone who
     | cannot tell the two greens apart has no way to know whether the student
     | record on screen is real.
     */

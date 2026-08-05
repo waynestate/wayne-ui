@@ -7,9 +7,9 @@
  * below its own declaration the data loader throws and there is no page to
  * publish.
  *
- * The sample cell shows the two colours as they actually combine. It is there so
+ * The sample cell shows the two colors as they actually combine. It is there so
  * a reader can see the pairing, not so they can judge it: the number beside it
- * is the judgement.
+ * is the judgment.
  */
 import { computed, ref } from 'vue'
 
@@ -74,7 +74,7 @@ const short = (key) => key.replace(/^semantic\.(light|dark)\./, '')
             </td>
             <td>
               <!-- The word carries the result. The tick is decoration and the
-                   colour is a third cue, never the only one. -->
+                   color is a third cue, never the only one. -->
               <span class="wsu-result">
                 <span aria-hidden="true">{{ pair.passes ? '✓' : '✗' }}</span>
                 {{ pair.passes ? 'Meets' : 'Fails' }}

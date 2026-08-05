@@ -71,7 +71,7 @@ const href = computed(() => {
  * close to black: unreadable on --wsu-docs-bar. --wsu-docs-bar-muted is the
  * bar's own 5.92:1 default, matching .VPNavBarMenuLink, and hover moves to
  * --wsu-docs-bar-text for the same reason the active nav item does: the
- * default theme's hover colour is --vp-c-brand-1, which on the bar is the
+ * default theme's hover color is --vp-c-brand-1, which on the bar is the
  * green the bar is made of.
  */
 .wsu-showcase-link--bar {
@@ -94,7 +94,7 @@ const href = computed(() => {
 }
 
 /* The screen variant renders inside VPNavScreen, which custom.css leaves on
-   the page's own colours rather than the bar's, so --vp-c-text-1 is the
+   the page's own colors rather than the bar's, so --vp-c-text-1 is the
    right token here, the same one VPNavScreenMenuLink uses unmodified. */
 .wsu-showcase-link--screen {
   display: block;

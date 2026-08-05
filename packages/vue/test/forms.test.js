@@ -2,7 +2,7 @@
  * The form set.
  *
  * Two things are being proved here. First, that a field never signals an error
- * with colour alone: there is always a message in text, an icon, and
+ * with color alone: there is always a message in text, an icon, and
  * `aria-invalid` wired to the control (1.4.1, 3.3.1). Second, that all three
  * shapes Laravel hands a front end are understood, because a form that
  * understands only one shows nothing at all for the other two.

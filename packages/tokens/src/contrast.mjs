@@ -22,7 +22,7 @@ export function parseHex(hex) {
       : value.slice(0, 6)
 
   if (!/^[0-9a-fA-F]{6}$/.test(full)) {
-    throw new Error(`Not a hex colour: ${hex}`)
+    throw new Error(`Not a hex color: ${hex}`)
   }
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16))
 }

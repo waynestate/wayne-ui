@@ -49,7 +49,7 @@ const sidebar = [
       { label: 'The bar', href: '#bar' },
       { label: 'The matrix', href: '#matrix' },
       { label: 'What runs', href: '#suites' },
-      { label: 'Colour', href: '#colour' },
+      { label: 'Color', href: '#color' },
       { label: 'Decisions made for you', href: '#decisions' },
       { label: 'Where it stops short', href: '#limits' },
       { label: 'Reporting a defect', href: '#reporting' },
@@ -79,14 +79,7 @@ const sidebar = [
     <PageHeader
       title="Accessibility"
       subtitle="What is gated, with the numbers and the commands that produce them"
-    >
-      <template #actions>
-        <Button variant="outline" as="a" :href="`${DOCS}/vpat`">
-          Conformance report
-          <Icon name="external-link" />
-        </Button>
-      </template>
-    </PageHeader>
+    />
 
     <!-- ======================================================= the bar -->
     <section id="bar">
@@ -99,7 +92,7 @@ const sidebar = [
 
       <div class="site-grid" style="margin-block-start: var(--wsu-space-8)">
         <Stat label="Browser tests in the gate" :value="MATRIX.total" />
-        <Stat label="Colour pairings measured" :value="tokens.counts.pairs" />
+        <Stat label="Color pairings measured" :value="tokens.counts.pairs" />
         <Stat label="Lighthouse accessibility, required" :value="LIGHTHOUSE.required" />
         <Stat label="Jobs allowed to fail" value="0" />
       </div>
@@ -203,9 +196,9 @@ const sidebar = [
       </div>
     </section>
 
-    <!-- ===================================================== the colour -->
-    <section id="colour" class="site-section">
-      <h2>Colour</h2>
+    <!-- ===================================================== the color -->
+    <section id="color" class="site-section">
+      <h2>Color</h2>
       <p class="site-section__lede">
         {{ tokens.counts.pairs }} pairings, {{ tokens.counts.light }} light and
         {{ tokens.counts.dark }} dark. {{ tokens.counts.aaa }} of them are held to 7:1, which is
@@ -239,9 +232,9 @@ const sidebar = [
 
       <Alert variant="info" title="The declaration is the specification" style="margin-block-start: var(--wsu-space-6)">
         Each requirement lives on the token, not in a test file. A hand-written test has one
-        failure mode that matters: a colour added later, with no assertion written for it, passes
+        failure mode that matters: a color added later, with no assertion written for it, passes
         because nothing looks for it. Here the build emits the declarations and the tests read
-        them back, so an undeclared colour is visible as an omission rather than as a pass.
+        them back, so an undeclared color is visible as an omission rather than as a pass.
         <span style="display: block; margin-block-start: var(--wsu-space-3)">
           <Button variant="outline" as="a" href="/tokens/#contrast">
             Every pairing, measured
@@ -287,16 +280,11 @@ const sidebar = [
       <h2>Reporting a defect</h2>
       <p class="site-section__lede">
         An accessibility defect in WayneUI is a defect in every application using it, so it is
-        worth reporting even if you have worked around it locally. Reports are acknowledged
-        within five working days.
+        worth reporting even if you have worked around it locally.
       </p>
       <div class="site-row">
         <Button variant="primary" as="a" :href="`${DOCS}/accessibility`">
           The full statement
-          <Icon name="external-link" />
-        </Button>
-        <Button variant="outline" as="a" :href="`${DOCS}/vpat`">
-          Conformance report
           <Icon name="external-link" />
         </Button>
       </div>

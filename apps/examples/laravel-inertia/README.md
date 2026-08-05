@@ -147,7 +147,7 @@ is exactly the drift the middleware exists to prevent. A collapsed sidebar group
 whose child is current reads as current too, otherwise the open section gives no
 indication of where you are.
 
-**The environment is words, not colour.** 1.x signalled a non-production
+**The environment is words, not color.** 1.x signaled a non-production
 environment by turning the whole navigation bar maroon. Anyone who cannot tell
 the two greens apart had no way to know whether the record on screen was real.
 

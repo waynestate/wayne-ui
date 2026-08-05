@@ -4,7 +4,7 @@
  * Two things: the axe matcher, and a document that axe can actually reason
  * about. axe evaluates a live tree, so every component under test is mounted
  * into the real document rather than into a detached fragment — a detached node
- * has no computed roles, no landmark context and no duplicate-id neighbours,
+ * has no computed roles, no landmark context and no duplicate-id neighbors,
  * which is most of what we want checked.
  */
 import { expect, afterEach } from 'vitest'
@@ -25,7 +25,7 @@ expect.extend(matchers)
 config.global.stubs = { transition: false, 'transition-group': false }
 
 /**
- * jsdom gaps, not component behaviour.
+ * jsdom gaps, not component behavior.
  *
  * jsdom implements neither matchMedia nor ResizeObserver, and the shared
  * runtime uses both — matchMedia to collapse the narrow-viewport search row
@@ -36,7 +36,7 @@ config.global.stubs = { transition: false, 'transition-group': false }
  *
  * `matches: false` everywhere means the stubs describe a narrow viewport, which
  * is the state where the drawer and the collapsed search row are live — the
- * more interesting half of the responsive behaviour to have under test.
+ * more interesting half of the responsive behavior to have under test.
  */
 if (typeof globalThis.matchMedia !== 'function') {
   globalThis.matchMedia = (media) => ({

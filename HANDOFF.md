@@ -59,7 +59,7 @@ renamed, not deleted. Do not reintroduce its reasoning.
 
 ### Not done
 
-Prose and tests across the repo still assert the old behaviour. These files
+Prose and tests across the repo still assert the old behavior. These files
 still match `shared surface|preference about the OS|never consults|defaults to light`:
 
     php/standalone/wayne-ui.php
@@ -99,7 +99,7 @@ This regressed silently because nothing tested it. Missing cases, for
   choice is stored does not.
 
 A test that asserts anything about a corrupt stored value must set the emulated
-colour scheme explicitly, or it passes or fails depending on the machine.
+color scheme explicitly, or it passes or fails depending on the machine.
 
 ### Four agents to launch, scoped to disjoint files
 
@@ -143,7 +143,7 @@ Separate from the theme reversal, all uncommitted:
   `TASKS.md` still describes this as open; it is not.
 - **Em dashes cleared from `packages/tokens/src/*.json`.** Those strings are
   published verbatim on the generated tokens page. While there, the
-  `chrome.mark` description was corrected: Warrior Strong ships as two coloured
+  `chrome.mark` description was corrected: Warrior Strong ships as two colored
   SVGs swapped by theme, not as a CSS mask.
 - **`apps/site/public` and `apps/site/src/generated` untracked.** They are build
   output and `apps/site/.gitignore` already excluded them; 30 files had been

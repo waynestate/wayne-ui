@@ -3,7 +3,7 @@
  * A loading placeholder.
  *
  * The shape itself is `aria-hidden`: a screen reader has nothing useful to say
- * about a grey rectangle, and announcing one per placeholder turns a loading
+ * about a gray rectangle, and announcing one per placeholder turns a loading
  * table into forty announcements. The status is carried once, politely, by a
  * visually hidden live region beside it, which is the whole reason this is a
  * component rather than a div with a class.

@@ -9,7 +9,7 @@
 
 WayneUI holds body copy to 7:1 and the rest of the system to WCAG 2.2 AA as a
 floor. Enforcing that in a hand-written test file has one failure mode that
-matters: a colour added later, with no assertion written for it, passes because
+matters: a color added later, with no assertion written for it, passes because
 nothing looks for it. The gate reports green and the pairing was never checked.
 
 ## Decision
@@ -39,7 +39,7 @@ slightly wrong. Ratios round down, so 4.4999 never reads as 4.5.
 
 ## Consequences
 
-- Adding a colour and adding its contrast rule are the same edit, made in the
+- Adding a color and adding its contrast rule are the same edit, made in the
   same file, by the same person, at the same moment.
 - The docs site publishes the measured figures from the same manifest, so the
   numbers a reader sees are the numbers the token suite checked.
@@ -51,5 +51,5 @@ slightly wrong. Ratios round down, so 4.4999 never reads as 4.5.
 ## Alternatives considered
 
 Asserting the ratios in a separate test file was rejected for the reason in the
-context above: a colour with no assertion escapes silently, and the assertion
+context above: a color with no assertion escapes silently, and the assertion
 lives far enough from the value that the two drift.

@@ -137,9 +137,23 @@
 </script>
 @endverbatim
 
-@unless ($wsuVite)
+{{--
+    Loaded unconditionally, Vite or not. The theme runtime is what makes the
+    toggle, the drawer and the error summary's autofocus work, and it is
+    published to public/vendor/wayne-ui (or pointed at a CDN via
+    'wayne-ui.assets.theme_js') independently of whatever bundles the
+    application's own JavaScript, the same way 'css' and 'icons' above already
+    resolve independently of the Vite strategy.
+
+    This used to be @unless ($wsuVite), on the assumption that a Vite-enabled
+    application would import the runtime itself, the way the Inertia guide's
+    Vue plugin does. Nothing did: wayne-ui:install never touches
+    resources/js/app.js, and the Blade guide never told a reader to add the
+    import by hand. The result was a Blade-plus-Vite application, which is what
+    `laravel new` produces by default, silently getting no WayneUI JavaScript
+    at all. See qa/claims/install-laravel-blade.md.
+--}}
 <script type="module" src="{{ \WSU\WayneUi\Support\Asset::url('theme_js') }}"></script>
-@endunless
 
 {{ $head ?? '' }}
 </head>
