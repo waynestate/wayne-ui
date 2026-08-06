@@ -189,6 +189,34 @@ const SPRITE_ID = 'wsu-icon-sprite'
 let spriteInjection = null
 
 /**
+ * URLs already warned about, so a page with thirty-two icons and one missing
+ * sprite gets one line in the console rather than thirty-two: every failed
+ * call to injectSprite() re-fetches the same URL (see the comment above it),
+ * and without this a single missing file would warn once per icon that
+ * happens to trigger a retry.
+ */
+const warnedSpriteUrls = new Set()
+
+/**
+ * Every icon on the page renders at the right size and completely empty when
+ * the sprite fails to load, because a <use> pointing at nothing is not a
+ * broken image the browser draws an icon for, it is an empty one, and the
+ * browser's own 404 in the console names the request, not what depended on
+ * it. Read cold, that symptom looks like a stylesheet bug, and it sends
+ * whoever is debugging it looking in the wrong file. Warning once, by name,
+ * the moment the fetch is known to have failed, is the whole fix: not a
+ * visible fallback, which would be its own thing to design and maintain, and
+ * not silence, which is the actual defect.
+ */
+function warnSpriteFailed(url) {
+  if (warnedSpriteUrls.has(url)) return
+  warnedSpriteUrls.add(url)
+  console.warn(
+    `[WayneUI] The icon sprite at ${url} could not be loaded. Every <Icon> on this page will render empty until it does.`,
+  )
+}
+
+/**
  * Fetch the sprite once and inject its <symbol> elements into the document.
  *
  * Idempotent on success, not merely on having been attempted: a failed try
@@ -229,7 +257,15 @@ function injectSprite() {
       document.body.append(document.importNode(root, true))
       return true
     })
-    .catch(() => false)
+    .catch(() => {
+      // Every rejection above (a network error, a CORS block, or a non-ok
+      // response) lands here, because none of them says which URL was
+      // expected to a reader who only sees the browser's own 404. This is
+      // that URL, and the only place it is still known once fetch() has
+      // failed.
+      warnSpriteFailed(url)
+      return false
+    })
     .finally(() => {
       spriteInjection = null
     })
@@ -573,19 +609,25 @@ function initDrawers(root = document) {
  *
  * The three non-Vue paths (`form/error-summary.blade.php`, the raw-PHP
  * equivalent, and the static-html example) render `.wsu-error-summary` only
- * when a submission actually failed, already carrying `role="alert"` and
- * `tabindex="-1"`; see that component's own doc comment, which has said "the
- * controller focuses it" since it was written. Nothing ever did: this is
- * that focus call.
+ * when a submission actually failed, carrying `tabindex="-1"`; see that
+ * component's own doc comment, which has said "the controller focuses it"
+ * since it was written. Nothing ever did: this is that focus call.
+ *
+ * They no longer carry `role="alert"` by default, and that is the point. An
+ * element that is both announced as an alert and focused is announced twice,
+ * which is the double announcement `ErrorSummary.vue` was written to avoid and
+ * these three paths did anyway. `autofocus: false` on the Blade and raw-PHP
+ * components restores `role="alert"` for a page that would rather not move
+ * focus, and sets `data-wsu-error-summary="component"` with it, so exactly one
+ * of the two mechanisms is ever in play.
  *
  * Unlike ErrorSummary.vue, there is no "was this a resubmission with the
  * exact same errors as last time" to track here, because every appearance on
  * these three paths is a full page load. A resubmission that fails with the
  * same fields wrong is not a re-render of an element already sitting in the
  * DOM, it is a brand new document with a brand new `.wsu-error-summary` in
- * it, `role="alert"` and all, so it is announced on arrival exactly the way
- * the first failure was, with nothing extra to build for the repeat case
- * Vue has to handle explicitly.
+ * it, focused on arrival exactly the way the first failure was, with nothing
+ * extra to build for the repeat case Vue has to handle explicitly.
  *
  * Guarded so calling init() again on the same document, the way a Vue island
  * mounting into an already-wired page does, does not pull focus back to the

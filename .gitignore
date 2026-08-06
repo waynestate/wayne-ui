@@ -33,10 +33,11 @@ blob-report/
 CONVENTIONS.md
 scripts/check-copy.mjs
 
-# Working notes on defects found by operating the system.
+# Working notes on defects found by operating the system. This carries what was
+# measured on the way, rather than what the project owes.
 FINDINGS.md
 
-# Editor tooling. It configures a tool, not the design system.
+# Editor and tool configuration. These configure a tool, not the design system.
 .codex/
 
 # Lighthouse writes its reports here on every `pnpm test:lighthouse`. The scores

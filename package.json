@@ -1,6 +1,6 @@
 {
   "name": "wayne-ui",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "private": true,
   "description": "Wayne State University design system. Brand tokens, CSS, Vue components and Laravel/PHP integrations.",
   "license": "MIT",
@@ -21,9 +21,10 @@
     "lint": "eslint . && stylelint \"packages/**/*.css\"",
     "format": "prettier --write .",
     "dev": "pnpm --filter @waynestate/wayne-ui-docs dev",
-    "verify": "pnpm check:contract && pnpm lint && pnpm build && pnpm check:assets && pnpm test && pnpm test:php && pnpm test:examples:php && pnpm test:a11y && pnpm test:showcase && pnpm test:visual && pnpm test:lighthouse && pnpm test:docs",
+    "verify": "pnpm check:contract && pnpm lint && pnpm build && pnpm check:assets && pnpm check:docs && pnpm test && pnpm test:php && pnpm test:examples:php && pnpm test:a11y && pnpm test:showcase && pnpm test:visual && pnpm test:lighthouse && pnpm test:docs",
     "check:contract": "node scripts/extract-contract.mjs --check",
     "check:assets": "node scripts/sync-example-assets.mjs --check",
+    "check:docs": "node scripts/check-docs-coverage.mjs",
     "sync:assets": "node scripts/sync-example-assets.mjs",
     "browsers": "pnpm --filter @waynestate/wayne-ui-a11y browsers"
   },

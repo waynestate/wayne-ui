@@ -20,8 +20,18 @@
 import { Footer } from '@waynestate/wayne-ui-vue'
 
 defineProps({
-  /** Warrior Strong, or your unit's lockup. */
-  mark: { type: String, default: '/assets/wayne-ui/marks/warrior-strong.svg' },
+  /**
+   * `true` (default) shows the standard Warrior Strong mark. `false` hides it.
+   * A URL overrides it with your unit's own lockup.
+   *
+   * Do not pass the standard mark's own URL here to get the standard mark. This
+   * defaulted to '/assets/wayne-ui/marks/warrior-strong.svg' until 2.0.5, and a
+   * string makes Footer render a literal <img> pinned to that one file, while
+   * `true` renders a role="img" element whose background swaps with the theme.
+   * Every consumer taking the default therefore got a light-theme mark that
+   * stayed light on a dark footer: measured at 2.05:1 against a required 4.5:1.
+   */
+  mark: { type: [Boolean, String], default: true },
   markAlt: { type: String, default: 'Warrior Strong' },
   /** `[{ label, href }]`. */
   links: {

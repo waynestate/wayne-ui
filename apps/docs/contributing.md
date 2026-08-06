@@ -66,12 +66,24 @@ In order, because each step depends on the one before it:
 7. Tests, and both browser suites: `pnpm test:showcase` and `pnpm test:a11y`.
    They cover different pages and either can be green while the other is not.
 8. An entry in `apps/docs/.vitepress/data/components.mjs`, with the three code
-   samples and whatever a reader has to know that the markup does not say.
-   A component nobody can find is one nobody uses.
+   samples, every prop the component declares, and whatever a reader has to know
+   that the markup does not say. A component nobody can find is one nobody uses.
+9. `node scripts/check-docs-coverage.mjs`, which fails if a prop exists and no
+   row describes it, or if a documented signature disagrees with the source.
 
 This list stopped at seven for a while, and ten components were built against
 it before anyone noticed they were all undocumented. A step that is not written
 down does not happen, however obvious it seems.
+
+Step 9 exists because step 8 was written down and still did not happen. On the
+day it was added it found 24 props across 8 components with no row, and 6 raw
+PHP signatures printing fewer parameters than the function takes, most of them
+added long after somebody read that list and believed they had followed it. A
+step nobody can skip beats a step nobody means to skip.
+
+What it cannot do is tell you whether a row is true. It compares names and
+signatures, not meaning, so a prop documented as doing the opposite of what it
+does passes cleanly. That part is still on whoever operates the thing.
 
 Three mistakes have each been made more than once here, so they are worth
 naming rather than leaving to be rediscovered:

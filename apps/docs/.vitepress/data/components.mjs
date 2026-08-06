@@ -112,9 +112,23 @@ export const components = [
     props: {
       blade: [
         ['title', 'null', 'Sets the document title. Falls back to the breadcrumb trail, then the application name.'],
+        ['description', 'null', 'Sets meta name="description". Omitted from the head entirely when empty.'],
+        ['lang', "'en'", 'Sets lang on html (3.1.1).'],
         ['template', "config('wayne-ui.template')", '"internal" or "public". Selects the chrome, the stylesheet and the favicon together.'],
         ['layout', 'inferred', '"sidebar", "plain" or "centered". Inferred from whether a sidebar exists.'],
-        ['page-header', 'true', 'Set false to place your own h1 on a page that also pushes crumbs.'],
+        ['brand', 'null', "Passed to AppBar. Falls back to the application's own name."],
+        ['home', 'null', "Passed to AppBar. Falls back to config('wayne-ui.home')."],
+        ['nav', 'null', "Passed to AppBar and repeated in the sidebar drawer. Falls back to config('wayne-ui.nav')."],
+        ['sidebarItems', 'null', "Passed to Sidebar. Falls back to config('wayne-ui.sidebar.items')."],
+        ['sidebarLabel', 'null', "Passed to Sidebar. Falls back to config('wayne-ui.sidebar.label')."],
+        ['sidebarId', "'app-sidebar'", "Shared between the bar's drawer toggle and the sidebar itself."],
+        ['search', 'null', "Passed to AppBar. Falls back to config('wayne-ui.search.enabled')."],
+        ['user', 'null', 'Passed to AppBar. Falls back to the signed-in user, resolved from the auth guard.'],
+        ['themeToggle', 'null', 'Passed to AppBar. Falls back to true.'],
+        ['breadcrumbs', 'null', "Toggles the automatic breadcrumb trail. Falls back to config('wayne-ui.breadcrumbs')."],
+        ['pageHeader', 'true', 'Set false to place your own h1 on a page that also pushes crumbs.'],
+        ['heading', 'null', "Overrides the page header's heading, via the breadcrumb service."],
+        ['subheading', 'null', "Sets the page header's subheading, via the breadcrumb service."],
         ['main', "'main'", 'id of the main element. Must match the skip link target.'],
       ],
       vue: [
@@ -231,19 +245,194 @@ export const components = [
     },
     props: {
       blade: [
+        ['template', "config('wayne-ui.template')", '"internal" or "public". Drops the shield and divider on the public template, since the masthead above already carries one.'],
         ['brand', 'application name', 'The tool\'s name. Links to `home`.'],
+        ['home', "config('wayne-ui.home')", 'Where `brand` links to.'],
         ['nav', "config('wayne-ui.nav')", 'Array of items. `route` decides which is current, via WSU\\WayneUi\\Support\\Nav.'],
         ['search', "config('wayne-ui.search.enabled')", 'Application search, not wayne.edu search.'],
         ['user', 'the signed-in user', 'Resolved from the auth user using the attribute list in config.'],
-        ['theme-toggle', 'true', 'The light and dark switch.'],
+        ['themeToggle', 'true', 'The light and dark switch.'],
+        ['mark', '! public', 'Shows the university shield. Hidden by default on the public template, where the masthead above already carries one.'],
+        ['sidebar', "'app-sidebar' when sidebars are enabled", 'id of the Sidebar the menu button opens. Pass false or null to hide the button.'],
+        ['searchId', "'app-search'", 'id of the built-in search field, and of the row it toggles open on narrow widths.'],
       ],
       vue: [
         ['variant', "String, 'compact'", '"compact" for internal, "default" when a masthead sits above.'],
         ['title / titleHref', 'String', 'The application, not the university.'],
+        ['mark / markHref / markAlt', "String, '' / 'https://wayne.edu/' / 'Wayne State University'", 'University mark, shown only by the compact bar; elsewhere a masthead already carries one.'],
         ['nav / navLabel', "Array, [] / 'Primary'", '[{ label, href, current }].'],
         ['drawer', "String, 'app-sidebar'", 'id of the Sidebar the menu button opens. Empty hides the button.'],
         ['search / searchVariant', "Boolean, false / 'inline'", '"expandable" where a wayne.edu search box is already on the page.'],
+        ['searchQuery', "String, ''", "v-model:search-query for the bar's own search field."],
+        ['searchLabel', "String, 'Search this application'", "Accessible name for the bar's own search field."],
+        ['searchPlaceholder', "String, 'Search'", "Shown in the bar's own search field."],
+        ['searchAction', "String, ''", 'Form target for the built-in search; omit for a same-page search that emits search instead of navigating.'],
+        ['searchHint', "String, ''", 'Spoken description of the search field. Set it where a second search box on the page needs distinguishing.'],
+        ['themeToggle', 'Boolean, true', 'Set false to hide the light/dark switch, for a page that controls theme elsewhere.'],
         ['user', "String, ''", 'Shown as a static identity rather than a menu.'],
+      ],
+    },
+  },
+
+  {
+    slug: 'app-search',
+    name: 'AppSearch',
+    title: 'App search',
+    group: 'chrome',
+    contract: 'wsu-app-bar__search',
+    summary:
+      'Search inside the application, not wayne.edu. A real form role="search" rather than a bare input, so it lands in the search landmark and submits on Enter with no script.',
+    notes: [
+      'Two shapes. inline is a permanent field, used on the internal template where nothing else on the bar competes for the space. expandable rests as an icon and grows into a field, used on the public template, where the official masthead above already carries a wayne.edu search box: two full fields side by side, searching different things, is a confusing thing to put in front of someone.',
+      'The hint sentence, "Press Command or Control plus K to search", is read through aria-describedby rather than the visible kbd glyph, because a screen reader announces &#8984;K as loose letters or nothing at all. The glyph itself is aria-hidden and shown only on the inline field, which has room for it; the expandable field has none while collapsed.',
+      'The growth animation on the expandable variant and the Cmd/Ctrl+K shortcut both belong to wayne-ui-css/theme, wired off data-wsu-search-expand and data-wsu-search-hotkey. No path ships script of its own for this.',
+      'action left empty renders a same-page field: the Vue component emits submit instead of navigating. The Blade and static paths always need a real action, since neither has a script waiting to intercept the submit.',
+      'chrome.css hides the plain inline field below the 768px medium breakpoint, since at that width it would crowd out the application name. AppBar is what pairs it with a toggle button and a full-width row that unfolds beneath the bar, so nothing is lost; a bare inline field with neither, the way it would appear rendered on its own below that width, is a field that has simply disappeared.',
+    ],
+    a11y: [
+      'role="search" on a real form, so the field lands in the search landmark and Enter submits it without a keydown handler (1.3.1).',
+      'The shortcut requires a modifier, Command or Control plus K, never a bare letter: a bare key fires while someone dictating text by voice is in the middle of a different word (2.1.4).',
+      'On the expandable variant the trigger button carries the accessible name while the field does not exist yet; once expanded, a visually hidden label names the field on its own rather than depending on the trigger having ever been there.',
+    ],
+    preview: `<div style="display:grid;gap:1.5rem">
+  <section aria-label="Inline variant">
+  <header class="wsu-app-bar wsu-app-bar--compact">
+    <div class="wsu-app-bar__inner">
+      <div class="wsu-app-bar__end" style="margin-inline-start:0">
+        <label class="wsu-sr-only" for="p-app-search">Search courses and students</label>
+        <form class="wsu-app-bar__search" role="search" action="#" method="get">
+          <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-search"/></svg>
+          <input class="wsu-app-bar__search-field" id="p-app-search" name="q" type="search"
+                 placeholder="Search courses, students, sections" aria-describedby="p-app-search-hint" data-wsu-search-hotkey>
+          <span class="wsu-sr-only" id="p-app-search-hint">Press Command or Control plus K to search</span>
+          <kbd class="wsu-app-bar__search-hint" aria-hidden="true">&#8984;K</kbd>
+        </form>
+        <!--
+          The stylesheet hides the field above below the 768px breakpoint, so
+          this doc column, narrower than that, would show an empty bar without
+          the toggle and row the static template always pairs an inline field
+          with: a button that reveals a full-width search row beneath the bar.
+        -->
+        <button class="wsu-btn wsu-btn--icon wsu-app-bar__toggle wsu-app-bar__search-toggle"
+                type="button" data-wsu-search-toggle="p-app-search-row">
+          <span class="wsu-sr-only">Search courses and students</span>
+          <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-search"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="wsu-app-bar__search-row" id="p-app-search-row" hidden>
+      <label class="wsu-sr-only" for="p-app-search-narrow">Search courses and students</label>
+      <form class="wsu-app-bar__search" role="search" action="#" method="get">
+        <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-search"/></svg>
+        <input class="wsu-app-bar__search-field" id="p-app-search-narrow" name="q" type="search" placeholder="Search courses, students, sections">
+      </form>
+    </div>
+  </header>
+  </section>
+  <section aria-label="Expandable variant">
+  <header class="wsu-app-bar">
+    <div class="wsu-app-bar__inner">
+      <div class="wsu-app-bar__end" style="margin-inline-start:0">
+        <form class="wsu-app-bar__search wsu-app-bar__search--expandable" role="search" action="#" method="get" data-wsu-search-expand>
+          <button class="wsu-app-bar__search-trigger" type="button">
+            <span class="wsu-sr-only">Search the course catalog</span>
+            <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-search"/></svg>
+          </button>
+          <label class="wsu-sr-only" for="p-catalog-search">Search the course catalog</label>
+          <input class="wsu-app-bar__search-field" id="p-catalog-search" name="q" type="search" placeholder="Search courses and subjects">
+        </form>
+      </div>
+    </div>
+  </header>
+  </section>
+</div>`,
+    code: {
+      html: `<label class="wsu-sr-only" for="app-search">Search courses and students</label>
+<form class="wsu-app-bar__search" role="search" action="/search" method="get">
+  <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-search"/></svg>
+  <input class="wsu-app-bar__search-field" id="app-search" name="q" type="search"
+         placeholder="Search courses, students, sections"
+         aria-describedby="app-search-hint" data-wsu-search-hotkey>
+  <span class="wsu-sr-only" id="app-search-hint">Press Command or Control plus K to search</span>
+  <kbd class="wsu-app-bar__search-hint" aria-hidden="true">&#8984;K</kbd>
+</form>
+
+<!-- AppBar pairs the field above with this toggle and row, so the search is
+     not simply lost below the 768px breakpoint that hides the field itself. -->
+<button class="wsu-btn wsu-btn--icon wsu-app-bar__toggle wsu-app-bar__search-toggle"
+        type="button" data-wsu-search-toggle="app-search-row">
+  <span class="wsu-sr-only">Search courses and students</span>
+  <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-search"/></svg>
+</button>
+<div class="wsu-app-bar__search-row" id="app-search-row" hidden>
+  <label class="wsu-sr-only" for="app-search-narrow">Search courses and students</label>
+  <form class="wsu-app-bar__search" role="search" action="/search" method="get">
+    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-search"/></svg>
+    <input class="wsu-app-bar__search-field" id="app-search-narrow" name="q" type="search" placeholder="Search courses, students, sections">
+  </form>
+</div>
+
+<!-- Expandable, for a page whose masthead already carries a wayne.edu search box -->
+<form class="wsu-app-bar__search wsu-app-bar__search--expandable" role="search" action="/catalog/search" method="get" data-wsu-search-expand>
+  <button class="wsu-app-bar__search-trigger" type="button">
+    <span class="wsu-sr-only">Search the course catalog</span>
+    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-search"/></svg>
+  </button>
+  <label class="wsu-sr-only" for="catalog-search">Search the course catalog</label>
+  <input class="wsu-app-bar__search-field" id="catalog-search" name="q" type="search" placeholder="Search courses and subjects" data-wsu-search-hotkey>
+</form>`,
+      blade: `<x-wsu::app-search label="Search courses and students" placeholder="Search courses, students, sections"
+    action="/search" hotkey />
+
+{{-- Expandable, for the public template. hotkey defaults to true, same as
+     above, so Command or Control plus K still focuses the field once it is
+     open; there is just no visible kbd glyph to draw while it is collapsed. --}}
+<x-wsu::app-search variant="expandable" id="catalog-search"
+    label="Search the course catalog" placeholder="Search courses and subjects"
+    action="/catalog/search" />`,
+      vue: `<AppSearch
+  label="Search courses and students"
+  placeholder="Search courses, students, sections"
+  action="/search"
+  hotkey
+/>
+
+<!-- Expandable, for the public template. hotkey defaults to false here,
+     unlike the Blade path, so it is set explicitly to keep the two samples
+     in step: Command or Control plus K still focuses the field once open. -->
+<AppSearch
+  id="catalog-search"
+  label="Search the course catalog"
+  placeholder="Search courses and subjects"
+  action="/catalog/search"
+  expandable
+  hotkey
+/>`,
+    },
+    props: {
+      blade: [
+        ['variant', "'inline'", '"inline" or "expandable".'],
+        ['id', "'app-search'", 'id of the field, and the prefix for the hint id.'],
+        ['label', "config('wayne-ui.search.label')", 'Accessible name for the field, and for the trigger when expandable.'],
+        ['placeholder', "config('wayne-ui.search.placeholder')", 'Shown in the field.'],
+        ['action', "config('wayne-ui.search.action')", 'Omit for a same-page search with no navigation.'],
+        ['method', "config('wayne-ui.search.method')", 'Form method.'],
+        ['name', "config('wayne-ui.search.name')", "Query parameter name. 'q' matches the rest of the university's search endpoints."],
+        ['value', 'the current query string', 'Falls back to request()->query() for the field\'s own name.'],
+        ['hotkey', "config('wayne-ui.search.hotkey')", 'Advertises and enables Command or Control plus K.'],
+        ['hint', 'the shortcut sentence', 'Spoken description of the field, via aria-describedby. Defaults to the shortcut sentence when hotkey is set.'],
+      ],
+      vue: [
+        ['modelValue', "String, ''", 'v-model.'],
+        ['label', "String, 'Search this application'", 'Accessible name for the field, and for the trigger when expandable.'],
+        ['placeholder', "String, 'Search'", 'Shown in the field.'],
+        ['name', "String, 'q'", "Query parameter name. 'q' matches the rest of the university's search endpoints."],
+        ['method', "String, 'get'", 'Form method.'],
+        ['expandable', 'Boolean, false', 'Rests as an icon and grows into a field.'],
+        ['hotkey', 'Boolean, false', 'Advertises and enables Command or Control plus K (2.1.4).'],
+        ['hint', "String, ''", 'Spoken description of the field. Defaults to the shortcut sentence when hotkey is set; otherwise set it where the field needs distinguishing from another search box on the page.'],
+        ['id', "String, ''", 'id of the field. Generated when omitted; set it when something else on the page needs to reference the field directly.'],
+        ['action', "String, ''", 'Omit to emit submit instead of navigating.'],
       ],
     },
   },
@@ -338,6 +527,7 @@ export const components = [
         ['id', "'app-sidebar'", 'Must match the bar\'s drawer target.'],
         ['label', "config('wayne-ui.sidebar.label')", 'Names the landmark.'],
         ['items', "config('wayne-ui.sidebar.items')", 'Flat items, or groups with a heading. One level of nesting.'],
+        ['backdrop', 'true', 'Renders the drawer backdrop element. Set false where the page supplies its own.'],
         ['nav', "config('wayne-ui.nav')", 'AppBar\'s own items, repeated here for the widths at which the bar hides them.'],
         ['navLabel', "'Primary'", 'Names the repeated list. There is no heading to point aria-labelledby at.'],
       ],
@@ -348,6 +538,73 @@ export const components = [
         ['primaryNavLabel', "String, 'Primary'", 'Names the primary-nav slot\'s list.'],
         ['SidebarNav items', 'Array, []', '[{ label, href, icon, current, children }].'],
         ['SidebarNav linkAs', "String, 'a'", 'Inertia Link or RouterLink.'],
+      ],
+    },
+  },
+
+  {
+    slug: 'sidebar-nav',
+    name: 'SidebarNav',
+    title: 'Sidebar nav',
+    group: 'chrome',
+    summary: 'The links inside a Sidebar: one heading\'s worth, or several, with one level of nesting.',
+    notes: [
+      'Each list is associated with its heading through aria-labelledby rather than aria-label, so the group\'s name is a real, visible element as well as an accessibility-tree fact: a sighted screen-magnifier user gets the same grouping everyone else does. 1.x rendered the heading as a plain li inside the list, which made the heading itself sound like a menu item.',
+      'The current page is aria-current="page", and the stylesheet keys its highlight off that attribute rather than a class. 1.x emitted class="active" and nothing else, so the current section was conveyed by color alone; styling off the accessible state means the visible and announced facts cannot drift apart.',
+      'items accepts a flat list for one heading, or a list of { heading, items } groups for several, decided by whether any entry carries a heading rather than by a separate prop the caller has to remember to set. HandleWayneUi hands an Inertia layout the whole sidebar this way, in the single config(\'wayne-ui.sidebar.items\') value, and the Inertia guide\'s own layout renders that whole prop through one SidebarNav rather than a loop.',
+      'One level of nesting only, under children or items, config\'s own name for the same thing. The stylesheet only styles wsu-sidebar__sublist one level deep, and a sidebar that needs a third level is one that needs rethinking rather than more CSS.',
+    ],
+    a11y: [
+      'The group heading is a real element referenced by aria-labelledby on the list, never a string passed to aria-label, so the name is visible as well as announced (1.3.1).',
+      'aria-current="page" on the current link, styled off that attribute rather than a class, so the highlighted item and the announced one are the same fact (4.1.2).',
+      'linkAs on the Vue path accepts an Inertia Link or a RouterLink, so client-side navigation keeps working without this component taking a dependency on either router.',
+    ],
+    preview: `<div>
+  <p class="wsu-sidebar__heading" id="p-sn-registration">Registration</p>
+  <ul class="wsu-sidebar__list" aria-labelledby="p-sn-registration">
+    <li><a class="wsu-sidebar__link" href="#" aria-current="page">
+      <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-clipboard-list"/></svg>
+      Select courses</a></li>
+    <li><a class="wsu-sidebar__link" href="#">
+      <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-calendar"/></svg>
+      My schedule</a></li>
+  </ul>
+</div>`,
+    code: {
+      html: `<div>
+  <p class="wsu-sidebar__heading" id="nav-registration">Registration</p>
+  <ul class="wsu-sidebar__list" aria-labelledby="nav-registration">
+    <li><a class="wsu-sidebar__link" href="/courses" aria-current="page">
+      <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-clipboard-list"/></svg>
+      Select courses</a></li>
+    <li><a class="wsu-sidebar__link" href="/schedule">
+      <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-calendar"/></svg>
+      My schedule</a></li>
+  </ul>
+</div>`,
+      blade: `<x-wsu::sidebar-nav :items="[
+    ['heading' => 'Registration', 'items' => [
+        ['label' => 'Select courses', 'url' => '/courses', 'route' => 'courses.*', 'icon' => 'clipboard-list'],
+        ['label' => 'My schedule', 'url' => '/schedule', 'route' => 'schedule.*', 'icon' => 'calendar'],
+    ]],
+]" />`,
+      vue: `<SidebarNav
+  heading="Registration"
+  :items="[
+    { label: 'Select courses', href: '/courses', icon: 'clipboard-list', current: true },
+    { label: 'My schedule', href: '/schedule', icon: 'calendar' },
+  ]"
+/>`,
+    },
+    props: {
+      blade: [
+        ['items', '[]', 'Flat [{ label, url, route, icon }], or grouped [{ heading, items }]. Renders nothing when empty.'],
+        ['level', '0', 'Set by the component itself when it recurses into a sublist; not normally passed by hand.'],
+      ],
+      vue: [
+        ['heading', "String, ''", 'Ignored when items is already grouped.'],
+        ['items', 'Array, []', '[{ label, href, icon, current, children }] for one heading, or [{ heading, items }] for several.'],
+        ['linkAs', "String, 'a'", 'Inertia Link or RouterLink.'],
       ],
     },
   },
@@ -630,11 +887,323 @@ Breadcrumbs::pushAsHeading('Select courses');
 />`,
     },
     props: {
-      blade: [['links', "config('wayne-ui.footer.links')", 'Array of label and url.'], ['copyright', 'current year', 'Overrides the generated line.']],
+      blade: [
+        ['links', "config('wayne-ui.footer.links')", 'Array of label and url.'],
+        ['copyright', 'current year', 'Overrides the generated line.'],
+        ['mark', 'true', 'Shows the themed Warrior Strong mark. Set false to hide it.'],
+      ],
       vue: [
         ['links', 'Array, []', '[{ label, href }].'],
         ['mark / markAlt', "Boolean|String, true", 'true shows the Warrior Strong mark, false hides it, a URL overrides it with a unit lockup.'],
         ['meta', "String, ''", 'Falls back to a copyright line for the current year.'],
+      ],
+    },
+  },
+
+  {
+    slug: 'masthead',
+    name: 'Masthead',
+    title: 'Masthead',
+    group: 'chrome',
+    contract: 'wsu-masthead',
+    summary:
+      'WayneUI\'s own university masthead: a wordmark, a couple of utility links and an optional wayne.edu search box, styled on the design system\'s own tokens rather than the official chrome.',
+    notes: [
+      'Renders a div, not a header. AppBar is the page\'s one banner landmark, and two banners on a page is a landmark violation as well as a confusing thing to navigate by. This carries role="region" and aria-label="University" instead, the ARIA landmark built for a section worth naming and jumping to that is not the page\'s navigation, banner, search or main.',
+      'Green in both themes: it is the university\'s signature rather than the application\'s furniture, and the wordmark it carries by default is the reverse file, drawn for a green background, which is why this is the one wordmark this system never swaps for a light and dark pair.',
+      'The lightweight alternative to the official chrome. Use OfficialHeader where the page is publicly reachable and must carry the real wayne.edu markup; use this where a page wants the university lockup, a sign-in page, say, without the full official header. On the Blade path the two are one component: masthead\'s own variant prop chooses between them, and variant="official" is the default.',
+      'The raw PHP path has a native rendering too: `wsu_masthead([\'variant\' => \'native\'])` renders the same wsu-masthead markup shown here. Any other value, including omitting variant, still returns the vendored official-header.html fragment.',
+      'The two components\' native search buttons carry different Button variants: wsu-btn--icon on the Vue path, wsu-btn--ghost on the Blade path. Both render a properly labeled, icon-only submit button; only the outline differs.',
+      'The search field and its submit button are one seated control: the wrapper owns the border and the focus ring, and draws the ring on :focus-within, because that is the control a sighted user perceives, not the input alone.',
+    ],
+    a11y: [
+      'role="region" with aria-label="University" (4.1.2): a wordmark linking home is not itself a navigation menu, so nav would overclaim, and a plain div carries no landmark at all, which would leave its own links outside every landmark on the page.',
+      'The search field carries a visually hidden label, since its placeholder, "Search", disappears on focus and cannot be the field\'s only name (1.3.1, 3.3.2).',
+      'The wordmark is a real img with alt text when a URL is supplied, or the fallback text run when it is not, never a background image with nothing in the accessibility tree (1.1.1).',
+    ],
+    preview: `<div class="wsu-masthead" role="region" aria-label="University">
+  <div class="wsu-masthead__inner">
+    <a class="wsu-masthead__wordmark" href="https://wayne.edu/">
+      <img src="/assets/wayne-ui/marks/wsu-wordmark-reverse.svg" alt="Wayne State University" width="605" height="65">
+    </a>
+    <div class="wsu-masthead__utility">
+      <a class="wsu-masthead__link" href="https://login.wayne.edu">Login</a>
+    </div>
+  </div>
+</div>`,
+    code: {
+      html: `<div class="wsu-masthead" role="region" aria-label="University">
+  <div class="wsu-masthead__inner">
+    <a class="wsu-masthead__wordmark" href="https://wayne.edu/">
+      <img src="/assets/wayne-ui/marks/wsu-wordmark-reverse.svg" alt="Wayne State University" width="605" height="65">
+    </a>
+    <div class="wsu-masthead__utility">
+      <a class="wsu-masthead__link" href="https://login.wayne.edu">Login</a>
+    </div>
+  </div>
+</div>`,
+      blade: `<x-wsu::masthead variant="native"
+    :links="[['label' => 'Academica', 'url' => 'https://academica.aws.wayne.edu/']]"
+    search />`,
+      vue: `<Masthead
+  wordmark="/assets/wayne-ui/marks/wsu-wordmark-reverse.svg"
+  :links="[{ label: 'Academica', href: 'https://academica.aws.wayne.edu/' }]"
+  search
+/>`,
+    },
+    props: {
+      blade: [
+        ['variant', "'official'", '"official" renders the real wayne.edu masthead (@waynestate/wsuheader); "native" renders this native one.'],
+        ['wordmark', 'null', 'Path to a custom wordmark image, "native" variant only. Falls back to the reverse wsu-wordmark.svg.'],
+        ['links', 'null', '[{ label, url }] of utility links, "native" variant only.'],
+        ['search', 'null', 'Shows the wayne.edu site search, "native" variant only. Searches the university, not the application.'],
+      ],
+      vue: [
+        ['wordmark / wordmarkAlt', "String, '' / 'Wayne State University'", 'Or use the wordmark slot.'],
+        ['href', "String, 'https://wayne.edu/'", 'Where the wordmark links.'],
+        ['links', 'Array, []', '[{ label, href }], or use the utility slot.'],
+        ['search', 'Boolean, false', 'Shows the wayne.edu site search. Searches the university, not the application.'],
+        ['searchAction', "String, 'https://wayne.edu/search'", 'Form target for the wayne.edu search.'],
+        ['searchLabel', "String, 'Search wayne.edu'", 'Accessible name for the wayne.edu search field.'],
+      ],
+    },
+  },
+
+  {
+    slug: 'official-header',
+    name: 'OfficialHeader',
+    title: 'Official header',
+    group: 'chrome',
+    summary: 'The real wayne.edu masthead, rendered from @waynestate/wsuheader rather than copied into the project.',
+    notes: [
+      'Not written out anywhere in WayneUI. The Vue component re-exports @waynestate/wsuheader\'s own Header.vue; the Blade component reads the same vendored HTML fragment from disk at render time, through WSU\\WayneUi\\Support\\OfficialChrome. Both paths render the university\'s own markup, unmodified, rather than a WayneUI rendering of it.',
+      '1.x pasted a 2017 snapshot of this markup into its own Blade template and never re-synced it. The official component has since renamed its own wrapper element, and nobody noticed for nine years: every 1.x application had been shipping a masthead that stopped matching wayne.edu sometime around 2017. Consuming it as a real dependency is what makes that impossible to repeat, since the copy updates when the university\'s package does.',
+      'The vendored markup carries none of WayneUI\'s wsu- classes, so it sits outside the markup contract entirely: it is not something WayneUI emits, only something it displays. Its stylesheet ships separately, as wayne-ui-official.css, and is additive only; WayneUI\'s base layer never restyles it.',
+      'Renders a div with no landmark of its own. AppBar sits directly below it on every public page and already is the page\'s one banner, so this is deliberately not wrapped in a second header; doing so would give the page two banner landmarks.',
+      'wsu_masthead() renders this same vendored fragment by default. Pass [\'variant\' => \'native\'] for the standalone helper\'s own rendering instead, documented on the Masthead page.',
+      'The package ships two artifacts of itself that do not agree. dist/header.html, which static HTML, raw PHP and Blade all render, and src/Header.vue, which the Vue path renders instead, differ in wrapper class (wsuheaderwrap versus wsuwrap) and other detail, measured at @waynestate/wsuheader@2.2.2 and recorded in ADR-0015. That record decides not to absorb the difference: reconciling the two here would mean forking markup this project has already decided not to fork (ADR-0004), and the fork would silently go stale the next time the package updates, which is the exact nine-year failure ADR-0004 exists to prevent.',
+    ],
+    a11y: [
+      'This is the component wayne.edu itself ships. WayneUI does not restyle or re-markup it, so its accessibility is wayne.edu\'s to maintain, not something this documentation can claim WayneUI fixes.',
+      'Its login link and site search sit outside any landmark, because the vendored div carries none. That is the one exception the accessibility suite\'s advisory best-practice pass names for this dependency by name.',
+      'src/Header.vue is also missing the aria-label="Primary" that dist/header.html\'s search form carries, so on the Vue path that landmark has no accessible name (4.1.2). That is upstream\'s defect, reported to the web team; ADR-0015 is the record of why WayneUI does not patch it locally.',
+      'WayneUI\'s 44px target-size rule deliberately excludes .wsuheader *: the vendored controls are already conformant at their own size, and stretching a 35 by 30 search submit to 44 by 44 would distort its glyph.',
+    ],
+    preview: `<link rel="stylesheet" href="/assets/wayne-ui/wayne-ui-official.css">
+<div class="wsuheader">
+    <div class="wsuheaderwrap">
+        <div class="wsuwordmark">
+            <div>
+                <a href="https://wayne.edu" aria-labelledby="wsuheader-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 605 65" preserveAspectRatio="xMaxYMin meet">
+                        <title id="wsuheader-title">Wayne State University</title>
+                        <path class="wm0" d="M574.2 15.9H553l-1 4.7s1.2-.7 1.5-.9c.3-.2.8-.4 1.7-.4h6.2v22.4c0 .8-.6 1.8-.9 2.4h6.2c-.3-.6-.9-1.6-.9-2.4V19.3h6.1c.9 0 1.3.2 1.7.4.3.2 1.5.9 1.5.9l-.9-4.7zm-40.1 14.5c-1-.6-2-1.2-3-1.7l-4.3-2.5c-.9-.5-1.6-1-2-1.5-.5-.6-.8-1.2-.8-1.9 0-1.2.5-2.2 1.6-2.9 1.1-.8 2.3-1.2 3.8-1.2 1 0 1.9.1 2.7.4.7.2 1.4.7 2 1.3l1 1v-4.6l-.4-.2c-1.2-.5-2.6-.7-3.5-.8s-5.4-.5-8.5 1.8c-1.8 1.4-2.9 3.2-2.9 5.4 0 1.5.4 2.9 1.2 4 .7 1 1.8 1.9 3.3 2.7l4.9 2.8c1.3.7 2.2 1.4 2.7 2 .7.8 1.1 1.6 1.1 2.6 0 1.5-.5 2.5-1.6 3.3s-2.7 1.2-4.7 1.2c-1.3 0-2.5-.1-3.4-.3s-1.7-.7-2.6-1.4l-1-.8v4.5c3.1 1.5 10.1 1.6 14-.5 2.5-1.3 3.7-3.5 3.7-6.4 0-1.5-.3-2.9-.9-3.9-.5-.8-1.3-1.6-2.4-2.4zm-47.3 10.5h-8V30h6.9c.8 0 1.7.3 2.2.5l.9.4v-4.1h-10v-7.7h7.4c.8 0 1.2.2 1.7.7l.9.9v-4.8H473s.9 1 1 1.1.3.4.4.7c.1.3.1.5.1.9v23.3c0 .9-1 2.2-1 2.2h17L492 39l-1.4.9c-.2.1-.9.5-1.8.7-.7.3-1.7.3-2 .3zM418.9 16s.4 1 .6 1.7c.1.5.2.9.2 1.2v17.5l-18-20.6h-6.1c.9.6 2 1.4 2.1 1.8s.2.8.2 1.2v22.3c0 .3 0 1-.3 1.6-.4.7-.8 1.3-.8 1.3h5.4s-.4-1.2-.6-2.1c-.2-.9-.2-1.4-.2-1.6V21.9l21.7 24V19c0-.3.1-.7.2-1.2.2-.9.6-1.8.6-1.8h-5zm127.9 2.4c0-.8.6-1.9.9-2.5h-5.8c.3.6.9 1.7.9 2.5v23.2c0 .8-.6 1.9-.9 2.5h5.8c-.3-.6-.9-1.7-.9-2.5V18.4zm-91.7 19s8.7-18.6 8.8-18.8.5-.9.3-1.2-.6-1.4-.6-1.4h6.2s-1.9 2.5-2.1 3c-.2.4-12.7 27-12.7 27s-13.4-27.3-13.6-27.7c-.2-.4-1.4-1.2-1.9-1.5l-.9-.7h7.8s-.7 1.3-.7 1.6c0 .3.2.6.3.9l9.1 18.8zm60 5c-.3-.3-1-1-1.4-1.5-.1-.2-7.7-11.2-7.7-11.2 1.7-.1 3.2-.8 4.5-2.1 1.3-1.4 2-3 2-4.9 0-2-.7-3.7-2.1-4.9-1.4-1.2-3.1-1.8-5.1-1.8h-10l1.6 1.6c.1.1.2.3.3.5.1.2.1.4.1.7v23.1c0 .9-1 2.2-1 2.2h5.8l-.3-.8c-.2-.5-.3-.6-.3-.7 0-.1-.1-.3-.1-.5s-.1-.4-.1-.6V29.6l9.9 14.5h6.5s-2.4-1.6-2.6-1.7zm-13.2-14.9h-.5V19c.3-.1.6-.2.8-.2.3 0 .8-.1 1.5-.1 1.8 0 3.1.4 3.9 1.3.6.6.8 1.6.8 2.8 0 1.4-.4 2.5-1.3 3.4s-2.2 1.3-3.9 1.3h-1.3zm-67.5-9.1c0-.8.6-1.9.9-2.5h-5.8c.3.6.9 1.7.9 2.5v23.2c0 .8-.6 1.9-.9 2.5h5.8c-.3-.6-.9-1.7-.9-2.5V18.4zm-42-2.5h-5.8s.7 2.4.7 2.6v16.3c0 1.8-.6 3.3-1.8 4.5-1.2 1.2-2.7 1.8-4.6 1.8s-3.6-.7-5.1-1.9c-1.4-1.3-2.1-2.8-2.1-4.7v-16l.7-2.6h-5.8s1 2 1 2.5v16.5c0 2.9 1.1 5.2 3.3 7 2.1 1.8 4.8 2.7 7.9 2.7 2.9 0 5.4-.9 7.4-2.7s3.1-4.1 3.1-6.8V18.4c.1-.4 1.1-2.5 1.1-2.5zM600 17.7c.3-.4 1.9-1.8 1.9-1.8H596v1.3c-.1.3-.3.6-.4.9l-5.4 8.5-5.1-8.3c-.2-.4-.4-.7-.5-1.1s0-1.3 0-1.3H578s1.6 1.4 1.9 1.8c.3.4 7.9 12.3 7.9 12.3v12.6c0 .1 0 .2-.2.7l-.3.8h5.2l-.3-.8c-.2-.4-.2-.6-.2-.7V30c-.2 0 7.7-11.9 8-12.3zm-473.3.3c.3-.4 1.6-2.1 1.6-2.1H122l.5.9c.1.1.2.4.2.7 0 .1 0 .3-.1.4-.1.2-5.8 17.2-5.8 17.2s-6-16.6-6-16.8c-.2-.5 0-1.2.1-1.5s.6-.9.6-.9H104s.8.6 1.5 1.4c.6.6 1 1.3 1 1.4l1.2 3.2-5 13.3s-5.9-16.7-6-17.2.1-.8.2-1.1l.6-.9h-8.2s1 .4 1.7 1 1.2 1.3 1.6 2.3c.3.9 9.9 26.5 9.9 26.5l6.9-19.1 7.1 19s9.4-26.3 9.5-26.5c.2-.3.4-.7.7-1.2zm129.6 12.4c-1-.6-2-1.2-3-1.7l-4.3-2.5c-.9-.5-1.6-1-2-1.5-.5-.6-.8-1.2-.8-1.9 0-1.2.5-2.2 1.6-2.9 1.1-.8 2.3-1.2 3.8-1.2 1 0 1.9.1 2.7.4.7.2 1.4.7 2 1.3l1 1v-4.6l-.4-.2c-1.2-.5-2.6-.7-3.5-.8s-5.4-.5-8.5 1.8C243 19 242 20.7 242 23c0 1.5.4 2.9 1.2 4 .7 1 1.8 1.9 3.3 2.7l4.9 2.8c1.3.7 2.2 1.4 2.7 2 .7.8 1.1 1.6 1.1 2.6 0 1.5-.5 2.5-1.6 3.3s-2.7 1.2-4.7 1.2c-1.3 0-2.5-.1-3.4-.3s-1.7-.7-2.6-1.4l-1-.8v4.5c3.1 1.5 10.1 1.6 14-.5 2.5-1.3 3.7-3.5 3.7-6.4 0-1.5-.3-2.9-.9-3.9-.4-.8-1.2-1.6-2.4-2.4zM197.9 16s.4 1 .6 1.7c.1.5.2.9.2 1.2v17.5l-18-20.6h-6.1c.9.6 2 1.4 2.1 1.8.2.4.2.8.2 1.2v22.3c0 .3 0 1-.3 1.6-.4.7-.8 1.3-.8 1.3h5.4s-.4-1.2-.6-2.1c-.2-.9-.2-1.4-.2-1.6V21.9l21.7 24V19c0-.3.1-.7.2-1.2.2-.9.6-1.8.6-1.8h-5zm24.4 24.9h-8V30h6.9c.8 0 1.7.3 2.2.5l.9.4v-4.1h-10v-7.7h7.4c.8 0 1.2.2 1.7.7l.9.9v-4.8h-15.7s.9 1 1 1.1.3.4.4.7c.1.3.1.5.1.9v23.3c0 .9-1 2.2-1 2.2h17l1.6-5.1-1.4.9c-.2.1-.9.5-1.8.7-.9.3-1.9.3-2.2.3zm61.5-25h-21.2l-1 4.7s1.2-.7 1.5-.9c.3-.2.8-.4 1.7-.4h6.2v22.4c0 .8-.6 1.8-.9 2.4h6.2c-.3-.6-.9-1.6-.9-2.4V19.3h6.1c.9 0 1.3.2 1.7.4.3.2 1.5.9 1.5.9l-.9-4.7zm48.3 0h-21.2l-1 4.7s1.2-.7 1.5-.9c.3-.2.8-.4 1.7-.4h6.2v22.4c0 .8-.6 1.8-.9 2.4h6.2c-.3-.6-.9-1.6-.9-2.4V19.3h6.1c.9 0 1.3.2 1.7.4.3.2 1.5.9 1.5.9l-.9-4.7zm18.2 25h-8V30h6.9c.8 0 1.7.3 2.2.5l.9.4v-4.1h-10v-7.7h7.4c.8 0 1.2.2 1.7.7l.9.9v-4.8h-15.7s.9 1 1 1.1.3.4.4.7c.1.3.1.5.1.9v23.3c0 .9-1 2.2-1 2.2h17l1.6-5.1-1.4.9c-.2.1-.9.5-1.8.7-.9.3-1.9.3-2.2.3zm-200.4-.7c-.2-.4-10.7-24.2-10.7-24.2h-4.4s.1.4.2.7c.1.3.1 1.4 0 1.8-.2.4-9.3 21.8-9.3 21.8-.1.3-.5 1.2-1.2 2-.8 1-1.9 1.8-1.9 1.8h6.2s-.1-.4-.2-.6c0-.2-.2-.6-.1-.8.1-.2 3.6-8.9 3.6-8.9h10.4l3.3 7.5c0 .1.3.6.3 1.1 0 .4-.1.8-.1 1l-.3.8h6.8s-.8-.9-1.4-1.9c-.6-.9-1-1.9-1.2-2.1zm-16.5-9.5l3.8-9.2 4 9.2h-7.8zm176.1 9.5c-.2-.4-10.7-24.2-10.7-24.2h-4.4s.1.4.2.7c.1.3.1 1.4 0 1.8-.2.4-9.3 21.8-9.3 21.8-.1.3-.5 1.2-1.2 2-.8 1-1.9 1.8-1.9 1.8h6.2s-.1-.4-.2-.6c0-.2-.2-.6-.1-.8s3.6-8.9 3.6-8.9h10.4l3.3 7.5c0 .1.3.6.3 1.1 0 .4-.1.8-.1 1l-.3.8h6.8s-.8-.9-1.4-1.9c-.6-.9-1.1-1.9-1.2-2.1zM293 30.7l3.8-9.2 4 9.2H293zm-122.6-13c.3-.4 1.9-1.8 1.9-1.8h-5.9v1.3c-.1.3-.3.6-.4.9l-5.4 8.5-5.1-8.3c-.2-.4-.4-.7-.5-1.1s0-1.3 0-1.3h-6.5s1.6 1.4 1.9 1.8c.3.4 7.9 12.3 7.9 12.3v12.6c0 .1 0 .2-.2.7l-.3.8h5.2l-.3-.8c-.2-.4-.2-.6-.2-.7V30c-.3 0 7.6-11.9 7.9-12.3z"/>
+                        <path class="wm1" d="M69.5 8S52.7 1.7 35.8 1.7 2 8 2 8s-4.7 32.2 33.7 55.3C74.2 40.1 69.5 8 69.5 8z"/>
+                        <path class="wm2" d="M35.8 1.7C52.7 1.7 69.5 8 69.5 8s4.7 32.2-33.7 55.3V1.7z"/>
+                        <path class="wm3" d="M64.6 11.5s-15.7-5-28.8-5c-13.1 0-28.8 5-28.8 5S6 39 35.7 56.9v.1-.1C65.5 39 64.6 11.5 64.6 11.5z"/>
+                        <path class="wm4" d="M35.8 6.5c13.1 0 28.9 5 28.9 5s.8 27.6-28.9 45.5V6.5z"/>
+                        <path class="wm5" d="M64.7 11.5s-15.8-5-28.9-5c-13.1 0-28.9 5-28.9 5S6 39.1 35.8 57c29.7-17.9 28.9-45.5 28.9-45.5z"/>
+                        <path class="wm6" d="M41.7 21.8l-2.1 4.8 2.1 4.7c7.4-5.3 8.7-10.7 8.7-10.7l-4.2-4.8h11.9c0 8.2-5.3 17.8-18.1 28.1l-4.3-11-4.3 11c-12.7-10.2-18-19.8-18-28h11.9L21 20.7s1.3 5.4 8.7 10.7l2.1-4.7-2.1-4.8h12v-.1z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="wsumenu">
+            <a class="warriorstrong" href="https://wayne.edu/warriorstrong" aria-labelledby="wsuheader-brand">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 30"  preserveAspectRatio="xMaxYMax">
+                    <title id="wsuheader-brand">Warrior strong</title>
+                    <path d="M13.4 2.9H18l4.1 15 1.7-15H29L25.3 27H20l-4.3-15.8L11.5 27H6.2L2.5 2.9h5.1l1.7 15 4.1-15zm44.2 24.2h-5.4l-1.5-4.8h-7.4l-1.4 4.8h-5.4L44.4 3h5.3l7.9 24.1zm-12.7-9.5h4.3l-2.2-8-2.1 8zm31.3.6h-3.6v8.9h-5.3V2.9h13.4c2.2 0 4 1.8 4 4v7.3c0 1.8-1.2 3.3-2.9 3.8l4.3 9h-5.8l-4.1-8.8zM72.6 7.7v5.7h6.6c.2 0 .4-.1.4-.4V8c0-.2-.1-.4-.4-.4h-6.6zm33.2 10.5h-3.6v8.9H97V2.9h13.4c2.2 0 4 1.8 4 4v7.3c0 1.8-1.2 3.3-2.9 3.8l4.3 9H110l-4.2-8.8zm-3.6-10.5v5.7h6.6c.2 0 .4-.1.4-.4V8c0-.2-.1-.4-.4-.4h-6.6zm29.7 19.4h-5.3V2.9h5.3v24.2zm25.1 0h-9c-2.2 0-4-1.8-4-4V6.9c0-2.2 1.8-4 4-4h8.9c2.2 0 4 1.8 4 4v16.2c0 2.2-1.7 4-3.9 4zm-1.7-19.4h-5.7c-.2 0-.4.1-.4.4v13.8c0 .2.1.4.4.4h5.7c.2 0 .4-.1.4-.4V8.1c0-.2-.2-.4-.4-.4zm26.6 10.5h-3.6v8.9H173V2.9h13.4c2.2 0 4 1.8 4 4v7.3c0 1.8-1.2 3.3-2.9 3.8l4.3 9H186l-4.1-8.8zm-3.6-10.5v5.7h6.6c.2 0 .4-.1.4-.4V8c0-.2-.1-.4-.4-.4h-6.6zm55.3 15.4c0 2.2-1.8 4-4 4h-8.2c-2.2 0-4-1.8-4-4v-2.7l5.1-.9v2.4c0 .2.1.4.4.4h5.1c.2 0 .4-.1.4-.4v-3.4c0-.3-.2-.4-.5-.5-.6-.2-2.5-.7-7-2-2.1-.6-3.4-1.6-3.4-3.8V6.9c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v2.5l-5.1.9V8.1c0-.2-.1-.4-.4-.4h-4.9c-.2 0-.4.1-.4.4v3.1c0 .3.2.4.4.5.4.1 2.4.7 7.2 2 2.1.6 3.3 1.6 3.3 3.8v5.6zm10.2-20.2h17.7v4.8h-6.2v19.4H250V7.7h-6.2V2.9zM281 18.2h-3.6v8.9h-5.3V2.9h13.4c2.2 0 4 1.8 4 4v7.3c0 1.8-1.2 3.3-2.9 3.8l4.3 9h-5.8l-4.1-8.8zm-3.6-10.5v5.7h6.6c.2 0 .4-.1.4-.4V8c0-.2-.1-.4-.4-.4h-6.6zm37.2 19.4h-8.9c-2.2 0-4-1.8-4-4V6.9c0-2.2 1.8-4 4-4h8.9c2.2 0 4 1.8 4 4v16.2c0 2.2-1.8 4-4 4zm-1.7-19.4h-5.7c-.2 0-.4.1-.4.4v13.8c0 .2.1.4.4.4h5.7c.2 0 .4-.1.4-.4V8.1c0-.2-.1-.4-.4-.4zm36 19.4h-5.1l-8-14.1v14.1h-5.1V2.9h5.1l8 14.1V2.9h5.1v24.2zm19.8-13.2h8.8v9.2c0 2.2-1.8 4-4 4H365c-2.2 0-4-1.8-4-4V6.9c0-2.2 1.8-4 4-4h8.5c2.2 0 4 1.8 4 4v2.9l-5.1.9V8.1c0-.2-.1-.4-.4-.4h-5.3c-.2 0-.4.1-.4.4v13.8c0 .2.1.4.4.4h5.4c.2 0 .4-.1.4-.4v-3.4h-3.7v-4.6z"/>
+                </svg>
+            </a>
+
+            <div class="wsumenuwrap">
+                <div class="wsulogin">
+                    <a href="https://login.wayne.edu"><span class="wsuloginlabel">Login</span></a>
+                </div>
+
+                <div class="wsusearch"><a href="https://wayne.edu/search" class="wsusearchicon"><span class="wsuhidesmall">Search</span></a></div>
+
+                <div class="wsusearchbar">
+                    <form method="get" action="https://wayne.edu/search" role="search" aria-label="Primary">
+                        <label for="q">Search:</label>
+                        <input name="q" class="wsusearchfield" size="15" id="q" placeholder="Search..." type="text">
+                        <button type="submit" class="wsusearchicon"><span>Search</span></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>`,
+    code: {
+      html: `<!-- static-html pastes this fragment directly, since a static page has no
+     server-side include; the raw PHP path gets the same bytes from
+     wsu_masthead(), which reads them from disk instead of writing them out. -->
+<link rel="stylesheet" href="/assets/wayne-ui/wayne-ui-official.css">
+<div class="wsuheader">…</div>`,
+      blade: `{{-- Reads the fragment from disk at render time, through
+     WSU\\WayneUi\\Support\\OfficialChrome. Never copied into this file. --}}
+<x-wsu::masthead variant="official" />`,
+      vue: `<OfficialHeader />`,
+    },
+    props: {
+      blade: [],
+      vue: [],
+    },
+  },
+
+  {
+    slug: 'official-footer',
+    name: 'OfficialFooter',
+    title: 'Official footer',
+    group: 'chrome',
+    summary: 'The real wayne.edu footer, rendered from @waynestate/wsufooter, the required pair for OfficialHeader.',
+    notes: [
+      'A public page with the official masthead at the top and nothing at the bottom is missing the privacy and policy link the university expects a public site to publish. This exists so that never happens by omission: pairing the two is the point, not an accident of naming.',
+      'The Vue component wraps the vendored WsuFooter in a real footer element, since Footer.vue itself renders a div with no landmark; the Blade component does the same around WSU\\WayneUi\\Support\\OfficialChrome::footer(). Both give the page its one contentinfo landmark without touching a single attribute inside the dependency.',
+      'Its stylesheet, wayne-ui-official.css, ships separately from wayne-ui.css and is additive only; nothing here restyles the university\'s markup.',
+      'wsu_university_footer() renders this same vendored fragment, wrapped in the same footer element, by default. Pass [\'variant\' => \'native\'] for the standalone helper\'s own rendering instead, documented on the University footer page.',
+      '@waynestate/wsuheader ships two artifacts, dist/header.html and src/Header.vue, that disagree with each other; see ADR-0015. Checked at the same package generation, @waynestate/wsufooter\'s own pair, dist/footer.html and Footer.vue, currently render identical markup. The one difference found is that Footer.vue computes the copyright year at render time where the static fragment has it baked in at release, which is a content difference rather than an accessibility one. ADR-0015\'s policy still covers this pairing: any future divergence here would be documented and raised upstream rather than patched locally.',
+    ],
+    a11y: [
+      'The footer wrapper is what gives the page its one contentinfo landmark; the vendored markup inside it carries none of its own.',
+      'This is wayne.edu\'s own markup, unmodified. Its accessibility is the university\'s to maintain, not something this documentation can claim WayneUI fixes.',
+    ],
+    preview: `<link rel="stylesheet" href="/assets/wayne-ui/wayne-ui-official.css">
+<footer>
+<div class="wsufooter">
+    <div class="wsuwrap">
+        <div class="privacy">
+            <p><a href="https://wayne.edu/policies">Privacy and University Policies</a></p>
+        </div>
+        <div class="copyright">
+            <p><a href="https://wayne.edu">Wayne State University</a> &copy; 2026</p>
+        </div>
+    </div>
+</div>
+</footer>`,
+    code: {
+      html: `<!-- static-html pastes this fragment directly; the raw PHP path gets the
+     same bytes from wsu_university_footer(), which reads them from disk. -->
+<footer>
+  <div class="wsufooter">…</div>
+</footer>`,
+      blade: `<x-wsu::university-footer variant="official" />`,
+      vue: `<OfficialFooter />`,
+    },
+    props: {
+      blade: [],
+      vue: [],
+    },
+  },
+
+  {
+    slug: 'university-footer',
+    name: 'UniversityFooter',
+    title: 'University footer',
+    group: 'chrome',
+    contract: 'wsu-university-footer',
+    summary:
+      'WayneUI\'s own full university footer: a wordmark, an address, grouped links and the legal links a public site is expected to carry, styled on the design system\'s own tokens.',
+    notes: [
+      '1.x had a toggle to overlay the official wayne.edu masthead, but its own footer was only a Warrior Strong image and a credit link back to the package. A public site with official branding at the top and nothing at the bottom is missing the accessibility and privacy information the university expects a public page to publish, the same gap OfficialFooter closes with the university\'s own markup and this closes with WayneUI\'s own styling.',
+      'legal defaults to Accessibility and Privacy and University Policies, matching the official footer\'s own combined page rather than inventing separate privacy and non-discrimination links. Defaulted rather than left to each caller, because forgetting the accessibility link should not be a mistake anyone can make by omission.',
+      'Link groups are real lists, each headed by a visible heading referenced through aria-labelledby, the same pattern Sidebar and SidebarNav use, so a screen reader user gets the same grouping a sighted user sees rather than one long run of undifferentiated links.',
+      'Green in both themes, the same as Masthead: fixed university identity, not application furniture that should follow the page\'s own theme.',
+      'The raw PHP path has this native rendering too: `wsu_university_footer([\'variant\' => \'native\'])` renders the same wsu-university-footer markup shown here. Any other value, including omitting variant, still returns the vendored official fragment.',
+    ],
+    a11y: [
+      'The postal address is a real address element, not a styled paragraph, so assistive technology can find the contact details as what they are (1.3.1).',
+      'Each link group is a list with a visible heading, referenced by aria-labelledby, so the grouping is announced as well as shown (1.3.1).',
+      'legal and copyright sit in their own row, after the link groups in DOM order, matching the order they appear on screen (1.3.2).',
+    ],
+    preview: `<footer class="wsu-university-footer">
+  <div class="wsu-university-footer__inner">
+    <div class="wsu-university-footer__top">
+      <div>
+        <a class="wsu-university-footer__mark" href="https://wayne.edu/">
+          <img src="/assets/wayne-ui/marks/wsu-wordmark-reverse.svg" alt="Wayne State University" width="605" height="65">
+        </a>
+        <address class="wsu-university-footer__address">5057 Woodward Avenue<br>Detroit, MI 48202</address>
+      </div>
+      <div>
+        <p class="wsu-university-footer__heading" id="p-uf-about">About</p>
+        <ul class="wsu-university-footer__list" aria-labelledby="p-uf-about">
+          <li><a href="https://wayne.edu/about/">About Wayne State</a></li>
+          <li><a href="https://academica.aws.wayne.edu/">Academica</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wsu-university-footer__bottom">
+      <ul class="wsu-university-footer__legal">
+        <li><a href="https://wayne.edu/accessibility/">Accessibility</a></li>
+        <li><a href="https://wayne.edu/policies">Privacy and University Policies</a></li>
+      </ul>
+      <p class="wsu-university-footer__copyright">&copy; 2026 Wayne State University</p>
+    </div>
+  </div>
+</footer>`,
+    code: {
+      html: `<footer class="wsu-university-footer">
+  <div class="wsu-university-footer__inner">
+    <div class="wsu-university-footer__top">
+      <div>
+        <a class="wsu-university-footer__mark" href="https://wayne.edu/">
+          <img src="/assets/wayne-ui/marks/wsu-wordmark-reverse.svg" alt="Wayne State University" width="605" height="65">
+        </a>
+        <address class="wsu-university-footer__address">5057 Woodward Avenue<br>Detroit, MI 48202</address>
+      </div>
+      <div>
+        <p class="wsu-university-footer__heading" id="uf-about">About</p>
+        <ul class="wsu-university-footer__list" aria-labelledby="uf-about">
+          <li><a href="https://wayne.edu/about/">About Wayne State</a></li>
+          <li><a href="https://academica.aws.wayne.edu/">Academica</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wsu-university-footer__bottom">
+      <ul class="wsu-university-footer__legal">
+        <li><a href="https://wayne.edu/accessibility/">Accessibility</a></li>
+        <li><a href="https://wayne.edu/policies">Privacy and University Policies</a></li>
+      </ul>
+      <p class="wsu-university-footer__copyright">&copy; 2026 Wayne State University</p>
+    </div>
+  </div>
+</footer>`,
+      blade: `<x-wsu::university-footer variant="native"
+    :address="['5057 Woodward Avenue', 'Detroit, MI 48202']"
+    :columns="[
+        ['heading' => 'About', 'links' => [
+            ['label' => 'About Wayne State', 'url' => 'https://wayne.edu/about/'],
+            ['label' => 'Academica', 'url' => 'https://academica.aws.wayne.edu/'],
+        ]],
+    ]" />`,
+      vue: `<UniversityFooter
+  mark="/assets/wayne-ui/marks/wsu-wordmark-reverse.svg"
+  :address="['5057 Woodward Avenue', 'Detroit, MI 48202']"
+  :columns="[
+    { heading: 'About', links: [
+      { label: 'About Wayne State', href: 'https://wayne.edu/about/' },
+      { label: 'Academica', href: 'https://academica.aws.wayne.edu/' },
+    ] },
+  ]"
+/>`,
+    },
+    props: {
+      blade: [
+        ['variant', "'official'", '"official" renders @waynestate/wsufooter; "native" renders this native footer.'],
+        ['address', 'null', 'Postal address lines, "native" variant only.'],
+        ['columns', 'null', '[{ heading, links: [{ label, url }] }], "native" variant only.'],
+        ['legal', 'Accessibility and Privacy and University Policies', 'Overrides the default legal row.'],
+        ['copyright', 'current year', 'Overrides the generated copyright line, "native" variant only.'],
+      ],
+      vue: [
+        ['mark / markAlt', "String, '' / 'Wayne State University'", 'Or use the mark slot.'],
+        ['href', "String, 'https://wayne.edu/'", 'Where the mark links to.'],
+        ['address', 'Array, []', 'Postal address lines, one per line.'],
+        ['columns', 'Array, []', '[{ heading, links: [{ label, href }] }].'],
+        ['legal', 'Array, [Accessibility, Privacy and University Policies]', 'Overrides the default legal row.'],
+        ['copyright', "String, ''", 'Overrides the generated copyright line for the current year.'],
       ],
     },
   },
@@ -762,14 +1331,17 @@ Breadcrumbs::pushAsHeading('Select courses');
         ['size', 'null', 'sm or lg.'],
         ['href', 'null', 'Renders an anchor instead of a button.'],
         ['icon / iconAfter', 'null', 'Icon name, before or after the label.'],
-        ['iconOnly + label', 'false', 'label is required when iconOnly is set, or the component throws.'],
+        ['iconOnly / label', 'false / null', 'label is required when iconOnly is set, or the component throws.'],
         ['type', "'button'", 'Set to submit deliberately, never by omission.'],
+        ['disabled', 'false', 'Sets the native disabled attribute on a button; on a link it drops href and sets aria-disabled instead, since a disabled link is not a thing in HTML.'],
       ],
       vue: [
         ['variant', "String, 'primary'", 'primary, accent, outline, ghost or danger.'],
         ['size', "String, ''", 'sm or lg.'],
         ['as / href', "String, 'button'", 'Set as="a" to navigate.'],
-        ['icon + label', 'Boolean, false', 'Icon-only. label becomes the accessible name.'],
+        ['type', "String, 'button'", 'Set to submit deliberately, never by omission.'],
+        ['disabled', 'Boolean, false', 'Sets the native disabled attribute on a button; on an anchor (as="a") it drops href and sets aria-disabled instead, so the control stays focusable.'],
+        ['icon / label', "Boolean, false / String, ''", 'Icon-only when icon is set; label becomes the accessible name, or overrides it on any button.'],
         ['loading', 'Boolean, false', 'Adds a spinner and aria-busy. The label stays put so the name is stable.'],
       ],
     },
@@ -977,7 +1549,7 @@ Breadcrumbs::pushAsHeading('Select courses');
   },
 
   {
-    slug: 'table',
+    slug: 'data-table',
     name: 'DataTable',
     title: 'Table',
     group: 'content',
@@ -1081,8 +1653,10 @@ Breadcrumbs::pushAsHeading('Select courses');
         ['columns', 'Array, []', '[{ key, label, sortable, sort }]. sort is an optional comparator.'],
         ['rows', 'Array, []', 'Row objects.'],
         ['caption', "String, ''", 'Required in practice.'],
+        ['zebra', 'Boolean, true', 'Alternating row shading.'],
         ['rowHeader', 'Boolean, true', 'Render the first column as a row header.'],
         ['manual', 'Boolean, false', 'Sort on the server. Emits sort and renders rows as given.'],
+        ['sort', 'Object, null', "Initial sort, e.g. { key: 'course', direction: 'ascending' }."],
       ],
     },
   },
@@ -1139,6 +1713,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       blade: [['paginator', 'null', 'A Laravel paginator.'], ['links', 'null', 'Or a plain array of links.'], ['label', "'Pagination'", 'Names the nav.']],
       vue: [
         ['current / total', 'Number, 1 / 1', 'Page numbers.'],
+        ['label', "String, 'Pagination'", 'Names the nav landmark.'],
         ['href', 'Function, null', 'Builds each href. Omit it for a JavaScript pager.'],
         ['siblings', 'Number, 1', 'Page links either side of the current page before the list elides.'],
       ],
@@ -2089,6 +2664,7 @@ Breadcrumbs::pushAsHeading('Select courses');
         ['target', 'required', 'ISO 8601 moment this counts down to. Throws if omitted.'],
         ['label', "'Time remaining'", 'The sentence read beside the digits.'],
         ['subject', "'Time'", 'The noun used once the target has passed.'],
+        ['id', 'generated from label', 'id of the label paragraph, via WSU\\WayneUi\\Support\\UniqueId. Set it to control or reuse the id.'],
       ],
       vue: [
         ['target', 'String, required', 'ISO 8601 moment this counts down to.'],
@@ -2208,6 +2784,7 @@ Breadcrumbs::pushAsHeading('Select courses');
         ['items', '[]', 'At least two, or the second item never rotates in.'],
         ['label', "'Announcements'", 'Names the list for screen reader users.'],
         ['interval', '5000', 'Milliseconds between rotations.'],
+        ['id', 'generated from label', 'id of the label paragraph, via WSU\\WayneUi\\Support\\UniqueId. Set it to control or reuse the id.'],
       ],
       vue: [
         ['items', 'Array, []', 'At least two, or the second item never rotates in.'],
@@ -2466,6 +3043,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     props: {
       blade: [
         ['variant', "'info'", 'info, success, warning or danger. Sets the icon too.'],
+        ['icon', 'inferred from variant', 'Overrides the icon the variant implies.'],
         ['title', 'null', 'The message in words, so meaning survives without color.'],
         ['assertive', 'false', 'role="alert" instead of role="status".'],
       ],
@@ -2484,13 +3062,14 @@ Breadcrumbs::pushAsHeading('Select courses');
     group: 'feedback',
     summary: 'A transient message in a live region, paused while it has focus or the pointer.',
     notes: [
-      'The container is a labeled region that pauses its timers on mouseenter and focusin. A message that disappears while someone is reading it or tabbing to its dismiss button fails 2.2.1.',
+      'The container is a labeled region that pauses its timers on mouseenter and focusin. A message that disappears while someone is reading it or tabbing to its dismiss button fails 2.2.1. That queue, timer and pause behavior lives in packages/vue/src/composables/toasts.js, on the Vue path only.',
       'A toast is the wrong place for anything the user must act on. If it matters, it belongs on the page.',
+      '<x-wsu::toast> and <x-wsu::toasts> exist on the Blade path and render the same markup, but carry no script of their own: nothing sets a timer, pauses on hover or focus, or wires the dismiss button, since the shared runtime a Blade page loads has no toast queue the way it has a drawer or a countdown. A Blade page that has just done something is usually better served by <x-wsu::alert>, which needs no script and stays on the page.',
     ],
     a11y: [
       'role="status" normally, role="alert" for the danger variant (4.1.3).',
-      'Timers pause on hover and focus (2.2.1).',
-      'Dismiss is a real button with a name (4.1.2).',
+      'Timers pause on hover and focus, on the Vue path that runs them (2.2.1).',
+      'Dismiss is a real button with a name (4.1.2); on the Blade path nothing is wired to press it yet.',
     ],
     preview: `<div class="wsu-toasts" role="region" aria-label="Notifications" style="position:static;max-inline-size:26rem">
   <div class="wsu-toast wsu-alert--success" role="status">
@@ -2521,12 +3100,16 @@ Breadcrumbs::pushAsHeading('Select courses');
     </button>
   </div>
 </div>`,
-      blade: `{{-- No Blade component. A Blade page that has just done something
-     should say so on the page, with <x-wsu::alert>, rather than in a
-     message that vanishes on the next navigation. --}}
-<x-wsu::alert variant="success" title="Course added">
-    CSC 2110 is on your schedule.
-</x-wsu::alert>`,
+      blade: `{{-- <x-wsu::toast> renders the same markup as Vue's <Toasts>, but has no
+     timer, pause or dismiss script wired to it. A Blade page that has just
+     done something is usually better served by <x-wsu::alert> instead,
+     which needs no script and stays on the page across the next
+     navigation. --}}
+<x-wsu::toasts label="Notifications">
+    <x-wsu::toast variant="success" title="Course added">
+        CSC 2110 is on your schedule.
+    </x-wsu::toast>
+</x-wsu::toasts>`,
       vue: `<!-- Once, in the shell -->
 <Toasts label="Notifications" />
 
@@ -2537,7 +3120,11 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
 </script>`,
     },
     props: {
-      blade: [],
+      blade: [
+        ['variant', "'info'", 'info, success, warning or danger. danger sets role="alert"; the rest set role="status".'],
+        ['title', 'null', 'Rendered above the body.'],
+        ['dismissLabel', "'Dismiss notification'", 'Accessible name for the close button, which has no script wired to it on this path.'],
+      ],
       vue: [
         ['Toasts label', "String, 'Notifications'", 'Names the live region.'],
         ['variant', "String, 'info'", 'info, success, warning or danger.'],
@@ -2575,7 +3162,11 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
 <Skeleton width="90%" height="1rem" label="" />`,
     },
     props: {
-      blade: [],
+      blade: [
+        ['width', "'100%'", 'Any CSS length.'],
+        ['height', "'1rem'", 'Any CSS length.'],
+        ['label', "'Loading'", 'Announced once. Empty to stay silent.'],
+      ],
       vue: [
         ['width / height', "String, '100%' / '1rem'", 'Any CSS length.'],
         ['label', "String, 'Loading'", 'Announced once. Empty to stay silent.'],
@@ -2675,7 +3266,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     contract: 'wsu-field',
     summary: 'A labeled text field with its hint above and its error below, both wired with aria-describedby.',
     notes: [
-      'The hint sits above the control so it is read before the user starts typing rather than discovered afterwards.',
+      'On Vue the hint sits above the control, so it is read before the user starts typing rather than discovered afterwards. On Blade and raw PHP it renders after the control, because those paths emit the hint and the error together from one partial. Both are announced by aria-describedby either way, so a screen reader reaches the hint from the control regardless of where it sits, but the visual order differs and the four paths do not agree here yet.',
       'The error is text, has an icon, and is referenced by aria-describedby. Never the red border alone.',
       'autocomplete is left to the caller and not defaulted. WCAG 1.3.5 wants the right token for fields that collect information about the user, and there is no token the component could guess that would be right more often than it was wrong.',
       'A placeholder is not a label. It disappears on focus, it has lower contrast, and it is gone by the time someone checks what they typed.',
@@ -2746,16 +3337,91 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
       blade: [
         ['name', 'required', 'Also the default id, and the key looked up in the error bag.'],
         ['label', 'null', 'Rendered as a real label.'],
+        ['type', "'text'", 'Any input type.'],
+        ['value', 'old input', 'Falls back to old() on a failed submit, so a redisplay does not lose what was typed.'],
         ['hint', 'null', 'Above the control, wired with aria-describedby.'],
         ['error', 'the error bag', 'Pass a string to override.'],
         ['required', 'false', 'Adds the required attribute and the "(required)" text.'],
+        ['id', 'a slug of name', 'Set it to change the id without changing name.'],
         ['bag', "'default'", 'Named error bag.'],
       ],
       vue: [
         ['modelValue', "String or Number, ''", 'v-model.'],
         ['label / hint / error', "String, ''", 'error sets aria-invalid and renders the message.'],
         ['type', "String, 'text'", 'Any input type.'],
+        ['placeholder', "String, ''", 'Shown in the field. Not a substitute for label (1.3.1, 3.3.2).'],
         ['autocomplete', 'String, undefined', 'Deliberately not defaulted (1.3.5).'],
+        ['required / disabled', 'Boolean, false', 'Reflected on the control.'],
+      ],
+    },
+  },
+
+  {
+    slug: 'textarea',
+    name: 'Textarea',
+    title: 'Textarea',
+    group: 'forms',
+    contract: 'wsu-field',
+    summary: 'Multi-line text, wired with the same label, hint and error contract as Input.',
+    notes: [
+      'Shares fieldProps and useField with Input, Select, Checkbox and Radio, so a hint and an error are referenced by aria-describedby the same way on every one of them. A hint or an error cannot end up wired only on some fields and not others.',
+      'The stylesheet allows resizing only in the block direction. Letting someone drag a textarea wider than its container would force the page to scroll sideways, which is exactly what 1.4.10 exists to prevent; height is left to grow freely, since a taller field costs nothing.',
+      'No rows is set by default on the Blade path. The stylesheet sets a min-block-size in rem instead, which grows with the reader\'s own font size where a fixed row count would not.',
+      'autocomplete is left to the caller, the same reasoning as Input: WCAG 1.3.5 wants the correct token, and there is no token this component could guess correctly more often than it would guess wrong.',
+    ],
+    a11y: [
+      'A real label with for pointing at the control (1.3.1, 3.3.2).',
+      'aria-invalid and aria-describedby are set from the same error value that renders the message, so the two cannot disagree (3.3.1).',
+      '(required) is text in the label, not an asterisk that only a sighted reader can decode.',
+    ],
+    preview: `<div style="max-inline-size:26rem">
+  <div class="wsu-field">
+    <label class="wsu-field__label" for="p-reason">Reason <span class="wsu-field__required">(required)</span></label>
+    <textarea class="wsu-textarea" id="p-reason" name="reason" required aria-invalid="true" aria-describedby="p-reason-error"></textarea>
+    <p class="wsu-field__error" id="p-reason-error">
+      <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-circle-alert"/></svg>
+      Tell us why you need this override.
+    </p>
+  </div>
+</div>`,
+    code: {
+      html: `<div class="wsu-field">
+  <label class="wsu-field__label" for="reason">Reason
+    <span class="wsu-field__required">(required)</span></label>
+  <textarea class="wsu-textarea" id="reason" name="reason" required
+            aria-invalid="true" aria-describedby="reason-error"></textarea>
+  <p class="wsu-field__error" id="reason-error">
+    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-circle-alert"/></svg>
+    Tell us why you need this override.
+  </p>
+</div>`,
+      blade: `{{-- The error is read from the validation error bag automatically --}}
+<x-wsu::form.textarea name="reason" label="Reason" required />`,
+      vue: `<Textarea
+  v-model="form.reason"
+  name="reason"
+  label="Reason"
+  required
+  :error="form.errors.reason"
+/>`,
+    },
+    props: {
+      blade: [
+        ['name', 'required', 'Also the default id, and the key looked up in the error bag.'],
+        ['label', 'null', 'Rendered as a real label.'],
+        ['value', 'old input, or the slot', 'Falls back to old() on a failed submit, so a redisplay does not lose what was typed.'],
+        ['hint', 'null', 'Above the control, wired with aria-describedby.'],
+        ['rows', 'null', 'Falls back to the stylesheet\'s own min-block-size.'],
+        ['error', 'the error bag', 'Pass a string to override.'],
+        ['required', 'false', 'Adds the required attribute and the "(required)" text.'],
+        ['id', 'a slug of name', 'Set it to change the id without changing name.'],
+        ['bag', "'default'", 'Named error bag.'],
+      ],
+      vue: [
+        ['modelValue', "String, ''", 'v-model.'],
+        ['label / hint / error', "String, ''", 'error sets aria-invalid and renders the message.'],
+        ['placeholder', "String, ''", 'Shown in the field. Not a substitute for label.'],
+        ['rows', 'Number, 4', 'Rows shown before the field scrolls.'],
         ['required / disabled', 'Boolean, false', 'Reflected on the control.'],
       ],
     },
@@ -2805,10 +3471,17 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     },
     props: {
       blade: [
-        ['name', 'required', 'Also the id and error-bag key.'],
+        ['name', 'required', 'Also the default id and error-bag key.'],
+        ['label', 'null', 'Rendered as a real label.'],
         ['options', '[]', 'Values, or value and label pairs.'],
+        ['value', 'old input', 'Falls back to old() on a failed submit.'],
         ['placeholder', 'null', 'Disabled first option.'],
+        ['hint', 'null', 'Above the control, wired with aria-describedby.'],
+        ['error', 'the error bag', 'Pass a string to override.'],
+        ['required', 'false', 'Adds the required attribute and the "(required)" text.'],
         ['multiple', 'false', 'Native multiple select.'],
+        ['id', 'a slug of name', 'Set it to change the id without changing name.'],
+        ['bag', "'default'", 'Named error bag.'],
       ],
       vue: [
         ['modelValue', "String or Number, ''", 'v-model.'],
@@ -2880,14 +3553,88 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     },
     props: {
       blade: [
-        ['name', 'required', 'Also the id and error-bag key.'],
+        ['name', 'required', 'Also the default id and error-bag key.'],
+        ['label', 'null', 'Rendered next to the box when no slot is given.'],
         ['value / falseValue', "'1' / '0'", 'falseValue renders the hidden input, so an unchecked box still submits.'],
         ['checked', 'old input', 'Falls back to the old input value on a failed submit.'],
+        ['hint', 'null', 'Above the control, wired with aria-describedby.'],
+        ['error', 'the error bag', 'Pass a string to override.'],
+        ['required', 'false', 'Adds the required attribute and the "(required)" text.'],
+        ['id', 'a slug of name', 'Set it to change the id without changing name.'],
+        ['bag', "'default'", 'Named error bag.'],
       ],
       vue: [
         ['modelValue', 'Boolean or Array, false', 'An array collects several checkboxes into one model.'],
         ['value', 'String, Number or Boolean, true', 'Only meaningful when modelValue is an array.'],
         ['RadioGroup options', 'Array, []', '[{ value, label }] or plain strings.'],
+      ],
+    },
+  },
+
+  {
+    slug: 'radio-group',
+    name: 'RadioGroup',
+    title: 'Radio group',
+    group: 'forms',
+    summary: 'A set of radios in one fieldset, with one legend and one error for the whole group.',
+    notes: [
+      'A single radio is a control that can be turned on and never off, which is not something anyone wants. The unit that makes sense is the choice, so this component is the choice, not the option.',
+      'fieldset and legend, not a div and a styled paragraph above the options: without it a screen reader user hears "Winter 2027, radio button, 1 of 3" and never hears what is being chosen (1.3.1, 3.3.2). A div role="radiogroup" would work too, but a fieldset needs no ARIA to do the same job and cannot be got wrong the way a role can be forgotten.',
+      'The fieldset itself carries the id and a tabindex="-1", the same reasoning ErrorSummary and Sidebar\'s main use: an error summary link points at an id, and for every other field that id sits on a naturally focusable element. A fieldset is not one, so without the negative tabindex the link would scroll the group into view and leave focus on body, a dead link for anyone who cannot see where the page moved. Landing on the fieldset is also the right place regardless: the failure is "you did not answer", which belongs to the question, and focusing the fieldset announces the legend rather than one arbitrary option.',
+      'Neither canonical template contains a radio group, so the markup contract has nothing recorded for one; wsu-field\'s own tracked entry describes the input and select wrapper, a div, not this fieldset. .wsu-field still sits on the fieldset here rather than on a div inside it, because a wrapper would put the legend outside the flex column it is meant to sit in.',
+      'One error message for the whole group, referenced by every radio in it through aria-describedby, because the failure belongs to the question rather than to any single option.',
+      'The two paths put aria-invalid in different places for the same failure: Blade sets it once, on the fieldset. Vue sets it on each radio input instead, since Radio.vue is a real component in its own right and takes its invalid state as a prop rather than reading a shared ancestor. Both are conformant; a screen reader is told the same thing either way, just attached to a different element.',
+    ],
+    a11y: [
+      'A fieldset and legend, so a screen reader announces the question before the options (1.3.1, 3.3.2).',
+      'id and tabindex="-1" on the fieldset itself, so an error summary entry moves focus to the group rather than only scrolling to it (2.4.3, 3.3.1).',
+      'One aria-describedby, shared by every radio in the set, rather than one error repeated per input.',
+    ],
+    preview: `<fieldset class="wsu-field" id="p-delivery" tabindex="-1">
+  <legend class="wsu-field__label">Delivery</legend>
+  <label class="wsu-radio"><input type="radio" name="p-delivery" value="in-person" checked><span>In person</span></label>
+  <label class="wsu-radio"><input type="radio" name="p-delivery" value="online"><span>Online</span></label>
+  <label class="wsu-radio"><input type="radio" name="p-delivery" value="hybrid"><span>Hybrid</span></label>
+</fieldset>`,
+    code: {
+      html: `<fieldset class="wsu-field" id="delivery" tabindex="-1">
+  <legend class="wsu-field__label">Delivery</legend>
+  <label class="wsu-radio"><input type="radio" name="delivery" value="in-person" checked><span>In person</span></label>
+  <label class="wsu-radio"><input type="radio" name="delivery" value="online"><span>Online</span></label>
+  <label class="wsu-radio"><input type="radio" name="delivery" value="hybrid"><span>Hybrid</span></label>
+</fieldset>`,
+      blade: `<x-wsu::form.radio
+    name="delivery"
+    label="Delivery"
+    :options="['in-person' => 'In person', 'online' => 'Online', 'hybrid' => 'Hybrid']"
+    value="in-person" />`,
+      vue: `<RadioGroup
+  v-model="form.delivery"
+  name="delivery"
+  label="Delivery"
+  :options="[
+    { value: 'in-person', label: 'In person' },
+    { value: 'online', label: 'Online' },
+    { value: 'hybrid', label: 'Hybrid' },
+  ]"
+/>`,
+    },
+    props: {
+      blade: [
+        ['name', 'required', 'Also the default id and error-bag key.'],
+        ['label', 'null', "Rendered as the fieldset's legend."],
+        ['options', '[]', 'Values, or value and label pairs.'],
+        ['value', 'old input', 'Falls back to the old input value on a failed submit.'],
+        ['hint', 'null', 'Above the options, wired with aria-describedby.'],
+        ['error', 'the error bag', 'One message for the whole group. Sets aria-invalid on the fieldset itself.'],
+        ['required', 'false', 'Adds the required attribute to each radio and "(required)" to the legend.'],
+        ['id', 'a slug of name', 'On the fieldset. The landing point for an error summary link, since a fieldset needs a tabindex to take focus.'],
+        ['bag', "'default'", 'Named error bag.'],
+      ],
+      vue: [
+        ['modelValue', "String, Number or Boolean, ''", 'v-model.'],
+        ['options', 'Array, []', '[{ value, label }] or plain strings.'],
+        ['label / hint / error', "String, ''", 'error renders the message and sets aria-invalid on each radio input, not on the fieldset (the Blade path sets it on the fieldset instead; see notes).'],
       ],
     },
   },
@@ -2902,6 +3649,8 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
       'On a long form, per-field errors alone mean a keyboard or screen reader user has to walk the whole form to find out what went wrong. The summary says it once, at the top, with a link straight to each control.',
       'It takes focus when it appears. That is what makes the errors reach a screen reader user who has just submitted, without needing an assertive live region that would interrupt them mid-sentence.',
       'When autofocus is turned off it falls back to role="alert", so the errors are still announced.',
+      'Turn autofocus off whenever the summary is not the only one on the page, or does not arrive with a full page load. On the Blade, raw PHP and static HTML paths the focus is given by wayne-ui-theme.js, which takes the first .wsu-error-summary it finds at startup: a second summary is never focused, and one inserted afterwards by Livewire, Turbo or htmx is never seen at all. Neither carries role="alert" in that state, so neither is announced. Passing autofocus false restores the role and opts that instance out of the runtime focus, which is the arrangement those cases need.',
+      'The focus behavior on those three paths lives in the published copy of wayne-ui-theme.js, which arrived in 2.0.2. artisan vendor:publish does not overwrite a file that already exists, so an application that published its assets under 2.0.0 or 2.0.1 and then upgraded has the newer Blade view and the older script, and its summaries neither focus nor announce. Republish the wayne-ui-assets tag, or pass autofocus false, if you are upgrading from before 2.0.2.',
       'For a radio group the target is the fieldset, not one of the radios inside it. The failure is "you did not answer", which belongs to the question rather than to any single option, so the fieldset carries the id the link points at and a tabindex="-1" of its own; without it, following the link scrolls the group into view and leaves focus on the body.',
     ],
     a11y: [
@@ -2929,7 +3678,13 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
       vue: `<ErrorSummary :errors="form.errors" />`,
     },
     props: {
-      blade: [['errors', 'the error bag', 'Pass an array to override.'], ['bag', "'default'", 'Named error bag.'], ['title', "'There is a problem'", 'The heading.']],
+      blade: [
+        ['errors', 'the error bag', 'Pass an array to override.'],
+        ['bag', "'default'", 'Named error bag.'],
+        ['title', 'generated from the error count', 'The heading.'],
+        ['id', "'error-summary'", 'id of the summary element itself.'],
+        ['autofocus', 'true', 'Takes focus on appearance. Set false to opt out and fall back to role="alert" instead.'],
+      ],
       vue: [
         ['errors', 'Object, null', 'Any Laravel or Inertia error shape.'],
         ['title / titleLevel', "String / Number, 2", 'The heading.'],

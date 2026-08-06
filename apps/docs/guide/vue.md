@@ -122,6 +122,33 @@ by itself, and `data-wsu-sprite` is what `@waynestate/wayne-ui-css/theme`
 reads to fetch it and rewrite the reference. Set it now and the sprite can
 move later without touching a single `<Icon>`.
 
+::: warning Pass it explicitly if your application is not served from `/`
+That default is a root absolute path, and it is baked into the published
+package rather than worked out in yours. `@waynestate/wayne-ui-vue` ships a
+built bundle, and Vite replaces `import.meta.env.BASE_URL` with a literal
+string when it builds, so the value frozen into the bundle is this package's
+own base and not your application's.
+
+That default is right for a Citadel application, which gets its own subdomain
+and is served from the root of it: this documentation site is
+`wayneui.apps.wayne.edu/`, not a path under something else. If that is where you
+are deploying, there is nothing to do here.
+
+It is wrong the moment an application is served from a subpath. Then the sprite
+is requested at `/assets/wayne-ui/icons.svg` rather than
+`/your-app/assets/wayne-ui/icons.svg`. Every icon renders at the right size and
+completely blank, which reads like a stylesheet problem and is not one. The
+runtime now warns in the console with the URL it tried, so the next person does
+not have to guess, but the fix is to pass `sprite` yourself:
+
+```js
+app.use(WayneUI, { sprite: `${import.meta.env.BASE_URL}assets/wayne-ui/icons.svg` })
+```
+
+That expression is evaluated in **your** build, so it picks up the `base` your
+own Vite config sets.
+:::
+
 ## 5. The icon sprite
 
 This is the step that fails with nothing to look at. A missing sprite is not

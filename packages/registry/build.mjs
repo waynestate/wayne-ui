@@ -316,17 +316,18 @@ const { EXAMPLES } = await import(galleryUrl.href)
 /**
  * Component names the documentation site actually has a page for.
  *
- * The gallery (50 entries) and the docs site's own component list (42 of
- * those) are two different lists that happen to overlap almost completely.
- * The 8 that do not are still real registry items, so their `docs` field
- * cannot promise a page that is not there.
+ * The gallery and the docs site's own component list are two different lists.
+ * They cover the same 50 components as of 2.0.5, having been 50 and 42, and a
+ * registry item's `docs` field cannot promise a page that is not there.
  *
- * Matched by `name` (the PascalCase component name) rather than `slug`:
- * the two lists' slugs have already drifted apart once for a component both
- * sides do cover (DataTable is `data-table` in the gallery and `table` in
- * the docs data), and `name` is the one field a docs entry and a gallery
- * entry for the same component cannot disagree about without one of them
- * being about a different component entirely.
+ * Matched by `name` (the PascalCase component name) rather than `slug`, and
+ * kept that way now that the slugs agree. They have drifted apart once
+ * already: DataTable was `data-table` in the gallery and `table` in the docs
+ * data, so anything joining the two by slug silently failed to match for that
+ * one component and no gate noticed. `name` is the one field a docs entry and
+ * a gallery entry for the same component cannot disagree about without one of
+ * them being about a different component entirely, which makes it the join
+ * that cannot quietly stop matching.
  */
 const docsDataUrl = pathToFileURL(
   join(REPO, 'apps', 'docs', '.vitepress', 'data', 'components.mjs'),

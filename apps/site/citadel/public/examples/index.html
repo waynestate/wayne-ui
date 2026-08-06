@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Course Registration | WayneUI static example</title>
+<title>Select courses | Course Registration</title>
 <meta name="description" content="WayneUI 2.0 with no build step: one stylesheet, one module, plain HTML.">
 
 <link rel="icon" href="/v2/marks/wsu-wordmark.svg">
@@ -478,10 +478,14 @@
           reader user straight after a failed submit, and puts the keyboard
           where the errors are. No role="alert" here on purpose, this is the
           fresh-arrival case ErrorSummary.vue also gives no role, since a live
-          region and a newly focused element would announce it twice. Blade
-          and raw PHP add role="alert" unconditionally instead, because a full
-          page reload has no way to tell a fresh failure from a repeated one;
-          see ErrorSummary.vue's own comment and theme.js's initErrorSummary().
+          region and a newly focused element would announce it twice. Blade and
+          raw PHP behave the same way as of 2.0.5: focus is the default and
+          carries no role, and passing autofocus false is what restores
+          role="alert" and opts that instance out of the runtime focus, so
+          exactly one of the two mechanisms is ever active. They used to add
+          role="alert" unconditionally AND receive focus, which is the double
+          announcement all of this is arranged to avoid. See ErrorSummary.vue's
+          own comment and theme.js's initErrorSummary().
 
           data-wsu-error-summary="component" opts THIS instance out of
           initErrorSummary()'s auto-focus. On a real page this markup only
@@ -684,11 +688,11 @@
       <dialog class="wsu-dialog" id="demo-dialog" aria-labelledby="demo-dialog-title">
         <form method="dialog">
           <div class="wsu-dialog__header">
-            <!-- No class here on purpose: Dialog.vue names the heading with an
-                 id only, and the documented sample matches it. Blade's own
-                 dialog.blade.php still adds wsu-dialog__title, an unstyled
-                 class (no rule in components.css) left over from before this
-                 was compared to Vue; harmless, but not part of the contract. -->
+            <!-- No class here on purpose: the heading is named by an id alone.
+                 Blade and raw PHP used to add wsu-dialog__title, an unstyled
+                 class with no rule in components.css, left over from before
+                 this was compared to Vue. Both dropped it in 2.0.5, so all four
+                 paths now emit the same heading. -->
             <h2 id="demo-dialog-title">Drop this course?</h2>
             <button class="wsu-btn wsu-btn--icon wsu-btn--ghost" type="submit" value="dismiss">
               <span class="wsu-sr-only">Close dialog</span>

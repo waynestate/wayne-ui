@@ -279,7 +279,6 @@ watch(() => props.flash.status, focusStatus)
 
     <template #footer>
       <Footer
-        mark="/vendor/wayne-ui/marks/warrior-strong.svg"
         :links="[
           { label: 'wayne.edu', href: 'https://wayne.edu/' },
           { label: 'Help Desk', href: 'https://tech.wayne.edu/' },

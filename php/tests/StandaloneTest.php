@@ -1532,10 +1532,38 @@ it('summarises errors as links to the fields that failed', function () {
     ]);
 
     expect($html)
-        ->toContain('class="wsu-error-summary" id="error-summary" role="alert" tabindex="-1"')
+        ->toContain('class="wsu-error-summary" id="error-summary" tabindex="-1"')
         ->toContain('There are problems with 2 answers.')
         ->toContain('<li><a href="#course">That course does not exist.</a></li>')
         ->toContain('<li><a href="#reason">Tell us why you need this override.</a></li>');
+});
+
+it('does not combine role="alert" with the focus initErrorSummary() gives it', function () {
+    // Both together announce the summary twice, once as a live region and
+    // once as the newly focused element; see wsu_error_summary()'s own doc
+    // comment and ErrorSummary.vue's, which reasons through the identical
+    // trade-off. Autofocus is the default, so role is left off here and the
+    // runtime's own focus call is what reaches the screen reader instead.
+    $html = wsu_error_summary(['delivery' => 'Choose how you want to attend.']);
+
+    expect($html)->not->toContain('role="alert"')
+        ->and($html)->not->toContain('data-wsu-error-summary');
+});
+
+it('adds role="alert" and opts out of the runtime focus when autofocus is off', function () {
+    // The one case that still needs the live region: nothing is going to move
+    // focus there, so role="alert" is what makes the summary announced at
+    // all. Left to the runtime, initErrorSummary() would still try to focus
+    // an element carrying role="alert", which is the exact double
+    // announcement this option exists to avoid, so the opt-out attribute is
+    // applied automatically rather than left for the caller to add by hand.
+    $html = wsu_error_summary(
+        ['delivery' => 'Choose how you want to attend.'],
+        ['autofocus' => false]
+    );
+
+    expect($html)
+        ->toContain('class="wsu-error-summary" id="error-summary" role="alert" tabindex="-1" data-wsu-error-summary="component"');
 });
 
 it('names a single error in the singular, matching the Blade error summary', function () {
@@ -1802,4 +1830,80 @@ it('renders exactly one header on a public page, not one for the masthead and on
     $html = wsuRenderExample('public');
 
     expect(substr_count($html, '<header'))->toBe(1);
+});
+
+it('defaults wsu_masthead() and wsu_university_footer() to the official variant', function () {
+    // Raw PHP had no native variant at all before this, so the only way to
+    // preserve every existing caller was to make the new option additive:
+    // an application that never mentions 'variant' must render exactly what
+    // it always has.
+    wsu_reset();
+    wsu_configure(['dist_path' => wsuRoot().'/packages/css/dist']);
+
+    expect(wsu_masthead())->toStartWith('<div class="wsuheader">')
+        ->and(wsu_university_footer())->toStartWith('<footer><div class="wsufooter">');
+
+    wsu_reset();
+});
+
+it('renders a native masthead matching the Blade component', function () {
+    // php/resources/views/components/masthead.blade.php and Masthead.vue are
+    // the reference: same classes, same role="region" landmark rather than
+    // <header>, since wsu_app_bar() already is one; see this function's own
+    // doc comment.
+    $html = wsu_masthead(['variant' => 'native']);
+
+    expect($html)
+        ->toStartWith('<div class="wsu-masthead" role="region" aria-label="University">')
+        ->toContain('class="wsu-masthead__inner"')
+        ->toContain('class="wsu-masthead__wordmark" href="https://wayne.edu/"')
+        ->toContain('wsu-wordmark-reverse.svg')
+        ->toContain('class="wsu-masthead__utility"')
+        ->not->toContain('<header')
+        ->not->toContain('wsuheader');
+});
+
+it('adds utility links and the wayne.edu search to a native masthead', function () {
+    $html = wsu_masthead([
+        'variant' => 'native',
+        'links' => [['label' => 'My WSU', 'href' => 'https://my.wayne.edu/', 'icon' => 'user']],
+        'search' => true,
+    ]);
+
+    expect($html)
+        ->toContain('class="wsu-masthead__link" href="https://my.wayne.edu/"')
+        ->toContain('My WSU')
+        // Searches wayne.edu, not the application: a different action from
+        // wsu_app_search(), on purpose.
+        ->toContain('action="https://wayne.edu/search"')
+        ->toContain('placeholder="Search wayne.edu"');
+});
+
+it('renders a native university footer matching the Blade component', function () {
+    $html = wsu_university_footer([
+        'variant' => 'native',
+        'address' => ['5057 Woodward Avenue', 'Detroit, MI 48202'],
+        'columns' => [
+            ['heading' => 'About', 'links' => [['label' => 'About Wayne State', 'href' => 'https://wayne.edu/about/']]],
+        ],
+        'legal' => [['label' => 'Accessibility', 'href' => 'https://wayne.edu/accessibility/']],
+        'copyright' => '© 2026 Wayne State University',
+    ]);
+
+    expect($html)
+        ->toStartWith('<footer class="wsu-university-footer">')
+        ->toContain('<address class="wsu-university-footer__address">5057 Woodward Avenue<br>Detroit, MI 48202</address>')
+        ->toContain('href="https://wayne.edu/about/"')
+        ->toContain('href="https://wayne.edu/accessibility/"')
+        ->toContain('© 2026 Wayne State University')
+        ->not->toContain('wsufooter');
+
+    // The heading and its list name each other, the same pairing
+    // UniversityFooter.vue's :aria-labelledby gives, so a screen reader
+    // announcing "list, 1 item" also says which section it belongs to.
+    preg_match('/id="([^"]+)"[^>]*>About</', $html, $headingMatch);
+    $headingId = $headingMatch[1] ?? null;
+
+    expect($headingId)->not->toBeNull()
+        ->and($html)->toContain('aria-labelledby="'.$headingId.'"');
 });

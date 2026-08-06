@@ -51,8 +51,20 @@
     unpleasant flash for everyone and a real problem for anyone sensitive to
     sudden luminance changes.
 --}}
+{{--
+    The nonce is the same one `@vite()` below uses, read back from
+    `Vite::cspNonce()`. It is null until something calls `Vite::useCspNonce()`,
+    so the attribute is omitted entirely rather than rendered empty when no
+    middleware has minted one: `nonce=""` matches no policy and is worse than
+    absent.
+
+    This example carried no nonce at all until 2.0.5, while the guide it exists
+    to demonstrate printed exactly this pattern. An example that contradicts its
+    own guide teaches the wrong thing twice, once to whoever copies it and once
+    to whoever compares the two and believes the example.
+--}}
+<script{!! ($wsuNonce = \Illuminate\Support\Facades\Vite::cspNonce()) ? ' nonce="'.e($wsuNonce).'"' : '' !!}>
 @verbatim
-<script>
   (function () {
     try {
       var stored = localStorage.getItem('wsu-theme')

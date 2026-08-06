@@ -14,7 +14,7 @@
  * The obvious way to copy a tree between two git repositories is `git archive`,
  * and it is wrong here in a way that does not announce itself. `git archive`
  * honors `export-ignore`, and .gitattributes export-ignores /package.json,
- * /packages, /apps, /scripts and /TASKS.md so that Composer consumers get the
+ * /packages, /apps and /scripts so that Composer consumers get the
  * PHP directory and nothing else. Piping an archive into the mirror therefore
  * delivers the Composer subset and silently leaves every other file at the
  * previous release. The result still builds, still has 997 files, and publishes
@@ -41,7 +41,7 @@
  * effect of a sync.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -74,8 +74,83 @@ const fail = (...lines) => {
   process.exit(1)
 }
 
-/** Paths under a built directory, which the mirror never carries. */
+/**
+ * Internal working documents, kept out of the public mirror entirely.
+ *
+ * Two separate reasons, and the second is the more serious one.
+ *
+ * They are addressed to whoever maintains this repository rather than to
+ * anybody consuming it, and several are notes to the tooling that builds it
+ * rather than to a person. `HANDOFF.md` is explicit about which assistant and
+ * where its role definitions live. On a public repository that is noise at
+ * best and misleading at worst, since none of it describes the package.
+ *
+ * More importantly, these documents record what named people have and have not
+ * done yet. `DECISIONS.md` carried three colleagues by username through the
+ * v2.0.1, v2.0.2 and v2.0.3 tags, in an entry describing which of them still
+ * owed the project an action. That entry has since been shortened for unrelated
+ * reasons, so the current tree happens not to name them, which is luck rather
+ * than a control: nothing stopped it and nothing would stop the next one. An
+ * internal record about named colleagues is not ours to publish, and the way to
+ * guarantee that is to withhold the documents rather than to keep auditing
+ * their contents.
+ *
+ * `.gitattributes` already keeps these out of the Composer archive. That was
+ * never the same thing as keeping them off GitHub: `export-ignore` governs the
+ * dist tarball, and governs nothing about what is readable in the repository.
+ * ADR-0014 says so in its consequences, and this list is the other half of it.
+ */
+const PRIVATE = [
+  'CLAUDE.md',
+  'HANDOFF.md',
+  'CITADEL-HANDOFF.md',
+  'DECISIONS.md',
+  'TASKS.md',
+]
+
+/**
+ * Files whose content is filtered on the way out, because the file itself has
+ * to ship but individual lines in it point at things that do not.
+ *
+ * Only whole rule lines, and only rules naming a path in PRIVATE or the local
+ * tool directory. An `export-ignore` rule for a file the archive will never
+ * contain is a no-op, so removing it changes nothing for Packagist; leaving it
+ * in would name the very documents this list exists to withhold.
+ */
+const REWRITES = {
+  '.gitattributes': (text) =>
+    dropRules(text, (rule) => PRIVATE.some((name) => rule === `/${name}`)),
+  '.gitignore': (text) => dropRules(text, (rule) => rule === '.claude/'),
+}
+
+/** Anything whose presence in a shipped file means the filter did not finish. */
+const WITHHELD = [...PRIVATE, '.claude']
+
+/**
+ * Drop whole rule lines and nothing else. Comments are never touched.
+ *
+ * An earlier version also removed any comment block sitting immediately above a
+ * dropped line, on the theory that a comment explaining an absent rule reads as
+ * an unfinished edit. It does, but guessing which comment belongs to which rule
+ * is not something a line filter can do, and it got it wrong three ways at once:
+ * it left `.gitattributes` describing the remaining entries with a sentence
+ * written about the removed ones, cut a two line comment in half so the second
+ * line hung above an unrelated rule, and missed two references entirely because
+ * they were prose rather than rules.
+ *
+ * So the filter no longer guesses. It drops exactly what it is told to, and the
+ * post-condition below fails the release if anything withheld survives. The fix
+ * for a failure there is to reword the comment in this repository so it stays
+ * true when the rule leaves, not to teach this function to delete more.
+ */
+const dropRules = (text, matches) => {
+  const kept = text.split('\n').filter((line) => !matches(line.trim().split(/\s+/)[0]))
+
+  return `${kept.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`
+}
+
 const isBuilt = (path) => BUILT.some((dir) => path === dir || path.startsWith(`${dir}/`))
+const isPrivate = (path) => PRIVATE.includes(path)
 
 if (!existsSync(join(MIRROR, '.git'))) {
   fail(
@@ -125,11 +200,32 @@ if (!checkOnly && git(MIRROR, 'tag', '-l', tag)) {
   fail(`mirror: ${tag} already exists at ${MIRROR}. Bump the version or delete the tag.`)
 }
 
-/** What the mirror should contain: HEAD, minus the built directories. */
+/**
+ * What the mirror should contain: HEAD, minus the built directories, minus the
+ * internal documents, with the rewritten files carrying their filtered blob
+ * rather than the one in HEAD.
+ *
+ * The rewritten blobs are hashed here with `git hash-object` so that the
+ * verification below stays an exact blob comparison. Exempting them instead
+ * would leave the two files this list exists to filter as the only two nobody
+ * checks, which is precisely the wrong pair to stop looking at.
+ */
 const wanted = new Map()
 for (const line of git(ROOT, 'ls-tree', '-r', 'HEAD').split('\n')) {
   const [meta, path] = line.split('\t')
-  if (!isBuilt(path)) wanted.set(path, meta.split(' ')[2])
+  if (isBuilt(path) || isPrivate(path)) continue
+
+  const rewrite = REWRITES[path]
+  if (!rewrite) {
+    wanted.set(path, meta.split(' ')[2])
+    continue
+  }
+
+  const filtered = rewrite(readFileSync(join(ROOT, path), 'utf8'))
+  wanted.set(path, {
+    blob: execFileSync('git', ['hash-object', '--stdin'], { input: filtered, encoding: 'utf8' }).trim(),
+    content: filtered,
+  })
 }
 
 console.log(`mirror: ${MIRROR}`)
@@ -139,8 +235,21 @@ if (!checkOnly) {
   git(MIRROR, 'fetch', '--quiet', ROOT, 'HEAD')
   // read-tree rather than `git archive`, for the reason in the header comment.
   git(MIRROR, 'read-tree', 'FETCH_HEAD')
-  git(MIRROR, 'rm', '-r', '-q', '--cached', '--ignore-unmatch', ...BUILT)
+  // -f because read-tree has just put these in the index while the mirror's
+  // working tree has never carried them, and git treats an index entry with no
+  // matching file as a local change it refuses to discard without being told.
+  // Safe here: --cached only touches the index, and the working tree copy this
+  // would supposedly destroy does not exist.
+  git(MIRROR, 'rm', '-r', '-q', '-f', '--cached', '--ignore-unmatch', ...BUILT, ...PRIVATE)
   git(MIRROR, 'checkout-index', '-a', '-f')
+
+  // The filtered files are written over the checked-out copies and staged from
+  // the working tree, so the mirror commits the filtered blob rather than the
+  // one HEAD carries.
+  for (const [path, value] of wanted) {
+    if (typeof value === 'string') continue
+    writeFileSync(join(MIRROR, path), value.content)
+  }
 
   /**
    * checkout-index writes files and never removes them, so a file deleted from
@@ -181,12 +290,70 @@ for (const line of git(MIRROR, 'ls-files', '-s').split('\n').filter(Boolean)) {
 }
 
 const problems = []
-for (const [path, blob] of wanted) {
+for (const [path, value] of wanted) {
+  const blob = typeof value === 'string' ? value : value.blob
   if (!got.has(path)) problems.push(`missing:  ${path}`)
   else if (got.get(path) !== blob) problems.push(`content:  ${path}`)
 }
 for (const path of got.keys()) {
   if (!wanted.has(path)) problems.push(`extra:    ${path}`)
+}
+
+/**
+ * Kept in their own list, never merged into `problems`, for one reason: the
+ * reporting below truncates. `problems` is dominated by ordinary drift, one
+ * entry per file changed since the last release, which is routinely in the
+ * hundreds. A leak reported alongside them is a leak reported at position 60 of
+ * 130, which is to say not reported at all.
+ *
+ * That already happened. The surviving-reference check was written into
+ * `problems`, a deliberately planted reference was not visible in the output,
+ * and the check looked broken when it had in fact worked and been truncated
+ * away. These are printed first, in full, and they fail --check too, because
+ * "this would leak on the next release" is not a thing to report and exit zero
+ * on.
+ */
+const leaks = []
+
+// Everything above compares the mirror against what this script intends. This
+// asks whether the intent itself held, which is the question somebody will want
+// answered after a refactor of the lists above.
+for (const path of PRIVATE) {
+  if (got.has(path)) leaks.push(`withheld file present on the mirror: ${path}`)
+}
+
+/**
+ * The post-condition the filter is not clever enough to guarantee on its own.
+ *
+ * `dropRules` removes rules and never comments, so a comment that names a
+ * withheld document survives it. That is deliberate, and this is what catches
+ * it, naming the file and the line so the author rewords it in this repository
+ * rather than the filter growing a heuristic that guesses at prose.
+ */
+for (const path of Object.keys(REWRITES)) {
+  const shipped = wanted.get(path)
+  if (!shipped) continue
+
+  const text = typeof shipped === 'string' ? readFileSync(join(ROOT, path), 'utf8') : shipped.content
+  for (const [index, line] of text.split('\n').entries()) {
+    const hit = WITHHELD.find((name) => line.includes(name))
+    if (hit) leaks.push(`withheld "${hit}" survives in ${path}:${index + 1}: ${line.trim()}`)
+  }
+}
+
+if (leaks.length) {
+  fail(
+    `mirror: ${leaks.length} thing(s) would be published that must not be.`,
+    ...leaks.map((leak) => `  ${leak}`),
+    '',
+    'A file present on the mirror means a previous release put it there: remove',
+    'it with a commit rather than a rewrite, the way de51e22 did.',
+    '',
+    'A surviving mention means a comment in this repository names something that',
+    'is withheld. Reword it here so it stays true once the rule beneath it is',
+    'dropped. Do not widen the filter to delete prose it cannot reliably',
+    'identify, which is what it used to do and what it got wrong.',
+  )
 }
 
 /**

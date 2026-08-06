@@ -6,10 +6,25 @@
     page of red; a screen reader user hears the page title and nothing else, and
     has to walk the entire form to discover which of twelve fields is wrong.
 
-    So the summary is focusable (`tabindex="-1"`) and the controller focuses it,
-    role="alert" announces it without waiting to be found, and every entry links
-    to the field it describes, which is both a shortcut and, for a long form,
-    the difference between a fixable error and an abandoned one (WCAG 3.3.1).
+    So the summary is focusable (`tabindex="-1"`), theme.js's initErrorSummary()
+    focuses it, and every entry links to the field it describes, which is both a
+    shortcut and, for a long form, the difference between a fixable error and an
+    abandoned one (WCAG 3.3.1).
+
+    role="alert" is left off by default rather than added alongside that focus
+    call: ErrorSummary.vue's own comment explains why, a live region and a newly
+    focused element announce the same content twice. Vue keeps role="alert" for
+    a resubmission that fails with the exact same errors, because a persisted
+    node given focus a second time is not guaranteed to be re-announced. That
+    case does not exist here: every arrival on this path is a full page load, so
+    the element receiving focus is one the browser just parsed, never one
+    already sitting in the DOM, and a freshly focused element is announced
+    regardless of whether its text happens to match the previous failure.
+
+    `autofocus="false"` is for the rare page that deliberately moves focus
+    elsewhere: it renders role="alert" so the summary is still announced, and
+    opts itself out of initErrorSummary() so the runtime does not also focus it,
+    which combined with role="alert" is the exact defect this replaces.
 
     Reads the error bag itself, so a Blade form gets this by adding one tag.
 --}}
@@ -18,6 +33,7 @@
     'bag' => 'default',
     'title' => null,
     'id' => 'error-summary',
+    'autofocus' => true,
 ])
 
 @php
@@ -47,9 +63,17 @@
 @endphp
 
 @if ($wsuMessages->isNotEmpty())
-    <div {{ $attributes->class('wsu-error-summary') }}
+    @php
+        // Applied automatically rather than left for the caller to remember:
+        // role="alert" without this would still be focused by
+        // initErrorSummary(), the exact double announcement being avoided.
+        $wsuAttributes = $autofocus
+            ? $attributes
+            : $attributes->merge(['data-wsu-error-summary' => 'component']);
+    @endphp
+    <div {{ $wsuAttributes->class('wsu-error-summary') }}
          id="{{ $id }}"
-         role="alert"
+         @if (! $autofocus) role="alert" @endif
          tabindex="-1">
         {{-- A heading, not a styled paragraph, so the summary appears in the
              document outline and a screen reader user can reach it by moving

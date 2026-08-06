@@ -73,6 +73,25 @@ describe('EnvRibbon', () => {
     expect(ribbon.attributes('role')).toBe('status')
     expect(ribbon.text()).toContain('Staging')
   })
+
+  /**
+   * Laravel shares `production` as a boolean and this component wanted an
+   * array, so binding the documented shared props straight in threw
+   * `props.production.includes is not a function` and took the page down. Two
+   * halves of one system disagreed about the type of a prop they share by name.
+   */
+  it('accepts the boolean production flag Laravel actually shares', () => {
+    expect(mount(EnvRibbon, { props: { environment: 'production', production: true } }).html())
+      .toBe('<!--v-if-->')
+    expect(mount(EnvRibbon, { props: { environment: 'staging', production: false } }).classes())
+      .toContain('wsu-env-ribbon')
+  })
+
+  it('still accepts the list of environment names', () => {
+    expect(mount(EnvRibbon, { props: { environment: 'staging' } }).classes())
+      .toContain('wsu-env-ribbon')
+    expect(mount(EnvRibbon, { props: { environment: 'prod' } }).html()).toBe('<!--v-if-->')
+  })
 })
 
 describe('AppBar', () => {
@@ -499,6 +518,29 @@ describe('Footer', () => {
   it('hides the mark entirely when told to', () => {
     const footer = mountInPage(Footer, { props: { mark: false, links: [] } })
     expect(footer.find('.wsu-footer__mark').exists()).toBe(false)
+  })
+
+  /**
+   * A string `mark` is a unit lockup, and it renders a literal `<img>` pinned to
+   * that one file. That is the point of the prop, and it is also a trap: pass
+   * the STANDARD Warrior Strong mark's own URL and the theme-swapping background
+   * is replaced by a fixed light-theme image, which sits on the dark footer at a
+   * measured 2.05:1 against a required 4.5:1.
+   *
+   * Both the Inertia example and the shadcn `wsu-footer` item did exactly that,
+   * the registry item by default, so every consumer taking the default inherited
+   * it. This test pins the distinction that makes the two cases different, so a
+   * future change cannot quietly collapse them back together.
+   */
+  it('renders a real img only for a custom lockup, never for the standard mark', () => {
+    const standard = mountInPage(Footer, { props: { mark: true, links: [] } })
+    const custom = mountInPage(Footer, { props: { mark: '/marks/my-unit.svg', links: [] } })
+
+    expect(standard.find('.wsu-footer__mark img').exists()).toBe(false)
+    expect(standard.find('.wsu-footer__mark').attributes('role')).toBe('img')
+
+    expect(custom.find('.wsu-footer__mark img').exists()).toBe(true)
+    expect(custom.find('.wsu-footer__mark img').attributes('src')).toBe('/marks/my-unit.svg')
   })
 })
 

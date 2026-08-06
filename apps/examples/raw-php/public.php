@@ -251,13 +251,19 @@ echo "</div>\n";
 
 /*
 | WayneUI's own university identity: the lightweight alternative to the
-| official wayne.edu chrome this page uses above. wsu_masthead() and
-| wsu_university_footer() only ever return the official fragment, there is no
-| "native" variant in this standalone library the way the Blade components
-| have one (variant="native"), so the native markup is written out here by
-| hand, matching that Blade output and Vue's own defaults, only so the markup
-| contract has something to check all three independent implementations
-| against; see qa/parity/contract-coverage-map.md.
+| official wayne.edu chrome this page uses above.
+|
+| This markup is written out by hand, and as of 2.0.5 it no longer has to be.
+| wsu_masthead(['variant' => 'native']) and wsu_university_footer(['variant' =>
+| 'native']) now produce it, which is what the raw PHP guide teaches, and this
+| page is the one place still doing it the old way.
+|
+| Left as it is for one release on purpose. These forty lines are what the
+| markup contract compares the standalone path against, so replacing them with
+| a function call the same week that function was added would mean the contract
+| checked the function against itself rather than against an independent
+| implementation. Swapping it over is worth doing next release, once the
+| variant has a release behind it.
 */
 echo '<h2 style="margin-block:var(--wsu-space-6) var(--wsu-space-4)">WayneUI\'s own university identity</h2>';
 echo '<p class="wsu-prose" style="margin-block-end:var(--wsu-space-4)">An alternative to the official chrome above, for a page that wants the university lockup without the full official header and footer:</p>';

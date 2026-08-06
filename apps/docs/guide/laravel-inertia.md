@@ -368,9 +368,18 @@ const { wayneUi } = usePage().props
 wayneUi.app          // { name, title, heading, subheading, home, template }
 wayneUi.user         // { label, name, email } or null
 wayneUi.breadcrumbs  // [{ label, url, icon, current }]
-wayneUi.nav          // { primary: [...], sidebar: [...] }
+wayneUi.nav          // { primary: [...], sidebar: [...], sidebarEnabled: bool }
 wayneUi.environment  // { name, production, ribbon, label }
 ```
+
+`sidebarEnabled` is the one that is easy to read past. `config('wayne-ui.sidebar.enabled')`
+is what Blade's app shell reads to decide whether the sidebar and its drawer
+exist at all, and an Inertia layout that ignores it renders a sidebar the
+application has switched off. Measured against the layout above before the
+`v-if` was added: an empty 272 by 756 pixel column, identical whether the config
+value was true or false. That is the defect the prop exists to prevent, in the
+guide's own reference layout, which is a good reason to bind it rather than to
+describe it.
 
 Everything is nested under one key rather than scattered at the top level, so
 your own `auth` or `flash` prop cannot be clobbered. The key is configurable:
@@ -442,7 +451,7 @@ const wsu = computed(() => usePage().props.wayneUi)
       />
     </template>
 
-    <template #sidebar>
+    <template v-if="wsu.nav.sidebarEnabled" #sidebar>
       <Sidebar label="Sections">
         <SidebarNav :items="wsu.nav.sidebar" :link-as="Link" />
       </Sidebar>

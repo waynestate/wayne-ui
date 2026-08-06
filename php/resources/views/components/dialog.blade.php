@@ -29,7 +29,12 @@
     <form method="dialog">
         <div class="wsu-dialog__header">
             @if (filled($title))
-                <h2 class="wsu-dialog__title" id="{{ $wsuTitleId }}">{{ $title }}</h2>
+                {{-- No class on the heading: Dialog.vue and both static
+                     templates name it with an id alone. This carried
+                     `wsu-dialog__title` until 2.0.5, which had no rule anywhere
+                     in components.css, so it styled nothing and made two of the
+                     four paths disagree with the other two for no benefit. --}}
+                <h2 id="{{ $wsuTitleId }}">{{ $title }}</h2>
             @endif
 
             @if ($dismissible)

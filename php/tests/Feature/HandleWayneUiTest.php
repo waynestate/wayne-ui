@@ -81,6 +81,16 @@ it('shares the application identity and the resolved title', function () {
     ]);
 });
 
+it('reports which template a page-level Inertia layout can branch on', function () {
+    // A real application can plausibly reach both templates, Registration.vue
+    // and Catalog.vue in apps/examples/laravel-inertia being exactly that: the
+    // same reason a single shared layout, rather than one Blade view per
+    // template, would need to tell them apart at render time.
+    Config::set('wayne-ui.template', 'public');
+
+    expect(wayneUiMiddleware()->appProps())->toHaveKey('template', 'public');
+});
+
 it('shares nothing for the user when nobody is signed in', function () {
     expect(wayneUiMiddleware()->userProps())->toBeNull();
 });
@@ -140,6 +150,18 @@ it('gives a heading-only sidebar group no href of its own', function () {
 
     expect($props['sidebar'][0]['href'])->toBeNull()
         ->and($props['sidebar'][0]['items'][0]['href'])->toBe('/register');
+});
+
+it('shares whether the sidebar is enabled, matching app-shell.blade.php', function () {
+    // Blade decides whether the sidebar and its drawer toggle exist at all
+    // from wayne-ui.sidebar.enabled, a separate question from whether any
+    // items are configured. Without this in the payload, an Inertia layout
+    // has no way to make the same decision.
+    expect(wayneUiMiddleware()->navProps()['sidebarEnabled'])->toBeTrue();
+
+    Config::set('wayne-ui.sidebar.enabled', false);
+
+    expect(wayneUiMiddleware()->navProps()['sidebarEnabled'])->toBeFalse();
 });
 
 it('marks a sidebar group as current when one of its children is', function () {

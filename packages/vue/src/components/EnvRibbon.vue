@@ -19,11 +19,29 @@ const props = defineProps({
   environment: { type: String, default: 'production' },
   /** Overrides the generated wording. */
   label: { type: String, default: '' },
-  /** Environments considered live. Anything not listed shows the ribbon. */
-  production: { type: Array, default: () => ['production', 'prod'] },
+  /**
+   * Either a list of environment names considered live, or a plain boolean
+   * saying whether this IS production.
+   *
+   * The boolean form exists because `HandleWayneUi::environment()` shares
+   * exactly that: `'production' => Environment::isProduction()`. Binding the
+   * documented shared props straight into this component, which is the obvious
+   * thing to do on the Inertia path, used to throw
+   * `props.production.includes is not a function` and take the page down. Two
+   * halves of the same system disagreed about the type of a prop they share by
+   * name, and nothing compared them.
+   */
+  production: {
+    type: [Array, Boolean],
+    default: () => ['production', 'prod'],
+  },
 })
 
-const visible = computed(() => !props.production.includes(props.environment.toLowerCase()))
+const visible = computed(() => {
+  if (typeof props.production === 'boolean') return !props.production
+
+  return !props.production.includes(props.environment.toLowerCase())
+})
 const text = computed(
   () => props.label || `${props.environment}: data here is not real`,
 )

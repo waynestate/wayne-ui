@@ -14,7 +14,7 @@
   "registryDependencies": [
     "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
   ],
-  "docs": "A one-file forward to SidebarNav in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/SidebarNav.vue.",
+  "docs": "A one-file forward to SidebarNav in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
   "files": [
     {
       "path": "src/wsu/generated/WsuSidebarNav.vue",

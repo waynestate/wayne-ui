@@ -152,3 +152,81 @@ describe('icon sprite injection', () => {
     expect(document.getElementById(SPRITE_ID)).toBeNull()
   })
 })
+
+/**
+ * A missing sprite used to fail with nothing WayneUI-authored in the
+ * console: every icon on the page still rendered at the right size,
+ * completely empty, which reads as a stylesheet bug and sends whoever is
+ * debugging it looking in the wrong file. The browser's own 404 names the
+ * request, never what depended on it.
+ *
+ * Each test here uses a URL no other test in this file touches: injectSprite()
+ * dedupes a warning per URL for the life of the module (see theme.js's own
+ * warnedSpriteUrls), and this file imports that module once, so a shared URL
+ * would let an earlier test's warning silence this one.
+ */
+describe('console warning on a failed sprite', () => {
+  it('warns once, by name, when the sprite fails to load', async () => {
+    const url = 'https://wayneui.apps.wayne.edu/warn-network.svg'
+    document.documentElement.setAttribute('data-wsu-sprite', url)
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('network error'))))
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    init(document)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+    expect(warnSpy.mock.calls[0][0]).toContain(url)
+    warnSpy.mockRestore()
+  })
+
+  it('warns on a 404 response, not only on a network error', async () => {
+    const url = 'https://wayneui.apps.wayne.edu/warn-404.svg'
+    document.documentElement.setAttribute('data-wsu-sprite', url)
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: false, status: 404 })))
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    init(document)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+    expect(warnSpy.mock.calls[0][0]).toContain(url)
+    warnSpy.mockRestore()
+  })
+
+  it('warns once for the same failed URL no matter how many icons trigger a retry', async () => {
+    const url = 'https://wayneui.apps.wayne.edu/warn-repeat.svg'
+    document.documentElement.setAttribute('data-wsu-sprite', url)
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))))
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    // Stands in for several <Icon>s each triggering their own call to
+    // init(), the way useChromeRuntime() does once per mounted subtree: a
+    // failed attempt clears the shared in-flight promise (see injectSprite's
+    // own comment), so each of these genuinely re-fetches.
+    init(document)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    init(document)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    init(document)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+    warnSpy.mockRestore()
+  })
+
+  it('stays quiet on the happy path', async () => {
+    const url = 'https://wayneui.apps.wayne.edu/warn-success.svg'
+    document.documentElement.setAttribute('data-wsu-sprite', url)
+    vi.stubGlobal('fetch', vi.fn(() =>
+      Promise.resolve({ ok: true, text: () => Promise.resolve(fakeSprite('wsu-warn-success')) }),
+    ))
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    init(document)
+    await vi.waitFor(() => expect(document.getElementById(SPRITE_ID)).not.toBeNull())
+
+    expect(warnSpy).not.toHaveBeenCalled()
+    warnSpy.mockRestore()
+  })
+})

@@ -20,7 +20,21 @@ defineProps({
   /** Overrides the generated wording. */
   label: { type: String, default: '' },
   /** Environments considered live. Anything not listed shows the ribbon. */
-  production: { type: Array, default: () => ['production', 'prod'] },
+  /**
+   * Either a list of environment names considered live, or a plain boolean.
+   *
+   * The boolean form exists because `HandleWayneUi::environment()` shares
+   * exactly that. This wrapper declared `Array` alone until 2.0.5, one release
+   * after the component it forwards to accepted both, so a shadcn consumer
+   * binding Laravel's shared props got a prop type warning from the wrapper
+   * about a value the component underneath handles correctly.
+   *
+   * That is the same defect the component's own fix was written about: two
+   * halves of one system disagreeing about the type of a prop they share by
+   * name, with nothing comparing them. This half was missed because the fix
+   * changed the component and nothing rebuilt or rechecked the wrapper.
+   */
+  production: { type: [Array, Boolean], default: () => ['production', 'prod'] },
 })
 </script>
 

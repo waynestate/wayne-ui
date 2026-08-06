@@ -440,13 +440,13 @@ Page structure:
 | --- | --- |
 | `wsu_shell_start(array $opts)` | Doctype through the opening of `<main>` |
 | `wsu_shell_end()` | Closing `</main>`, the footer and the closing tags |
-| `wsu_skip_link()` | The bypass link |
+| `wsu_skip_link(?string $target, string $label)` | The bypass link |
 | `wsu_app_bar(array $opts)` | The application bar on its own |
 | `wsu_sidebar(array $opts)` | The drawer and its navigation |
-| `wsu_breadcrumbs(?array $crumbs)` | The trail |
+| `wsu_breadcrumbs(?array $crumbs, string $label)` | The trail |
 | `wsu_page_header(array $opts)` | The h1 block |
 | `wsu_footer(array $opts)` | The compact footer |
-| `wsu_masthead()` / `wsu_university_footer()` | The official chrome, public template only |
+| `wsu_masthead(array $opts)` / `wsu_university_footer(array $opts)` | The university chrome. Official by default, `'variant' => 'native'` for WayneUI's own |
 | `wsu_env_ribbon(array $opts)` | The non-production strip |
 | `wsu_theme_script(?string $nonce = null)` | The pre-paint script, if you own your own `<head>` |
 
@@ -458,12 +458,45 @@ Components:
 | `wsu_badge(string $label, array $opts)` | A status pill |
 | `wsu_alert(array $opts)` | A status message with its icon and role |
 | `wsu_stat(string $label, $value, array $opts)` | A figure with its label |
-| `wsu_card_start()` / `wsu_card_end()` | A bounded region |
-| `wsu_table_start(string $caption, array $opts)` / `wsu_table_end()` | A scrollable, named table region |
+| `wsu_card_start(array $opts)` / `wsu_card_end(array $opts)` | A bounded region |
+| `wsu_table_start(string $caption, array $opts)` / `wsu_table_end(array $opts)` | A scrollable, named table region |
 | `wsu_field(array $opts)` | Input, textarea, select, checkbox or radio, fully wired |
 | `wsu_pagination(array $links, array $opts)` | Page links |
 | `wsu_empty(array $opts)` | The nothing-here state |
 | `wsu_icon(string $name, array $attributes)` | One sprite reference |
+| `wsu_avatar(string $name, array $opts)` | A person, as a photo or initials |
+| `wsu_status_dot(string $label, array $opts)` | A colored dot with its label |
+| `wsu_kbd(string $label)` | A literal keyboard key or shortcut |
+| `wsu_divider(string $label, array $opts)` | A labeled rule between blocks of content |
+| `wsu_progress(string $label, ?float $value, array $opts)` | A determinate, or indeterminate, progress bar |
+| `wsu_loading(string $label, array $opts)` | An in-progress marker with its label |
+| `wsu_skeleton(array $opts)` | A loading placeholder shape |
+| `wsu_timeline(array $items)` | A sequence of dated events, read as one history |
+| `wsu_accordion(array $items)` | A set of disclosures, each a native `<details>` |
+| `wsu_tabs(array $items, array $opts)` | Tabs: real links by default, or a scripted widget with `js` |
+| `wsu_carousel(array $slides, string $label)` | Slides moved between with Previous, Next or a row of dots |
+| `wsu_chat(array $items, string $label)` | A conversation transcript, read in the order it happened |
+| `wsu_toasts_start(array $opts)` / `wsu_toasts_end()` | The named region a `wsu_toast()` sits inside |
+| `wsu_toast(array $opts)` | One notification, meant to sit inside the region above |
+| `wsu_dialog_start(array $opts)` / `wsu_dialog_end(array $opts)` | A modal dialog, built on the native `<dialog>` element |
+| `wsu_error_summary(array $errors, array $opts)` | The list of failures at the top of a submitted form |
+| `wsu_countdown(string $target, string $label, array $opts)` | A count to a fixed moment, with a pause control |
+| `wsu_text_rotate(array $items, string $label, array $opts)` | A rotating announcement strip, with a pause control |
+| `wsu_code_block(string $code, array $opts)` | A block of code with a button that copies it |
+| `wsu_terminal(array $lines, array $opts)` | A recorded terminal session, not code to copy |
+| `wsu_browser_start(array $opts)` / `wsu_browser_end()` | A browser window frame around whatever comes between the two calls |
+| `wsu_window_start(array $opts)` / `wsu_window_end()` | A generic window frame around whatever comes between the two calls |
+| `wsu_phone_start(array $opts)` / `wsu_phone_end()` | A phone body frame around whatever comes between the two calls |
+
+`wsu_error_summary()` takes focus by default and renders no `role`, because a
+freshly focused element and a `role="alert"` on that same element announce the
+same content twice. Pass `'autofocus' => false` for the rare page that moves
+focus elsewhere on purpose: the summary then renders `role="alert"` instead, so
+it is still announced, and automatically carries
+`data-wsu-error-summary="component"`, which is what stops the shared runtime
+from also trying to focus it. Combining `role="alert"` with the runtime's own
+focus call is the exact defect this replaces, so the option turns both on
+together rather than leaving the second for a caller to remember.
 
 Helpers, if you are writing markup yourself:
 
@@ -474,7 +507,13 @@ Helpers, if you are writing markup yourself:
 | `wsu_url_attr(string $name, ?string $url, string $fallback = '#')` | One finished `name="..."` attribute, escaped once |
 | `wsu_attrs(array $attributes)` | An attribute string, escaped |
 | `wsu_classes(array $classes)` | A class string, from a list or a condition map |
-| `wsu_asset(string $path)` | A URL under your configured assets folder |
+| `wsu_asset(string $path, ?array $opts)` | A URL under your configured assets folder |
+
+`wsu_asset()`'s `$opts` is the resolved options array it reads `assets` from.
+Every call site above leaves it out and gets the request's own configuration,
+set once by `wsu_shell_start()` or `wsu_configure()`; pass an array only to
+resolve a path against a different configuration than the one already in
+effect for this request.
 
 ## 6. The public template
 
@@ -501,6 +540,33 @@ CDN fallback the way there is for the stylesheet and the sprite, because
 document root, not against an absolute `assets` URL. Miss one and
 `wsu_shell_start()` throws a `RuntimeException` naming the file it could not
 find, rather than rendering a page with no university identity.
+
+### The native variant, if you are not using the official chrome
+
+Both take `'variant' => 'native'`, which renders WayneUI's own masthead and
+university footer instead of the vendored fragments:
+
+```php
+<?= wsu_masthead([
+  'variant' => 'native',
+  'search' => true,
+  'links' => [
+    ['label' => 'Admissions', 'href' => 'https://wayne.edu/admissions'],
+  ],
+]) ?>
+```
+
+Nothing to fetch and no `RuntimeException` to avoid, since there is no vendored
+file behind it. This is the same markup the Blade and Vue paths emit for
+`Masthead` and `UniversityFooter`, so a page that uses it agrees with the other
+three paths rather than with the two that render the official fragment.
+
+Note the landmark difference, which is deliberate on both sides. The official
+fragment is a `div` and carries no landmark, because on a public page the app
+bar below it is the `banner` and a page may only have one. The native variant
+carries `role="region"` with a label, because a wordmark linking home is not a
+navigation menu, and without a landmark it would be unreachable to anyone moving
+by region.
 
 ## Where to look next
 

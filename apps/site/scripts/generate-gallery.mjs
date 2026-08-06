@@ -79,7 +79,7 @@ const known = new Set([...fromContract, ...fromStylesheet])
  * deleted" is not visible from the markup, and the gallery page prints this
  * list so a reader can see which it is.
  *
- * A consumer writing `.wsu-dialog__title { ... }` in their own stylesheet gets
+ * A consumer writing `.some-unstyled-hook { ... }` in their own stylesheet gets
  * no design system behavior underneath it. That is worth knowing.
  *
  * The tab set wrapper used to be here and has earned a rule of its own, which
@@ -88,7 +88,14 @@ const known = new Set([...fromContract, ...fromStylesheet])
  * list only means anything if it is made to keep up.
  */
 const UNSTYLED_HOOKS = new Map([
-  ['wsu-dialog__title', 'The dialog heading. Inherits from the base heading styles rather than declaring its own.'],
+  // Empty, and correctly so. `wsu-dialog__title` lived here until 2.0.5. It was
+  // never a hook anybody chose, it was a leftover that Blade and raw PHP
+  // emitted and Vue and both static templates did not, with no rule behind it
+  // on any path. Removing it from the two that emitted it made the four paths
+  // agree, which is worth more than documenting the disagreement.
+  //
+  // The stale check below still runs against an empty map, so the moment a real
+  // unstyled hook appears it has to be justified here or the build fails.
 ])
 
 const classesIn = (html) => {

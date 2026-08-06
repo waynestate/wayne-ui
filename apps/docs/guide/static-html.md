@@ -453,8 +453,8 @@ sprite handling above, it wires these data attributes:
 
 Table sorting needs no attribute at all. Any button with the class
 `wsu-table__sort` inside a `th` is bound automatically, on this path the same
-way it is on every other one. See [the table page](/components/table) for what
-that button does and the one case where this module leaves a table alone.
+way it is on every other one. See [the table page](/components/data-table) for
+what that button does and the one case where this module leaves a table alone.
 
 The drawer moves focus into the panel on open, traps Tab inside it while it is
 open, closes on Escape, and puts focus back on the button that opened it. It

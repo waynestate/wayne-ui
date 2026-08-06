@@ -241,16 +241,16 @@ echo wsu_phone_end();
 echo '<div style="margin-block-start:var(--wsu-space-8);max-inline-size:34rem">';
 echo '<form action="#" method="post">';
 
-// Focusable (theme.js's initErrorSummary() moves focus here on page load) and
-// role="alert" besides, since a full page load has no way to tell a fresh
-// failure from a resubmission with the exact same errors; see this function's
-// own doc comment and ErrorSummary.vue's, which only adds role="alert" for
-// that resubmission case because it can tell the difference.
+// No role="alert" here: focus is what reaches a screen reader user straight
+// after a real failed submit, and combining it with role="alert" announces
+// the same content twice; see wsu_error_summary()'s own doc comment and
+// ErrorSummary.vue's, which reasons through the identical trade-off.
 //
-// data-wsu-error-summary="component" opts THIS instance out of the auto-focus.
-// A real page only renders this after a submission actually failed, and
-// stealing focus then is the point; this page always shows it, so without the
-// opt-out every visit would silently move focus off the top of the document.
+// data-wsu-error-summary="component" opts THIS instance out of
+// initErrorSummary()'s auto-focus. A real page only renders this after a
+// submission actually failed, and stealing focus then is the point; this page
+// always shows it, so without the opt-out every visit would silently move
+// focus off the top of the document.
 echo wsu_error_summary(
     ['reason' => 'Tell us why you need this override.'],
     ['attrs' => ['data-wsu-error-summary' => 'component']],

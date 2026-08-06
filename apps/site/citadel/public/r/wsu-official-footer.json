@@ -14,7 +14,7 @@
   "registryDependencies": [
     "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
   ],
-  "docs": "A one-file forward to OfficialFooter in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsufooter, the real footer, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the footer itself belongs to @waynestate/wsufooter, not to this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/OfficialFooter.vue.",
+  "docs": "A one-file forward to OfficialFooter in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsufooter, the real footer, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the footer itself belongs to @waynestate/wsufooter, not to this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components.",
   "files": [
     {
       "path": "src/wsu/generated/WsuOfficialFooter.vue",

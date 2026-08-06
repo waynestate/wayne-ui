@@ -37,6 +37,7 @@ import {
   Countdown,
   DataTable,
   Divider,
+  EnvRibbon,
   Icon,
   Input,
   Loading,
@@ -133,6 +134,22 @@ function visit(page) {
   <SkipLink />
 
   <AppShell>
+    <!--
+      Non-production indicator. Blade's app-shell carries this by default on
+      the public template; this page is the Vue rendering of the same
+      template and must carry the same warning, or a Citadel review
+      environment reached through here would look indistinguishable from the
+      live catalog. See Registration.vue for the internal template's copy of
+      this exact block: one pattern, not two independently maintained ones.
+    -->
+    <template #ribbon>
+      <EnvRibbon
+        v-if="wayneUi.environment.ribbon"
+        :environment="wayneUi.environment.name"
+        :label="wayneUi.environment.label"
+      />
+    </template>
+
     <template #masthead>
       <OfficialHeader />
     </template>

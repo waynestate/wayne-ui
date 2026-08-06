@@ -185,13 +185,22 @@ class HandleWayneUi
      * Blade components, which is exactly the drift this middleware exists to
      * prevent.
      *
-     * @return array{primary: list<array<string, mixed>>, sidebar: list<array<string, mixed>>}
+     * WHY sidebarEnabled, alongside a list rather than folded into it:
+     * app-shell.blade.php and app-bar.blade.php both read
+     * `wayne-ui.sidebar.enabled` to decide whether the sidebar and its drawer
+     * toggle exist at all, a separate question from whether any items happen to
+     * be configured. Without this, an Inertia layout has no way to make the
+     * same decision and renders the sidebar chrome unconditionally, an empty
+     * drawer included.
+     *
+     * @return array{primary: list<array<string, mixed>>, sidebar: list<array<string, mixed>>, sidebarEnabled: bool}
      */
     protected function nav(): array
     {
         return [
             'primary' => $this->resolveItems((array) config('wayne-ui.nav', [])),
             'sidebar' => $this->resolveItems((array) config('wayne-ui.sidebar.items', [])),
+            'sidebarEnabled' => (bool) config('wayne-ui.sidebar.enabled', true),
         ];
     }
 

@@ -22,12 +22,28 @@
 /brand               export-ignore
 /contract            export-ignore
 
+# The test suite. Measured on v2.0.4: 11 files and 240 KB of the 1.4 MB a
+# Composer consumer downloads, to run a suite nobody downstream runs. Nothing
+# downstream can even reach it, because `autoload-dev` is not installed for a
+# consumer, so this removes weight and no capability.
+/php/tests           export-ignore
+
 # Internal working documents, addressed to whoever maintains this repository
 # rather than to somebody consuming it.
+#
+# Written so it stays true as entries leave. `scripts/release-mirror.mjs`
+# withholds several of these from the public mirror by dropping their lines from
+# this file, and a comment that enumerated them would be left describing files
+# that are no longer underneath it.
 /ADR                 export-ignore
 /MIGRATING.md        export-ignore
 
-# Tooling configuration that only matters inside this repository.
+# Tooling configuration that only matters inside this repository. `.editorconfig`
+# and `.stylelintrc.json` were missing from this list and shipped to every
+# Composer consumer through v2.0.4, which is the same oversight as the rest of
+# the list, just quieter because they are small.
+/.editorconfig       export-ignore
+/.stylelintrc.json   export-ignore
 /eslint.config.js    export-ignore
 /package.json        export-ignore
 /pnpm-lock.yaml      export-ignore

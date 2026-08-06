@@ -1019,26 +1019,101 @@ if (! function_exists('wsu_e')) {
     /**
      * The university masthead, for publicly reachable applications.
      *
-     * Its own search field searches the university website. That is a different
-     * control with a different job from the application's search below it, which is
-     * why the public template's own search is an expanding icon rather than a second
-     * permanent box beside it.
+     * Two variants, and the default is the right one almost always:
      *
-     * WHY THIS IS NOT WRAPPED IN A <header>: wsu_app_bar() is already a <header>,
-     * and it sits directly below this on every public page, so a second one here
-     * would give the page two banners where a page may only have one. This
-     * fragment is a div and carries no landmark of its own, so its login and
-     * search regions sit outside every landmark, same as the university footer's
-     * privacy and copyright links do below. That is the one exclusion the
-     * accessibility suite's advisory pass carries by name for exactly this
-     * dependency; see apps/a11y/tests/axe.spec.mjs. Reaching for a landmark here
-     * anyway is what caused the duplicate banner in the first place.
+     *   official  (default) the real wayne.edu masthead, read from the official
+     *             chrome build. Its own search field searches the university
+     *             website, a different control with a different job from the
+     *             application's search below it, which is why the public
+     *             template's own search is an expanding icon rather than a
+     *             second permanent box beside it.
      *
-     * @param  array<string, mixed>  $opts
+     *   native    a WayneUI rendering of the same idea using the .wsu-masthead
+     *             classes in chrome.css, for a page that wants the university
+     *             lockup and a couple of utility links without the full
+     *             official header. Matches
+     *             php/resources/views/components/masthead.blade.php exactly, so
+     *             this is one more path rendering the same markup rather than a
+     *             fourth thing to keep in step.
+     *
+     *             NOT Masthead.vue exactly, and saying so here because this
+     *             comment claimed it did. Vue renders the search submit as
+     *             `wsu-btn--icon` where Blade and this both render
+     *             `wsu-btn--ghost`, and Vue derives the field id per instance
+     *             where these two hardcode `wsu-site-search`. That drift
+     *             predates the native variant; adding it entrenched one side of
+     *             an existing disagreement rather than creating one. The markup
+     *             contract cannot see any of it, because the native masthead in
+     *             public-app.html carries no search at all.
+     *
+     * WHY NEITHER VARIANT IS WRAPPED IN A <header>: wsu_app_bar() is already a
+     * <header>, and it sits directly below this on every public page, so a
+     * second one here would give the page two banners where a page may only
+     * have one. The official fragment is a div and carries no landmark of its
+     * own, so its login and search regions sit outside every landmark, same as
+     * the university footer's privacy and copyright links do below. That is the
+     * one exclusion the accessibility suite's advisory pass carries by name for
+     * exactly this dependency; see apps/a11y/tests/axe.spec.mjs. The native
+     * variant carries role="region" instead, for the same reason
+     * Masthead.vue's own comment gives: a wordmark linking home is not itself a
+     * navigation menu, so without a landmark here it would be unreachable by
+     * anyone navigating by region.
+     *
+     * @param  array<string, mixed>  $opts  variant, wordmark, links, search
      */
     function wsu_masthead(array $opts = []): string
     {
-        return wsu_official_fragment('official-header.html', wsu_resolve($opts));
+        $o = wsu_resolve($opts);
+
+        if (($opts['variant'] ?? 'official') !== 'native') {
+            return wsu_official_fragment('official-header.html', $o);
+        }
+
+        $links = array_values(array_filter((array) ($opts['links'] ?? [])));
+        $search = (bool) ($opts['search'] ?? false);
+        $wordmarkOverride = $opts['wordmark'] ?? null;
+        $wordmark = is_string($wordmarkOverride) && $wordmarkOverride !== ''
+            ? $wordmarkOverride
+            : wsu_mark('wsu-wordmark-reverse.svg', $o);
+
+        ob_start(); ?>
+<div class="wsu-masthead" role="region" aria-label="University">
+  <div class="wsu-masthead__inner">
+    <a class="wsu-masthead__wordmark" href="<?= wsu_url((string) $o['university_url']) ?>">
+      <img src="<?= wsu_e($wordmark) ?>" alt="Wayne State University" width="605" height="65">
+    </a>
+
+    <div class="wsu-masthead__utility">
+<?php foreach ($links as $link) {
+    $link = (array) $link; ?>
+      <a class="wsu-masthead__link" href="<?= wsu_url($link['href'] ?? $link['url'] ?? null) ?>"><?php
+    if (isset($link['icon'])) {
+        echo wsu_icon((string) $link['icon']);
+    }
+    echo wsu_e($link['label'] ?? ''); ?></a>
+<?php } ?>
+<?php if ($search) {
+    // Searches wayne.edu, deliberately not this application. One fixed
+    // id is safe here: chrome.css and every example render one masthead
+    // per page, unlike the tables and cards wsu_unique_id() protects,
+    // which a page can legitimately repeat.
+    $searchId = 'wsu-site-search'; ?>
+
+      <form class="wsu-masthead__search" role="search" action="https://wayne.edu/search" method="get">
+        <label class="wsu-sr-only" for="<?= wsu_e($searchId) ?>">Search wayne.edu</label>
+        <input class="wsu-masthead__search-field" id="<?= wsu_e($searchId) ?>" name="q" type="search"
+               placeholder="Search wayne.edu">
+        <button class="wsu-btn wsu-btn--ghost" type="submit">
+          <span class="wsu-sr-only">Search wayne.edu</span>
+          <?= wsu_icon('search') ?>
+
+        </button>
+      </form>
+<?php } ?>
+    </div>
+  </div>
+</div>
+<?php return (string) ob_get_clean();
     }
 
     /**
@@ -1054,16 +1129,86 @@ if (! function_exists('wsu_e')) {
      *   internal application  ->  wsu_app_bar()  + wsu_footer()
      *   publicly reachable    ->  wsu_masthead() + wsu_university_footer()
      *
-     * WHY THE <footer> WRAPPER: the official fragment is a div and carries no
-     * landmark of its own. Wrapping it here, outside the fragment, gives the
-     * page its one contentinfo landmark without touching a single attribute
-     * inside the dependency.
+     * Two variants, matching the masthead:
      *
-     * @param  array<string, mixed>  $opts
+     *   official  (default) the real wayne.edu footer, read from the official
+     *             chrome build.
+     *   native    the .wsu-university-footer layout in chrome.css, matching
+     *             php/resources/views/components/university-footer.blade.php
+     *             and UniversityFooter.vue.
+     *
+     * WHY THE <footer> WRAPPER ON THE OFFICIAL VARIANT: that fragment is a div
+     * and carries no landmark of its own. Wrapping it here, outside the
+     * fragment, gives the page its one contentinfo landmark without touching a
+     * single attribute inside the dependency. The native variant is already a
+     * <footer> itself, so nothing further wraps it.
+     *
+     * @param  array<string, mixed>  $opts  variant, address, columns, legal, copyright
      */
     function wsu_university_footer(array $opts = []): string
     {
-        return '<footer>'.wsu_official_fragment('official-footer.html', wsu_resolve($opts)).'</footer>';
+        $o = wsu_resolve($opts);
+
+        if (($opts['variant'] ?? 'official') !== 'native') {
+            return '<footer>'.wsu_official_fragment('official-footer.html', $o).'</footer>';
+        }
+
+        $address = array_values(array_filter((array) ($opts['address'] ?? [])));
+        $columns = array_values(array_filter((array) ($opts['columns'] ?? [])));
+        $legal = array_values(array_filter((array) ($opts['legal'] ?? [])));
+        $copyright = $opts['copyright'] ?? ('© '.date('Y').' Wayne State University');
+
+        ob_start(); ?>
+<footer class="wsu-university-footer">
+  <div class="wsu-university-footer__inner">
+    <div class="wsu-university-footer__top">
+      <div>
+        <a class="wsu-university-footer__mark" href="<?= wsu_url((string) $o['university_url']) ?>">
+          <img src="<?= wsu_e(wsu_mark('wsu-wordmark-reverse.svg', $o)) ?>" alt="Wayne State University" width="605" height="65">
+        </a>
+<?php if ($address !== []) { ?>
+
+        <address class="wsu-university-footer__address"><?php
+            foreach ($address as $index => $line) {
+                if ($index > 0) {
+                    echo '<br>';
+                }
+                echo wsu_e($line);
+            } ?></address>
+<?php } ?>
+      </div>
+<?php foreach ($columns as $index => $column) {
+    $column = (array) $column;
+    $columnId = 'wsu-footer-'.wsu_slug((string) ($column['heading'] ?? ''), 'column-'.$index); ?>
+
+      <div>
+        <p class="wsu-university-footer__heading" id="<?= wsu_e($columnId) ?>"><?= wsu_e($column['heading'] ?? '') ?></p>
+        <ul class="wsu-university-footer__list" aria-labelledby="<?= wsu_e($columnId) ?>">
+<?php foreach ((array) ($column['links'] ?? []) as $link) {
+    $link = (array) $link; ?>
+          <li><a href="<?= wsu_url($link['href'] ?? $link['url'] ?? null) ?>"><?= wsu_e($link['label'] ?? '') ?></a></li>
+<?php } ?>
+        </ul>
+      </div>
+<?php } ?>
+    </div>
+
+    <div class="wsu-university-footer__bottom">
+<?php if ($legal !== []) { ?>
+
+      <ul class="wsu-university-footer__legal">
+<?php foreach ($legal as $link) {
+    $link = (array) $link; ?>
+        <li><a href="<?= wsu_url($link['href'] ?? $link['url'] ?? null) ?>"><?= wsu_e($link['label'] ?? '') ?></a></li>
+<?php } ?>
+      </ul>
+<?php } ?>
+
+      <p class="wsu-university-footer__copyright"><?= wsu_e($copyright) ?></p>
+    </div>
+  </div>
+</footer>
+<?php return (string) ob_get_clean();
     }
 
     /*
@@ -2665,7 +2810,10 @@ if ($title !== null && $title !== '') { ?>
   <form method="dialog">
     <div class="wsu-dialog__header">
 <?php if ($hasTitle) { ?>
-      <h2 class="wsu-dialog__title" id="<?= wsu_e($titleId) ?>"><?= wsu_e($title) ?></h2>
+      <?php // No class: Dialog.vue and both static templates name the heading
+            // with an id alone. `wsu-dialog__title` had no rule in
+            // components.css, so it styled nothing and split the four paths.?>
+      <h2 id="<?= wsu_e($titleId) ?>"><?= wsu_e($title) ?></h2>
 <?php }
 if ($dismissible) { ?>
       <button class="wsu-btn wsu-btn--icon wsu-btn--ghost" type="submit" value="dismiss">
@@ -3111,16 +3259,29 @@ if ($errorId !== null) { ?>
      * title and nothing else, and has to walk the entire form to discover
      * which field is wrong.
      *
-     * So the summary is focusable (tabindex="-1"), role="alert" announces it
-     * without waiting to be found, and every entry links to the id of the
-     * field it describes. Matching
+     * So the summary is focusable (tabindex="-1") and every entry links to the
+     * id of the field it describes. Matching
      * php/resources/views/components/form/error-summary.blade.php, with one
      * difference: there is no request-scoped error bag to read here, because
      * there is no framework holding one. $errors is supplied directly by the
      * caller, field id (the same id wsu_field() gave that field) to message.
      *
+     * role="alert" is left off by default and theme.js's initErrorSummary()
+     * moves focus here instead: ErrorSummary.vue's own comment is why, a live
+     * region and a newly focused element announce the same content twice.
+     * There is no Vue-style repeated-submission case to weigh against that
+     * here, because every arrival on this path is a full page load, so the
+     * element receiving focus is always one the browser just created rather
+     * than one already sitting in the DOM with unchanged text; a screen reader
+     * announces a freshly focused element regardless. Pass `autofocus: false`
+     * for the rare page that moves focus somewhere else deliberately: this
+     * then renders role="alert" so the summary is still announced, and opts
+     * itself out of initErrorSummary() so the runtime does not also try to
+     * focus it, which combined with role="alert" is the exact defect this
+     * replaces.
+     *
      * @param  array<string, string>  $errors  field id => message
-     * @param  array<string, mixed>  $opts  id, title, attrs
+     * @param  array<string, mixed>  $opts  id, title, autofocus, attrs
      */
     function wsu_error_summary(array $errors = [], array $opts = []): string
     {
@@ -3135,15 +3296,23 @@ if ($errorId !== null) { ?>
             ? 'There is a problem with one answer.'
             : 'There are problems with '.$count.' answers.');
 
+        $autofocus = (bool) ($opts['autofocus'] ?? true);
+        $role = $autofocus ? '' : ' role="alert"';
+
         // `attrs` is how a caller opts a specific instance out of theme.js's
         // auto-focus, with data-wsu-error-summary="component", the same
         // mechanism ErrorSummary.vue uses to manage its own focus instead.
-        // Never reached for a real form: a real failed submission is exactly
-        // the case that auto-focus exists for.
-        $attrs = wsu_attrs($opts['attrs'] ?? []);
+        // Applied automatically when autofocus is off, since role="alert"
+        // and the runtime's own focus() landing together is the thing being
+        // avoided, not something left for the caller to remember.
+        $attrsArray = (array) ($opts['attrs'] ?? []);
+        if (! $autofocus && ! array_key_exists('data-wsu-error-summary', $attrsArray)) {
+            $attrsArray['data-wsu-error-summary'] = 'component';
+        }
+        $attrs = wsu_attrs($attrsArray);
 
         ob_start(); ?>
-<div class="wsu-error-summary" id="<?= wsu_e($id) ?>" role="alert" tabindex="-1"<?= $attrs ?>>
+<div class="wsu-error-summary" id="<?= wsu_e($id) ?>"<?= $role ?> tabindex="-1"<?= $attrs ?>>
   <h2><?= wsu_e($title) ?></h2>
 
   <ul class="wsu-error-summary__list">

@@ -223,7 +223,7 @@ for (const theme of ['light', 'dark']) {
 test('@visual the page body does not scroll sideways at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
 
-  for (const path of ['', 'tokens', 'components/table', 'migrating']) {
+  for (const path of ['', 'tokens', 'components/data-table', 'migrating']) {
     await page.goto(path)
     await page.waitForLoadState('networkidle')
 

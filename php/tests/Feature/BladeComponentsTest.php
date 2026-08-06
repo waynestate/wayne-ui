@@ -1136,10 +1136,38 @@ it('summarises errors as links to the fields that failed', function () {
     $html = $this->render('<x-wsu::form.error-summary />');
 
     expect($html)
-        ->toContain('class="wsu-error-summary" id="error-summary" role="alert" tabindex="-1"')
+        ->toContain('class="wsu-error-summary" id="error-summary" tabindex="-1"')
         ->toContain('There are problems with 2 answers.')
         ->toContain('<li><a href="#course">That course does not exist.</a></li>')
         ->toContain('<li><a href="#reason">Tell us why you need this override.</a></li>');
+});
+
+it('does not combine role="alert" with the focus initErrorSummary() gives it', function () {
+    // Both together announce the summary twice, once as a live region and
+    // once as the newly focused element; ErrorSummary.vue's own comment
+    // reasons through the identical trade-off. Autofocus is the default, so
+    // role is left off and the runtime's own focus call reaches the screen
+    // reader instead.
+    $this->withViewErrors(['delivery' => 'Choose how you want to attend.']);
+
+    $html = $this->render('<x-wsu::form.error-summary />');
+
+    expect($html)->not->toContain('role="alert"')
+        ->and($html)->not->toContain('data-wsu-error-summary');
+});
+
+it('adds role="alert" and opts out of the runtime focus when autofocus is off', function () {
+    // The one case that still needs the live region: nothing is going to
+    // move focus there, so role="alert" is what makes the summary announced
+    // at all. The opt-out attribute is applied automatically, since leaving
+    // it to the caller to remember reintroduces the exact double
+    // announcement this option exists to avoid.
+    $this->withViewErrors(['delivery' => 'Choose how you want to attend.']);
+
+    $html = $this->render('<x-wsu::form.error-summary :autofocus="false" />');
+
+    expect($html)
+        ->toContain('class="wsu-error-summary" data-wsu-error-summary="component" id="error-summary" role="alert" tabindex="-1"');
 });
 
 it('lands the summary link on the radio group it names', function () {

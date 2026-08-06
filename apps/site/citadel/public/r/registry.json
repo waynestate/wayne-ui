@@ -514,7 +514,7 @@
         {
           "path": "src/wsu/WsuFooter.vue",
           "type": "registry:component",
-          "content": "<script setup>\n/**\n * The internal application footer.\n *\n * The pairing is deliberate and stated in chrome.css:\n *\n *   internal application  ->  WsuAppBar + WsuFooter\n *   publicly accessible   ->  the official @waynestate header and footer\n *\n * A public site needs the contact, accessibility and non-discrimination\n * information the university publishes. An internal tool needs a route back to\n * the help desk and a copyright line, which is what the defaults below are.\n * Edit the links; they are the one part of the footer that is per-application.\n *\n * `#mark` and `#meta` are forwarded to the real Footer, only when you pass\n * them: an inline SVG lockup instead of the `mark` prop's `<img>`, or richer\n * meta content than a plain string. Leave them out and the `mark`/`meta` props\n * above still work exactly as documented.\n */\nimport { Footer } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  /** Warrior Strong, or your unit's lockup. */\n  mark: { type: String, default: '/assets/wayne-ui/marks/warrior-strong.svg' },\n  markAlt: { type: String, default: 'Warrior Strong' },\n  /** `[{ label, href }]`. */\n  links: {\n    type: Array,\n    default: () => [\n      { label: 'wayne.edu', href: 'https://wayne.edu/' },\n      { label: 'Help Desk', href: 'https://tech.wayne.edu/' },\n      { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },\n      { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },\n    ],\n  },\n  /** Falls back to a copyright line for the current year. */\n  meta: { type: String, default: '' },\n})\n</script>\n\n<template>\n  <Footer :mark=\"mark\" :mark-alt=\"markAlt\" :links=\"links\" :meta=\"meta\">\n    <template v-if=\"$slots.mark\" #mark>\n      <slot name=\"mark\" />\n    </template>\n\n    <template v-if=\"$slots.meta\" #meta>\n      <slot name=\"meta\" />\n    </template>\n  </Footer>\n</template>\n"
+          "content": "<script setup>\n/**\n * The internal application footer.\n *\n * The pairing is deliberate and stated in chrome.css:\n *\n *   internal application  ->  WsuAppBar + WsuFooter\n *   publicly accessible   ->  the official @waynestate header and footer\n *\n * A public site needs the contact, accessibility and non-discrimination\n * information the university publishes. An internal tool needs a route back to\n * the help desk and a copyright line, which is what the defaults below are.\n * Edit the links; they are the one part of the footer that is per-application.\n *\n * `#mark` and `#meta` are forwarded to the real Footer, only when you pass\n * them: an inline SVG lockup instead of the `mark` prop's `<img>`, or richer\n * meta content than a plain string. Leave them out and the `mark`/`meta` props\n * above still work exactly as documented.\n */\nimport { Footer } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  /**\n   * `true` (default) shows the standard Warrior Strong mark. `false` hides it.\n   * A URL overrides it with your unit's own lockup.\n   *\n   * Do not pass the standard mark's own URL here to get the standard mark. This\n   * defaulted to '/assets/wayne-ui/marks/warrior-strong.svg' until 2.0.5, and a\n   * string makes Footer render a literal <img> pinned to that one file, while\n   * `true` renders a role=\"img\" element whose background swaps with the theme.\n   * Every consumer taking the default therefore got a light-theme mark that\n   * stayed light on a dark footer: measured at 2.05:1 against a required 4.5:1.\n   */\n  mark: { type: [Boolean, String], default: true },\n  markAlt: { type: String, default: 'Warrior Strong' },\n  /** `[{ label, href }]`. */\n  links: {\n    type: Array,\n    default: () => [\n      { label: 'wayne.edu', href: 'https://wayne.edu/' },\n      { label: 'Help Desk', href: 'https://tech.wayne.edu/' },\n      { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },\n      { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },\n    ],\n  },\n  /** Falls back to a copyright line for the current year. */\n  meta: { type: String, default: '' },\n})\n</script>\n\n<template>\n  <Footer :mark=\"mark\" :mark-alt=\"markAlt\" :links=\"links\" :meta=\"meta\">\n    <template v-if=\"$slots.mark\" #mark>\n      <slot name=\"mark\" />\n    </template>\n\n    <template v-if=\"$slots.meta\" #meta>\n      <slot name=\"meta\" />\n    </template>\n  </Footer>\n</template>\n"
         }
       ]
     },
@@ -539,7 +539,7 @@
         {
           "path": "src/wsu/WsuEnvRibbon.vue",
           "type": "registry:component",
-          "content": "<script setup>\n/**\n * Non-production banner.\n *\n * WayneUI 1.x signaled this by recoloring the whole navigation bar maroon,\n * which is information by color alone (1.4.1). Here the color stays as the\n * familiar cue but the strip says what it means in words, and `role=\"status\"`\n * announces it politely once rather than interrupting whatever the screen\n * reader was reading to shout about the deployment environment.\n *\n * Wired to `import.meta.env.MODE` here because that is what a Vite application\n * has. A Laravel + Inertia application should pass the shared `APP_ENV` value\n * instead. That is the edit this file exists for. It renders nothing in\n * production, so a layout can include it unconditionally.\n */\nimport { EnvRibbon } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  environment: { type: String, default: () => import.meta.env.MODE },\n  /** Overrides the generated wording. */\n  label: { type: String, default: '' },\n  /** Environments considered live. Anything not listed shows the ribbon. */\n  production: { type: Array, default: () => ['production', 'prod'] },\n})\n</script>\n\n<template>\n  <EnvRibbon :environment=\"environment\" :label=\"label\" :production=\"production\">\n    <!--\n      Forwarded only when there is something to forward. An unconditional\n      `<slot />` passes a slot function whatever the caller did, which would\n      replace the ribbon's own generated wording with nothing.\n    -->\n    <slot v-if=\"$slots.default\" />\n  </EnvRibbon>\n</template>\n"
+          "content": "<script setup>\n/**\n * Non-production banner.\n *\n * WayneUI 1.x signaled this by recoloring the whole navigation bar maroon,\n * which is information by color alone (1.4.1). Here the color stays as the\n * familiar cue but the strip says what it means in words, and `role=\"status\"`\n * announces it politely once rather than interrupting whatever the screen\n * reader was reading to shout about the deployment environment.\n *\n * Wired to `import.meta.env.MODE` here because that is what a Vite application\n * has. A Laravel + Inertia application should pass the shared `APP_ENV` value\n * instead. That is the edit this file exists for. It renders nothing in\n * production, so a layout can include it unconditionally.\n */\nimport { EnvRibbon } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  environment: { type: String, default: () => import.meta.env.MODE },\n  /** Overrides the generated wording. */\n  label: { type: String, default: '' },\n  /** Environments considered live. Anything not listed shows the ribbon. */\n  /**\n   * Either a list of environment names considered live, or a plain boolean.\n   *\n   * The boolean form exists because `HandleWayneUi::environment()` shares\n   * exactly that. This wrapper declared `Array` alone until 2.0.5, one release\n   * after the component it forwards to accepted both, so a shadcn consumer\n   * binding Laravel's shared props got a prop type warning from the wrapper\n   * about a value the component underneath handles correctly.\n   *\n   * That is the same defect the component's own fix was written about: two\n   * halves of one system disagreeing about the type of a prop they share by\n   * name, with nothing comparing them. This half was missed because the fix\n   * changed the component and nothing rebuilt or rechecked the wrapper.\n   */\n  production: { type: [Array, Boolean], default: () => ['production', 'prod'] },\n})\n</script>\n\n<template>\n  <EnvRibbon :environment=\"environment\" :label=\"label\" :production=\"production\">\n    <!--\n      Forwarded only when there is something to forward. An unconditional\n      `<slot />` passes a slot function whatever the caller did, which would\n      replace the ribbon's own generated wording with nothing.\n    -->\n    <slot v-if=\"$slots.default\" />\n  </EnvRibbon>\n</template>\n"
         }
       ]
     },
@@ -559,7 +559,7 @@
       "registryDependencies": [
         "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
       ],
-      "docs": "A one-file forward to AppSearch in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/AppSearch.vue.",
+      "docs": "A one-file forward to AppSearch in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuAppSearch.vue",
@@ -584,7 +584,7 @@
       "registryDependencies": [
         "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
       ],
-      "docs": "A one-file forward to SidebarNav in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/SidebarNav.vue.",
+      "docs": "A one-file forward to SidebarNav in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuSidebarNav.vue",
@@ -634,7 +634,7 @@
       "registryDependencies": [
         "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Masthead in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/Masthead.vue.",
+      "docs": "A one-file forward to Masthead in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuMasthead.vue",
@@ -659,7 +659,7 @@
       "registryDependencies": [
         "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
       ],
-      "docs": "A one-file forward to OfficialHeader in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsuheader, the real masthead, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the masthead itself belongs to @waynestate/wsuheader, not to this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/OfficialHeader.vue.",
+      "docs": "A one-file forward to OfficialHeader in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsuheader, the real masthead, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the masthead itself belongs to @waynestate/wsuheader, not to this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components.",
       "files": [
         {
           "path": "src/wsu/generated/WsuOfficialHeader.vue",
@@ -684,7 +684,7 @@
       "registryDependencies": [
         "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
       ],
-      "docs": "A one-file forward to OfficialFooter in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsufooter, the real footer, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the footer itself belongs to @waynestate/wsufooter, not to this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/OfficialFooter.vue.",
+      "docs": "A one-file forward to OfficialFooter in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsufooter, the real footer, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the footer itself belongs to @waynestate/wsufooter, not to this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components.",
       "files": [
         {
           "path": "src/wsu/generated/WsuOfficialFooter.vue",
@@ -709,7 +709,7 @@
       "registryDependencies": [
         "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
       ],
-      "docs": "A one-file forward to UniversityFooter in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/UniversityFooter.vue.",
+      "docs": "A one-file forward to UniversityFooter in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuUniversityFooter.vue",
@@ -1409,7 +1409,7 @@
       "registryDependencies": [
         "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Textarea in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/Textarea.vue.",
+      "docs": "A one-file forward to Textarea in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuTextarea.vue",
@@ -1459,7 +1459,7 @@
       "registryDependencies": [
         "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
       ],
-      "docs": "A one-file forward to RadioGroup in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/RadioGroup.vue.",
+      "docs": "A one-file forward to RadioGroup in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuRadioGroup.vue",
