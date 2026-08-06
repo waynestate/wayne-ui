@@ -22,15 +22,9 @@
 /brand               export-ignore
 /contract            export-ignore
 
-# Internal working documents. These are addressed to whoever maintains this
-# repository, not to somebody consuming it, and several of them are notes to
-# agents rather than to people.
+# Internal working documents, addressed to whoever maintains this repository
+# rather than to somebody consuming it.
 /ADR                 export-ignore
-/CLAUDE.md           export-ignore
-/DECISIONS.md        export-ignore
-/TASKS.md            export-ignore
-/HANDOFF.md          export-ignore
-/CITADEL-HANDOFF.md  export-ignore
 /MIGRATING.md        export-ignore
 
 # Tooling configuration that only matters inside this repository.

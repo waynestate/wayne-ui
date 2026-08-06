@@ -7,7 +7,7 @@ dist/
 # has to be committed because packages/ (where the real dist/ lives) is
 # export-ignore'd out of what Composer ships. Kept in step with
 # packages/css/dist by `node scripts/sync-example-assets.mjs`, which fails
-# `--check` if it drifts. See DECISIONS.md D-014.
+# `--check` if it drifts.
 !/php/resources/dist/
 !/php/resources/dist/**
 .turbo/
@@ -33,14 +33,10 @@ blob-report/
 CONVENTIONS.md
 scripts/check-copy.mjs
 
-# Working notes on defects found by operating the system. TASKS.md carries what
-# the project owes; this carries what was measured on the way there.
+# Working notes on defects found by operating the system.
 FINDINGS.md
 
-.claude/
-
-# Editor and assistant tooling. Same reason .claude is ignored: it configures a
-# tool, not the design system.
+# Editor tooling. It configures a tool, not the design system.
 .codex/
 
 # Lighthouse writes its reports here on every `pnpm test:lighthouse`. The scores
@@ -48,5 +44,5 @@ FINDINGS.md
 .lighthouseci/
 lighthouserc.json
 
-# QA pass results, one file per atomic task so parallel agents never share a file.
+# QA pass results, one file per task so concurrent work never shares a file.
 qa/
