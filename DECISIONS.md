@@ -271,35 +271,11 @@ description and the constraints on retracing it.
 
 ## D-012 Where the Composer package's source has to live
 
-- **Status:** `{status:OPEN}`
-- **Blocks:** publishing to Packagist. npm is unaffected and can go ahead.
-- **The problem:** Packagist does not host code. It crawls a public repository
-  and reads tags from it. Every existing `waynestate/*` package on Packagist
-  names `github.com/waynestate/<name>` as its source. This project's source is
-  `git.wayne.edu:enterprise-apps/wayne-ui`, which is private, and searching the
-  `waynestate` GitHub organization for `wayne-ui` returns nothing across all 39
-  repositories. So `composer require waynestate/wayne-ui` cannot resolve today,
-  and no amount of Packagist permission changes that. Publishing rights were the
-  gap everyone was waiting on. This is a second one underneath it.
-- **What the documentation currently promises:** `composer require
-  waynestate/wayne-ui`, in the Blade guide, the Inertia guide and the raw PHP
-  guide, none of which carry a `repositories` block. Every one of those is
-  untrue until this is settled.
-- **The question:** three answers, and they are not equivalent.
-  - A public mirror at `github.com/waynestate/wayne-ui`, pushed on release, with
-    Packagist crawling that. Matches what every other `waynestate` package does,
-    and the guides stay exactly as written. It also means the source is public,
-    which is a decision about this repository rather than about packaging.
-  - Move the project to GitHub outright and leave GitLab behind. Simplest to
-    reason about afterwards, largest change now, and Citadel deploys from
-    GitLab.
-  - Keep it private and serve Composer from a private repository, either Satis
-    or Private Packagist. Then the guides must tell a reader to add a
-    `repositories` entry before requiring anything, and the install stops being
-    one line.
-- **Worth knowing:** whichever is chosen, the version tag matters immediately.
-  Packagist reads tags, and no tag exists yet.
-- **Who can answer:** the project.
+- **Status:** answered. See
+  [ADR-0014](./ADR/ADR-0014-releases-go-out-from-a-public-github-mirror.md).
+- **Answer:** a public mirror at `github.com/waynestate/wayne-ui`, which
+  Packagist crawls and which mints the OIDC token npm's trusted publishing
+  needs. GitLab stays primary and Citadel keeps deploying from it.
 
 ## D-014 Where the Composer-shipped built assets live, decided while fixing the Blade install path
 
@@ -403,25 +379,10 @@ wrong one.
 
 ## D-013 Packagist needs a maintainer to let this vendor be used
 
-- **Status:** `{status:BLOCKED}` on a person, not on a decision.
-- **Blocks:** `composer require waynestate/wayne-ui`, which the Blade, Inertia
-  and raw PHP guides all tell a reader to run. npm is unaffected and is done.
-- **What happened:** the public mirror at `github.com/waynestate/wayne-ui` now
-  exists with a `v2.0.0` tag, which is what D-012 was about, and submitting it
-  to Packagist was refused: "The vendor name waynestate was already claimed by
-  someone else on Packagist.org."
-- **Why:** Packagist vendor namespaces belong to whoever submitted the first
-  package in them, and membership of the GitHub organization does not carry
-  across. `ck7939` is a maintainer of no `waynestate/*` package there, so cannot
-  add one.
-- **The fix, which is one action by one person:** any existing maintainer adds
-  `ck7939` as a maintainer on any `waynestate/*` package. That is sufficient;
-  it does not have to be a package anybody here works on. New packages in the
-  namespace can be submitted from then on.
-- **Who can do it:** `nickdenardis`, `chrispelzer` or `anthonywayne`, the three
-  maintainers listed on the existing packages. The first two are also the npm
-  publishers for the same organization, so they are already the people who hold
-  this ground.
-- **Then:** resubmit `https://github.com/waynestate/wayne-ui` at
-  `packagist.org/packages/submit`, and take the GitHub hook it offers, or
-  Packagist will never notice a tag after `v2.0.0`.
+- **Status:** answered, by a person doing it. See
+  [ADR-0014](./ADR/ADR-0014-releases-go-out-from-a-public-github-mirror.md).
+- **Answer:** `ck7939` was added as a maintainer in the `waynestate` Packagist
+  namespace, `github.com/waynestate/wayne-ui` was submitted, and the GitHub hook
+  was taken. Verified rather than assumed: v2.0.3 reached Packagist from the tag
+  push alone, and `composer require waynestate/wayne-ui:2.0.3` resolves it in an
+  empty directory.

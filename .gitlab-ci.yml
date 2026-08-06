@@ -32,7 +32,6 @@ stages:
   - test
   - build
   - a11y
-  - publish
 
 default:
   image: node:22-bookworm
@@ -316,30 +315,32 @@ a11y:site:
       - test-results
     expire_in: 2 weeks
 
-publish:npm:
-  stage: publish
-  extends: .node
-  needs: ["a11y:axe", "a11y:lighthouse", "a11y:visual", "build:packages"]
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: manual
-  script:
-    # GitLab's npm registry only resolves a scope matching a group path, and
-    # @waynestate is not a group here, so these publish to npm.
-    - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> .npmrc
-    - pnpm -r --filter=./packages/* publish --access public --no-git-checks
-
-# Packagist reads the tag from the repository, so there is nothing to upload.
-# The project must be reachable by Packagist for this to work.
-publish:composer:
-  stage: publish
-  image: curlimages/curl:latest
-  needs: ["test:php"]
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: manual
-  script:
-    - >
-      curl --fail --silent --show-error --data tag="${CI_COMMIT_TAG}"
-      --header "Job-Token: ${CI_JOB_TOKEN}"
-      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/composer"
+# NOTHING IS PUBLISHED FROM HERE, AND THE JOBS THAT SAID OTHERWISE ARE GONE.
+#
+# There were two, both manual on a tag, and neither had ever run because this
+# instance has no runners. Left in place they were worse than absent, because
+# each described a route that does not exist:
+#
+#   publish:npm wrote ${NPM_TOKEN} into .npmrc. There is no such token. The one
+#   this project briefly had was revoked, and the kind it was is being retired
+#   by npm anyway: granular access tokens with the 2FA bypass lost account and
+#   package management in August 2026 and lose direct publishing around January
+#   2027. Anybody making that job work again would have to create the exact
+#   credential the release design was changed to avoid, which is the failure
+#   this comment exists to prevent.
+#
+#   publish:composer uploaded to GitLab's own Composer registry, directly under
+#   a comment saying Packagist reads the tag from the repository so there is
+#   nothing to upload. Both cannot be true. The comment was right about
+#   Packagist and wrong about which repository: Packagist crawls the public
+#   GitHub mirror, not this one, which it cannot reach.
+#
+# What actually happens. A release is a tag pushed to the mirror at
+# github.com/waynestate/wayne-ui. That starts .github/workflows/release.yml,
+# which packs with pnpm so the workspace protocol becomes a real version and
+# publishes with npm, authenticated by OIDC. No token exists at any point.
+# Packagist learns about the same tag through its GitHub hook. See D-012 and
+# the header of release.yml for why the mirror exists at all.
+#
+# This file keeps the lint, test, build and a11y stages, which are the ones
+# worth running here on the day this instance gets a runner.

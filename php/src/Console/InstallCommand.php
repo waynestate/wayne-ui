@@ -70,7 +70,7 @@ class InstallCommand extends Command
 
         $this->publishConfiguration();
         $this->publishAssets($stack);
-        $this->wireStyles($ui, $stack);
+        $this->wireStyles($ui, $stack, $template);
         $this->warnAboutApplicationName();
 
         $this->newLine();
@@ -231,7 +231,7 @@ class InstallCommand extends Command
      * measured it by byte count and by grepping the built CSS for `wsu-`
      * classes rather than by reading the source.
      */
-    protected function wireStyles(string $ui, string $stack): void
+    protected function wireStyles(string $ui, string $stack, string $template): void
     {
         if (! $this->usesVite()) {
             $this->components->warn(
@@ -250,6 +250,23 @@ class InstallCommand extends Command
         }
 
         $imports = ['@import "@waynestate/wayne-ui-css";'];
+
+        // The public template renders the official wayne.edu masthead and
+        // footer, and the styles that sit them next to WayneUI layout live in a
+        // separate import. Without it the official chrome renders as raw
+        // unstyled markup, with no console error and no failed request, because
+        // nothing is missing as far as the browser is concerned.
+        //
+        // WHY this is keyed off the template and not the stack: on the non-Vite
+        // path `Asset::stylesheet()` already picks `wayne-ui-official.css` for a
+        // public application, so that path was always correct. Under Vite the
+        // shell emits `@vite(...)` and nothing else, and the entry list is the
+        // same whichever template is chosen, so this import is the only thing
+        // that can carry it. A public application installed the way the guide
+        // says to install it got the official chrome with none of its styles.
+        if ($template === 'public') {
+            $imports[] = '@import "@waynestate/wayne-ui-css/official";';
+        }
 
         // The adapters are separate imports and are NOT pulled in by the main
         // stylesheet: importing a daisyUI theme registration into a project

@@ -341,7 +341,12 @@ export default defineConfig({
 
     editLink: {
       pattern: 'https://git.wayne.edu/enterprise-apps/wayne-ui/-/edit/main/apps/docs/:path',
-      text: 'Edit this page',
+      // Says GitLab because the link goes to one, and a reader who is not
+      // signed in lands on a sign-in page rather than an editor. That is
+      // correct for an internal design system, whose readers have WSU GitLab
+      // accounts, but the old label promised an edit form to everybody and
+      // delivered a login to anyone who had not signed in that day.
+      text: 'Edit this page in GitLab',
     },
 
     footer: {

@@ -378,13 +378,12 @@
       "files": [
         {
           "path": "src/wsu/WsuAppShell.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuAppShell.vue"
+          "type": "registry:component"
         },
         {
           "path": "src/pages/WsuDashboard.vue",
           "type": "registry:page",
-          "target": "pages/WsuDashboard.vue"
+          "target": "src/pages/WsuDashboard.vue"
         }
       ]
     },
@@ -408,8 +407,7 @@
       "files": [
         {
           "path": "src/wsu/WsuAppBar.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuAppBar.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -433,8 +431,7 @@
       "files": [
         {
           "path": "src/wsu/WsuSidebar.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuSidebar.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -458,8 +455,7 @@
       "files": [
         {
           "path": "src/wsu/WsuBreadcrumbs.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuBreadcrumbs.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -481,8 +477,7 @@
       "files": [
         {
           "path": "src/wsu/WsuPageHeader.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuPageHeader.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -505,8 +500,7 @@
       "files": [
         {
           "path": "src/wsu/WsuFooter.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuFooter.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -529,8 +523,7 @@
       "files": [
         {
           "path": "src/wsu/WsuEnvRibbon.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuEnvRibbon.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -553,8 +546,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuAppSearch.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuAppSearch.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -577,8 +569,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuSidebarNav.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuSidebarNav.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -601,8 +592,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuSkipLink.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuSkipLink.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -625,8 +615,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuMasthead.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuMasthead.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -649,8 +638,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuOfficialHeader.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuOfficialHeader.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -673,8 +661,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuOfficialFooter.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuOfficialFooter.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -697,8 +684,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuUniversityFooter.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuUniversityFooter.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -721,8 +707,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuIcon.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuIcon.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -745,8 +730,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuButton.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuButton.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -769,8 +753,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuBadge.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuBadge.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -793,8 +776,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuStatusDot.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuStatusDot.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -817,8 +799,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuKbd.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuKbd.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -841,8 +822,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuLoading.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuLoading.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -865,8 +845,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuAvatar.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuAvatar.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -889,8 +868,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuTimeline.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuTimeline.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -913,8 +891,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuAccordion.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuAccordion.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -937,8 +914,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuChat.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuChat.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -961,8 +937,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuCodeBlock.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuCodeBlock.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -985,8 +960,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuBrowser.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuBrowser.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1009,8 +983,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuWindow.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuWindow.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1033,8 +1006,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuPhone.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuPhone.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1057,8 +1029,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuTerminal.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuTerminal.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1081,8 +1052,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuCountdown.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuCountdown.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1105,8 +1075,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuTextRotate.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuTextRotate.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1129,8 +1098,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuDivider.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuDivider.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1153,8 +1121,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuProgress.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuProgress.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1177,8 +1144,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuCard.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuCard.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1201,8 +1167,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuStat.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuStat.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1225,8 +1190,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuDataTable.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuDataTable.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1249,8 +1213,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuPagination.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuPagination.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1273,8 +1236,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuTabs.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuTabs.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1297,8 +1259,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuCarousel.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuCarousel.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1321,8 +1282,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuInput.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuInput.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1345,8 +1305,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuSelect.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuSelect.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1369,8 +1328,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuTextarea.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuTextarea.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1393,8 +1351,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuCheckbox.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuCheckbox.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1417,8 +1374,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuRadioGroup.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuRadioGroup.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1441,8 +1397,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuErrorSummary.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuErrorSummary.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1465,8 +1420,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuAlert.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuAlert.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1489,8 +1443,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuDialog.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuDialog.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1513,8 +1466,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuEmptyState.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuEmptyState.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1537,8 +1489,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuSkeleton.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuSkeleton.vue"
+          "type": "registry:component"
         }
       ]
     },
@@ -1561,8 +1512,7 @@
       "files": [
         {
           "path": "src/wsu/generated/WsuToast.vue",
-          "type": "registry:component",
-          "target": "components/wsu/WsuToast.vue"
+          "type": "registry:component"
         }
       ]
     }

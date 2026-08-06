@@ -381,13 +381,12 @@
         {
           "path": "src/wsu/WsuAppShell.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuAppShell.vue",
           "content": "<script setup>\n/**\n * The internal application template, assembled.\n *\n * This is the whole of the WSU chrome in one file: the environment ribbon, the\n * compact bar, the section sidebar, the footer, and the skip link that has to\n * come before all of them. Wrap a page in it and the page gets the layout,\n * the landmarks and the keyboard behavior without composing anything.\n *\n *   internal application  ->  compact bar, shield only, full-bleed   (this file)\n *   publicly accessible   ->  official masthead and footer, 1200px\n *\n * The frame itself comes from AppShell in @waynestate/wayne-ui-vue: the\n * four-row grid, `<main tabindex=\"-1\">`, and the drawer and theme runtime.\n * Nothing structural is reimplemented here, because the same grid has to render\n * identically from Blade and from plain HTML.\n *\n * Two details that look like details and are not:\n *\n *   - SkipLink is outside AppShell. It must be the first focusable thing in the\n *     document (2.4.1); inside the shell it would land after the ribbon and the\n *     bar in the tab order, which is a bypass block that bypasses nothing.\n *   - `mainId` and SkipLink's `target` are the same string. AppShell's `<main>`\n *     carries `tabindex=\"-1\"` so the jump moves focus rather than only\n *     scrolling to it.\n *\n * A third, easy to miss: the bar's own `nav` is hidden below the medium\n * breakpoint, and the drawer is the one place left to reach it there. This\n * file repeats `nav` into the sidebar's `primary-nav` slot itself, so a\n * consumer who only sets `nav` and `groups` still has working navigation at\n * every width, not just where the bar is docked.\n */\nimport { AppShell, Icon, SkipLink } from '@waynestate/wayne-ui-vue'\nimport WsuAppBar from './WsuAppBar.vue'\nimport WsuEnvRibbon from './WsuEnvRibbon.vue'\nimport WsuFooter from './WsuFooter.vue'\nimport WsuSidebar from './WsuSidebar.vue'\n\ndefineProps({\n  /** The tool's name, shown in the bar. */\n  title: { type: String, default: 'Wayne State application' },\n  /** Primary navigation. `[{ label, href, current }]`. */\n  nav: { type: Array, default: () => [] },\n  /** Sidebar groups. `[{ heading, items }]`. An empty list drops the column. */\n  groups: { type: Array, default: () => [] },\n  /** Names the sidebar landmark: \"Sections\", \"Filters\", never \"Navigation\". */\n  sidebarLabel: { type: String, default: 'Sections' },\n  /** Signed-in user. */\n  user: { type: String, default: '' },\n  /** `RouterLink` or Inertia's `Link`, so the sidebar keeps client-side routing. */\n  linkAs: { type: [String, Object, Function], default: 'a' },\n  /** Must match the SkipLink target; AppShell puts it on `<main>`. */\n  mainId: { type: String, default: 'main' },\n})\n\n/** One id, shared by the bar's menu button and the drawer it opens. */\nconst drawerId = 'app-sidebar'\n</script>\n\n<template>\n  <SkipLink :target=\"mainId\" />\n\n  <AppShell :main-id=\"mainId\" :sidebar=\"groups.length > 0\">\n    <template #ribbon>\n      <slot name=\"ribbon\"><WsuEnvRibbon /></slot>\n    </template>\n\n    <template #bar>\n      <slot name=\"bar\">\n        <WsuAppBar :title=\"title\" :nav=\"nav\" :user=\"user\" :drawer=\"drawerId\">\n          <template v-if=\"$slots.actions\" #actions>\n            <slot name=\"actions\" />\n          </template>\n        </WsuAppBar>\n      </slot>\n    </template>\n\n    <template v-if=\"groups.length\" #sidebar>\n      <slot name=\"sidebar\">\n        <WsuSidebar\n          :id=\"drawerId\"\n          :label=\"sidebarLabel\"\n          :groups=\"groups\"\n          :link-as=\"linkAs\"\n        >\n          <template v-if=\"nav.length\" #primary-nav>\n            <li v-for=\"item in nav\" :key=\"item.href + item.label\">\n              <component\n                :is=\"linkAs\"\n                class=\"wsu-sidebar__link\"\n                :href=\"item.href\"\n                :aria-current=\"item.current ? 'page' : undefined\"\n              >\n                <Icon v-if=\"item.icon\" :name=\"item.icon\" />\n                {{ item.label }}\n              </component>\n            </li>\n          </template>\n        </WsuSidebar>\n      </slot>\n    </template>\n\n    <template #footer>\n      <slot name=\"footer\"><WsuFooter /></slot>\n    </template>\n\n    <slot />\n  </AppShell>\n</template>\n"
         },
         {
           "path": "src/pages/WsuDashboard.vue",
           "type": "registry:page",
-          "target": "pages/WsuDashboard.vue",
+          "target": "src/pages/WsuDashboard.vue",
           "content": "<script setup>\n/**\n * A starting page inside the WSU chrome.\n *\n * Here so that `npx shadcn-vue add .../wsu-app-shell.json` produces something\n * you can actually look at in a browser, rather than a layout with a hole in\n * the middle. Delete it once your own page exists; nothing else imports it.\n *\n * The markup below is the only place in this registry that writes WayneUI\n * class names by hand, and it writes exactly three: `wsu-stack` and `wsu-prose`\n * from the base layer, which are layout aids a page applies to its own content,\n * and nothing else. Everything with behavior or state (the stats, the alert,\n * the table, the card) is a component from @waynestate/wayne-ui-vue, so\n * this page cannot drift from the markup contract that keeps the Vue, Blade,\n * raw-PHP and static-HTML paths identical.\n */\nimport {\n  Alert,\n  Badge,\n  Button,\n  Card,\n  DataTable,\n  Icon,\n  Kbd,\n  Stat,\n  StatusDot,\n} from '@waynestate/wayne-ui-vue'\nimport WsuAppShell from '@/components/wsu/WsuAppShell.vue'\nimport WsuBreadcrumbs from '@/components/wsu/WsuBreadcrumbs.vue'\nimport WsuPageHeader from '@/components/wsu/WsuPageHeader.vue'\n\nconst nav = [\n  { label: 'Term', href: '#', current: true },\n  { label: 'Catalog', href: '#' },\n  { label: 'Advising', href: '#' },\n]\n\nconst groups = [\n  {\n    heading: 'Registration',\n    items: [\n      { label: 'Select courses', href: '#', icon: 'clipboard-list', current: true },\n      { label: 'My schedule', href: '#', icon: 'calendar' },\n      { label: 'Course catalog', href: '#', icon: 'book-open' },\n    ],\n  },\n  {\n    heading: 'Records',\n    items: [\n      { label: 'Degree progress', href: '#', icon: 'graduation-cap' },\n      { label: 'Transcripts', href: '#', icon: 'file-text' },\n    ],\n  },\n]\n\nconst crumbs = [\n  { label: 'Home', href: '#' },\n  { label: 'Registration', href: '#' },\n  { label: 'Select courses', href: '#' },\n]\n\nconst columns = [\n  { key: 'course', label: 'Course', sortable: true },\n  { key: 'title', label: 'Title' },\n  { key: 'credits', label: 'Credits' },\n  { key: 'seats', label: 'Seats' },\n  { key: 'status', label: 'Status' },\n]\n\nconst rows = [\n  { course: 'CSC 2110', title: 'Computer Science I', credits: 4, seats: '12 of 40', status: 'Open' },\n  { course: 'MAT 2010', title: 'Calculus I', credits: 4, seats: '0 of 35', status: 'Closed' },\n  { course: 'ENG 3050', title: 'Technical Communication', credits: 3, seats: '4 of 25', status: 'Waitlist' },\n]\n\n/** Status is a word first and a color second, never color alone (1.4.1). */\nconst badge = { Open: 'success', Closed: 'danger', Waitlist: 'accent' }\n</script>\n\n<template>\n  <WsuAppShell title=\"Course Registration\" :nav=\"nav\" :groups=\"groups\" user=\"ee6515\">\n    <WsuBreadcrumbs :items=\"crumbs\" />\n\n    <WsuPageHeader title=\"Select courses\" subtitle=\"Winter 2027 · registration closes 8 November\">\n      <template #actions>\n        <Button variant=\"outline\"><Icon name=\"download\" />Export</Button>\n        <Button variant=\"primary\"><Icon name=\"plus\" />Add course</Button>\n      </template>\n    </WsuPageHeader>\n\n    <StatusDot variant=\"success\">Registration open</StatusDot>\n\n    <div class=\"wsu-stack\">\n      <Stat label=\"Credits enrolled\" :value=\"12\" />\n      <Stat label=\"Credits required\" :value=\"15\" />\n      <Stat label=\"Holds\" :value=\"1\" />\n    </div>\n\n    <Alert variant=\"warning\" title=\"Advising hold\">\n      You must meet with an advisor before registering for more than 12 credits.\n    </Alert>\n\n    <DataTable :columns=\"columns\" :rows=\"rows\" caption=\"Available courses, Winter 2027\">\n      <template #cell-status=\"{ value }\">\n        <Badge :variant=\"badge[value]\">{{ value }}</Badge>\n      </template>\n    </DataTable>\n\n    <Card title=\"Next steps\">\n      <p class=\"wsu-prose\">\n        Replace this page with your own. The chrome around it stays: the bar,\n        the sidebar, the drawer, the theme toggle and the skip link. Press\n        <Kbd>Esc</Kbd> to close an open drawer or dialog.\n      </p>\n    </Card>\n  </WsuAppShell>\n</template>\n"
         }
       ]
@@ -414,7 +413,6 @@
         {
           "path": "src/wsu/WsuAppBar.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuAppBar.vue",
           "content": "<script setup>\n/**\n * The application bar, as the internal WayneUI template configures it.\n *\n * This is a seam, not a component. The bar itself lives in\n * @waynestate/wayne-ui-vue and is not copied here. Copying it would fork\n * the markup contract, and the whole point of the contract is that the Vue,\n * Blade, raw-PHP and static-HTML paths emit the same class names. What is\n * copied is the *configuration*: which shape the bar takes, where the shield\n * lives, and what your application calls itself. Those are yours to edit.\n *\n * The defaults are the internal template's decisions:\n *\n *   compact             one bar, shield only. An internal tool is not a\n *                       marketing surface, and a stacked masthead spends ~140px\n *                       before the user reaches anything they came for.\n *   inline search       there is no wayne.edu search box on the page to be\n *                       confused with, so the field is always open. Under a\n *                       masthead, pass search-variant=\"expandable\" instead.\n *\n * Anything not declared here falls through to AppBar, so `:user`, `@search`,\n * `theme-toggle` and the `actions` slot all still work.\n */\nimport { AppBar } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  /** The tool's name. This is the application's identity, not the university's. */\n  title: { type: String, default: 'Wayne State application' },\n  /**\n   * `[{ label, href, current }]`. `current` drives `aria-current=\"page\"`, which\n   * is what the stylesheet keys off, so the highlighted item and the announced\n   * item cannot drift apart.\n   */\n  nav: { type: Array, default: () => [] },\n  /**\n   * The university shield. `php artisan wayne-ui:install` and the docs both put\n   * the marks here; point it wherever your build publishes them.\n   */\n  mark: { type: String, default: '/assets/wayne-ui/marks/wsu-shield.svg' },\n  /** id of the sidebar the menu button opens. Must match WsuSidebar's `id`. */\n  drawer: { type: String, default: 'app-sidebar' },\n  /** Signed-in user: an identity, not a menu. */\n  user: { type: String, default: '' },\n})\n</script>\n\n<template>\n  <AppBar\n    variant=\"compact\"\n    :title=\"title\"\n    :mark=\"mark\"\n    :nav=\"nav\"\n    :drawer=\"drawer\"\n    :user=\"user\"\n    search\n    search-variant=\"inline\"\n    v-bind=\"$attrs\"\n  >\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </AppBar>\n</template>\n"
         }
       ]
@@ -441,7 +439,6 @@
         {
           "path": "src/wsu/WsuSidebar.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuSidebar.vue",
           "content": "<script setup>\n/**\n * Section navigation, docked above the medium breakpoint and an overlay drawer\n * below it.\n *\n * Groups are data rather than markup so that the heading, the list and the\n * `aria-labelledby` that ties them together cannot be wired up wrongly by hand.\n * Each group is `{ heading, items }`, and each item is\n * `{ label, href, icon, current, children }`.\n *\n * `linkAs` is the reason this file is yours to own: an application with a\n * router passes `RouterLink` (or Inertia's `Link`) and keeps client-side\n * navigation, without the design system taking a dependency on either.\n *\n * The `primary-nav` slot is forwarded to the real Sidebar unchanged. It exists\n * because the app bar's own nav is hidden below the medium breakpoint with\n * nothing standing in for it: this drawer is the only other place on the page\n * at that width, so the same links belong here too, or they are gone below\n * 768px for anyone who cannot reach a docked bar. WsuAppShell fills this in\n * for you from its own `nav` prop; pass it by hand here when you use\n * WsuSidebar on its own.\n */\nimport { Sidebar, SidebarNav } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  /** Must match WsuAppBar's `drawer`. */\n  id: { type: String, default: 'app-sidebar' },\n  /**\n   * Names the landmark. \"Sections\" or \"Filters\", never \"Navigation\". The role\n   * is already announced, so `aria-label=\"Navigation\"` produces \"Navigation\n   * navigation\".\n   */\n  label: { type: String, default: 'Sections' },\n  /** `[{ heading, items }]`. */\n  groups: { type: Array, default: () => [] },\n  /** e.g. `RouterLink` or Inertia's `Link`. Receives the href as `href`. */\n  linkAs: { type: [String, Object, Function], default: 'a' },\n})\n</script>\n\n<template>\n  <Sidebar :id=\"id\" :label=\"label\">\n    <template v-if=\"$slots['primary-nav']\" #primary-nav>\n      <slot name=\"primary-nav\" />\n    </template>\n\n    <slot>\n      <SidebarNav\n        v-for=\"group in groups\"\n        :key=\"group.heading\"\n        :heading=\"group.heading\"\n        :items=\"group.items\"\n        :link-as=\"linkAs\"\n      />\n    </slot>\n  </Sidebar>\n</template>\n"
         }
       ]
@@ -468,7 +465,6 @@
         {
           "path": "src/wsu/WsuBreadcrumbs.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuBreadcrumbs.vue",
           "content": "<script setup>\n/**\n * The breadcrumb trail.\n *\n * Copied into your project for one reason: where the trail comes from is an\n * application decision. A record page usually knows its own name before the\n * router does, so the trail is passed in here, and this is the file to edit if\n * you would rather derive it from `route.matched` and a `meta.crumb` field.\n *\n * Two accessibility details belong to the component and are not yours to\n * reimplement: the last crumb is a `<span aria-current=\"page\">` rather than a\n * link to the page you are already on, and the separators are `aria-hidden`\n * icons instead of \"/\" characters. WayneUI 1.x put the slash in the markup as\n * text, so every crumb was read out as \"Home slash Registration slash Select\n * courses\".\n */\nimport { Breadcrumbs } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  /** `[{ label, href }]`, root first. The last entry is the current page. */\n  items: { type: Array, default: () => [] },\n  /** Pass `RouterLink` to keep client-side navigation. */\n  linkAs: { type: [String, Object, Function], default: 'a' },\n  label: { type: String, default: 'Breadcrumb' },\n})\n</script>\n\n<template>\n  <Breadcrumbs :items=\"items\" :link-as=\"linkAs\" :label=\"label\" />\n</template>\n"
         }
       ]
@@ -493,7 +489,6 @@
         {
           "path": "src/wsu/WsuPageHeader.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuPageHeader.vue",
           "content": "<script setup>\n/**\n * Page title, subtitle and the actions belonging to the page as a whole.\n *\n * `level` is a prop rather than a fixed `<h1>` because a page can legitimately\n * carry more than one of these. A detail panel inside a page already headed by\n * an `<h1>` needs an `<h2>`, or the heading outline breaks. The outline is how\n * most screen reader users move around a page (2.4.10), so this is not a\n * cosmetic choice.\n *\n * The subtitle stays a `<p>`. It describes the title; promoting it to a heading\n * puts a rung in the outline that leads nowhere.\n */\nimport { PageHeader } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  title: { type: String, default: '' },\n  subtitle: { type: String, default: '' },\n  /** 1–6. Pick the one that keeps the document outline in order. */\n  level: { type: Number, default: 1, validator: (n) => n >= 1 && n <= 6 },\n})\n</script>\n\n<template>\n  <PageHeader :title=\"title\" :subtitle=\"subtitle\" :level=\"level\">\n    <slot>{{ title }}</slot>\n\n    <template v-if=\"$slots.subtitle\" #subtitle>\n      <slot name=\"subtitle\" />\n    </template>\n\n    <template v-if=\"$slots.actions\" #actions>\n      <slot name=\"actions\" />\n    </template>\n  </PageHeader>\n</template>\n"
         }
       ]
@@ -519,7 +514,6 @@
         {
           "path": "src/wsu/WsuFooter.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuFooter.vue",
           "content": "<script setup>\n/**\n * The internal application footer.\n *\n * The pairing is deliberate and stated in chrome.css:\n *\n *   internal application  ->  WsuAppBar + WsuFooter\n *   publicly accessible   ->  the official @waynestate header and footer\n *\n * A public site needs the contact, accessibility and non-discrimination\n * information the university publishes. An internal tool needs a route back to\n * the help desk and a copyright line, which is what the defaults below are.\n * Edit the links; they are the one part of the footer that is per-application.\n *\n * `#mark` and `#meta` are forwarded to the real Footer, only when you pass\n * them: an inline SVG lockup instead of the `mark` prop's `<img>`, or richer\n * meta content than a plain string. Leave them out and the `mark`/`meta` props\n * above still work exactly as documented.\n */\nimport { Footer } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  /** Warrior Strong, or your unit's lockup. */\n  mark: { type: String, default: '/assets/wayne-ui/marks/warrior-strong.svg' },\n  markAlt: { type: String, default: 'Warrior Strong' },\n  /** `[{ label, href }]`. */\n  links: {\n    type: Array,\n    default: () => [\n      { label: 'wayne.edu', href: 'https://wayne.edu/' },\n      { label: 'Help Desk', href: 'https://tech.wayne.edu/' },\n      { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },\n      { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },\n    ],\n  },\n  /** Falls back to a copyright line for the current year. */\n  meta: { type: String, default: '' },\n})\n</script>\n\n<template>\n  <Footer :mark=\"mark\" :mark-alt=\"markAlt\" :links=\"links\" :meta=\"meta\">\n    <template v-if=\"$slots.mark\" #mark>\n      <slot name=\"mark\" />\n    </template>\n\n    <template v-if=\"$slots.meta\" #meta>\n      <slot name=\"meta\" />\n    </template>\n  </Footer>\n</template>\n"
         }
       ]
@@ -545,7 +539,6 @@
         {
           "path": "src/wsu/WsuEnvRibbon.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuEnvRibbon.vue",
           "content": "<script setup>\n/**\n * Non-production banner.\n *\n * WayneUI 1.x signaled this by recoloring the whole navigation bar maroon,\n * which is information by color alone (1.4.1). Here the color stays as the\n * familiar cue but the strip says what it means in words, and `role=\"status\"`\n * announces it politely once rather than interrupting whatever the screen\n * reader was reading to shout about the deployment environment.\n *\n * Wired to `import.meta.env.MODE` here because that is what a Vite application\n * has. A Laravel + Inertia application should pass the shared `APP_ENV` value\n * instead. That is the edit this file exists for. It renders nothing in\n * production, so a layout can include it unconditionally.\n */\nimport { EnvRibbon } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  environment: { type: String, default: () => import.meta.env.MODE },\n  /** Overrides the generated wording. */\n  label: { type: String, default: '' },\n  /** Environments considered live. Anything not listed shows the ribbon. */\n  production: { type: Array, default: () => ['production', 'prod'] },\n})\n</script>\n\n<template>\n  <EnvRibbon :environment=\"environment\" :label=\"label\" :production=\"production\">\n    <!--\n      Forwarded only when there is something to forward. An unconditional\n      `<slot />` passes a slot function whatever the caller did, which would\n      replace the ribbon's own generated wording with nothing.\n    -->\n    <slot v-if=\"$slots.default\" />\n  </EnvRibbon>\n</template>\n"
         }
       ]
@@ -571,7 +564,6 @@
         {
           "path": "src/wsu/generated/WsuAppSearch.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuAppSearch.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * AppSearch lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { AppSearch } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { AppSearch } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <AppSearch v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </AppSearch>\n</template>\n"
         }
       ]
@@ -597,7 +589,6 @@
         {
           "path": "src/wsu/generated/WsuSidebarNav.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuSidebarNav.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * SidebarNav lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { SidebarNav } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { SidebarNav } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <SidebarNav v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </SidebarNav>\n</template>\n"
         }
       ]
@@ -623,7 +614,6 @@
         {
           "path": "src/wsu/generated/WsuSkipLink.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuSkipLink.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * SkipLink lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { SkipLink } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { SkipLink } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <SkipLink v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </SkipLink>\n</template>\n"
         }
       ]
@@ -649,7 +639,6 @@
         {
           "path": "src/wsu/generated/WsuMasthead.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuMasthead.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Masthead lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Masthead } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Masthead } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Masthead v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Masthead>\n</template>\n"
         }
       ]
@@ -675,7 +664,6 @@
         {
           "path": "src/wsu/generated/WsuOfficialHeader.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuOfficialHeader.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * OfficialHeader lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { OfficialHeader } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { OfficialHeader } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <OfficialHeader v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </OfficialHeader>\n</template>\n"
         }
       ]
@@ -701,7 +689,6 @@
         {
           "path": "src/wsu/generated/WsuOfficialFooter.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuOfficialFooter.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * OfficialFooter lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { OfficialFooter } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { OfficialFooter } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <OfficialFooter v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </OfficialFooter>\n</template>\n"
         }
       ]
@@ -727,7 +714,6 @@
         {
           "path": "src/wsu/generated/WsuUniversityFooter.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuUniversityFooter.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * UniversityFooter lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { UniversityFooter } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { UniversityFooter } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <UniversityFooter v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </UniversityFooter>\n</template>\n"
         }
       ]
@@ -753,7 +739,6 @@
         {
           "path": "src/wsu/generated/WsuIcon.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuIcon.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Icon lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Icon } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Icon } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Icon v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Icon>\n</template>\n"
         }
       ]
@@ -779,7 +764,6 @@
         {
           "path": "src/wsu/generated/WsuButton.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuButton.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Button lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Button } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Button } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Button v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Button>\n</template>\n"
         }
       ]
@@ -805,7 +789,6 @@
         {
           "path": "src/wsu/generated/WsuBadge.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuBadge.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Badge lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Badge } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Badge } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Badge v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Badge>\n</template>\n"
         }
       ]
@@ -831,7 +814,6 @@
         {
           "path": "src/wsu/generated/WsuStatusDot.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuStatusDot.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * StatusDot lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { StatusDot } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { StatusDot } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <StatusDot v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </StatusDot>\n</template>\n"
         }
       ]
@@ -857,7 +839,6 @@
         {
           "path": "src/wsu/generated/WsuKbd.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuKbd.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Kbd lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Kbd } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Kbd } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Kbd v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Kbd>\n</template>\n"
         }
       ]
@@ -883,7 +864,6 @@
         {
           "path": "src/wsu/generated/WsuLoading.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuLoading.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Loading lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Loading } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Loading } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Loading v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Loading>\n</template>\n"
         }
       ]
@@ -909,7 +889,6 @@
         {
           "path": "src/wsu/generated/WsuAvatar.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuAvatar.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Avatar lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Avatar } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Avatar } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Avatar v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Avatar>\n</template>\n"
         }
       ]
@@ -935,7 +914,6 @@
         {
           "path": "src/wsu/generated/WsuTimeline.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuTimeline.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Timeline lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Timeline } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Timeline } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Timeline v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Timeline>\n</template>\n"
         }
       ]
@@ -961,7 +939,6 @@
         {
           "path": "src/wsu/generated/WsuAccordion.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuAccordion.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Accordion lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Accordion } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Accordion } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Accordion v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Accordion>\n</template>\n"
         }
       ]
@@ -987,7 +964,6 @@
         {
           "path": "src/wsu/generated/WsuChat.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuChat.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Chat lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Chat } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Chat } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Chat v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Chat>\n</template>\n"
         }
       ]
@@ -1013,7 +989,6 @@
         {
           "path": "src/wsu/generated/WsuCodeBlock.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuCodeBlock.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * CodeBlock lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { CodeBlock } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { CodeBlock } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <CodeBlock v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </CodeBlock>\n</template>\n"
         }
       ]
@@ -1039,7 +1014,6 @@
         {
           "path": "src/wsu/generated/WsuBrowser.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuBrowser.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Browser lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Browser } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Browser } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Browser v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Browser>\n</template>\n"
         }
       ]
@@ -1065,7 +1039,6 @@
         {
           "path": "src/wsu/generated/WsuWindow.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuWindow.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Window lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Window } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Window } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Window v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Window>\n</template>\n"
         }
       ]
@@ -1091,7 +1064,6 @@
         {
           "path": "src/wsu/generated/WsuPhone.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuPhone.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Phone lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Phone } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Phone } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Phone v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Phone>\n</template>\n"
         }
       ]
@@ -1117,7 +1089,6 @@
         {
           "path": "src/wsu/generated/WsuTerminal.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuTerminal.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Terminal lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Terminal } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Terminal } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Terminal v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Terminal>\n</template>\n"
         }
       ]
@@ -1143,7 +1114,6 @@
         {
           "path": "src/wsu/generated/WsuCountdown.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuCountdown.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Countdown lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Countdown } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Countdown } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Countdown v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Countdown>\n</template>\n"
         }
       ]
@@ -1169,7 +1139,6 @@
         {
           "path": "src/wsu/generated/WsuTextRotate.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuTextRotate.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * TextRotate lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { TextRotate } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { TextRotate } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <TextRotate v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </TextRotate>\n</template>\n"
         }
       ]
@@ -1195,7 +1164,6 @@
         {
           "path": "src/wsu/generated/WsuDivider.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuDivider.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Divider lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Divider } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Divider } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Divider v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Divider>\n</template>\n"
         }
       ]
@@ -1221,7 +1189,6 @@
         {
           "path": "src/wsu/generated/WsuProgress.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuProgress.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Progress lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Progress } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Progress } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Progress v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Progress>\n</template>\n"
         }
       ]
@@ -1247,7 +1214,6 @@
         {
           "path": "src/wsu/generated/WsuCard.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuCard.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Card lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Card } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Card } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Card v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Card>\n</template>\n"
         }
       ]
@@ -1273,7 +1239,6 @@
         {
           "path": "src/wsu/generated/WsuStat.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuStat.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Stat lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Stat } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Stat } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Stat v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Stat>\n</template>\n"
         }
       ]
@@ -1299,7 +1264,6 @@
         {
           "path": "src/wsu/generated/WsuDataTable.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuDataTable.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * DataTable lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { DataTable } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { DataTable } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <DataTable v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </DataTable>\n</template>\n"
         }
       ]
@@ -1325,7 +1289,6 @@
         {
           "path": "src/wsu/generated/WsuPagination.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuPagination.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Pagination lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Pagination } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Pagination } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Pagination v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Pagination>\n</template>\n"
         }
       ]
@@ -1351,7 +1314,6 @@
         {
           "path": "src/wsu/generated/WsuTabs.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuTabs.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Tabs lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Tabs } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Tabs } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Tabs v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Tabs>\n</template>\n"
         }
       ]
@@ -1377,7 +1339,6 @@
         {
           "path": "src/wsu/generated/WsuCarousel.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuCarousel.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Carousel lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Carousel } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Carousel } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Carousel v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Carousel>\n</template>\n"
         }
       ]
@@ -1403,7 +1364,6 @@
         {
           "path": "src/wsu/generated/WsuInput.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuInput.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Input lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Input } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Input } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Input v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Input>\n</template>\n"
         }
       ]
@@ -1429,7 +1389,6 @@
         {
           "path": "src/wsu/generated/WsuSelect.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuSelect.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Select lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Select } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Select } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Select v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Select>\n</template>\n"
         }
       ]
@@ -1455,7 +1414,6 @@
         {
           "path": "src/wsu/generated/WsuTextarea.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuTextarea.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Textarea lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Textarea } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Textarea } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Textarea v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Textarea>\n</template>\n"
         }
       ]
@@ -1481,7 +1439,6 @@
         {
           "path": "src/wsu/generated/WsuCheckbox.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuCheckbox.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Checkbox lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Checkbox } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Checkbox } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Checkbox v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Checkbox>\n</template>\n"
         }
       ]
@@ -1507,7 +1464,6 @@
         {
           "path": "src/wsu/generated/WsuRadioGroup.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuRadioGroup.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * RadioGroup lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { RadioGroup } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { RadioGroup } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <RadioGroup v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </RadioGroup>\n</template>\n"
         }
       ]
@@ -1533,7 +1489,6 @@
         {
           "path": "src/wsu/generated/WsuErrorSummary.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuErrorSummary.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * ErrorSummary lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { ErrorSummary } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { ErrorSummary } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <ErrorSummary v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </ErrorSummary>\n</template>\n"
         }
       ]
@@ -1559,7 +1514,6 @@
         {
           "path": "src/wsu/generated/WsuAlert.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuAlert.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Alert lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Alert } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Alert } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Alert v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Alert>\n</template>\n"
         }
       ]
@@ -1585,7 +1539,6 @@
         {
           "path": "src/wsu/generated/WsuDialog.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuDialog.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Dialog lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Dialog } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Dialog } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Dialog v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Dialog>\n</template>\n"
         }
       ]
@@ -1611,7 +1564,6 @@
         {
           "path": "src/wsu/generated/WsuEmptyState.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuEmptyState.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * EmptyState lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { EmptyState } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { EmptyState } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <EmptyState v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </EmptyState>\n</template>\n"
         }
       ]
@@ -1637,7 +1589,6 @@
         {
           "path": "src/wsu/generated/WsuSkeleton.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuSkeleton.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Skeleton lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Skeleton } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Skeleton } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Skeleton v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Skeleton>\n</template>\n"
         }
       ]
@@ -1663,7 +1614,6 @@
         {
           "path": "src/wsu/generated/WsuToast.vue",
           "type": "registry:component",
-          "target": "components/wsu/WsuToast.vue",
           "content": "<script setup>\n/**\n * Generated from apps/site/src/gallery/examples.mjs by packages/registry/build.mjs.\n *\n * Toast lives in @waynestate/wayne-ui-vue and is not copied here: this file\n * forwards every prop, attribute and slot to it, unchanged. Installing it from\n * the registry buys nothing that `import { Toast } from '@waynestate/wayne-ui-vue'`\n * does not already give a project that has installed wsu-theme; it exists so\n * the registry covers every WayneUI component the way it covers the chrome\n * (ADR-0002), rather than the chrome plus whatever somebody remembered to add.\n *\n * Do not hand edit. `pnpm --filter @waynestate/wayne-ui-registry build`\n * overwrites this file from the gallery entry every time it runs.\n */\nimport { Toast } from '@waynestate/wayne-ui-vue'\n</script>\n\n<template>\n  <Toast v-bind=\"$attrs\">\n    <template v-for=\"(_, slot) in $slots\" #[slot]=\"scope\">\n      <slot :name=\"slot\" v-bind=\"scope ?? {}\" />\n    </template>\n  </Toast>\n</template>\n"
         }
       ]

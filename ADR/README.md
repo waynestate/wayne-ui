@@ -67,6 +67,7 @@ rather than inventing one that sounds plausible.
 | [0011](./ADR-0011-icon-sprite-fetched-and-injected-at-runtime.md) | The icon sprite is fetched and injected at runtime, not referenced directly |
 | [0012](./ADR-0012-pages-style-their-own-blocks-never-wsu-classes.md) | A page may style its own blocks against the tokens, never a `wsu-` class |
 | [0013](./ADR-0013-the-built-site-is-committed.md) | The built site is committed, because Citadel cannot build it |
+| [0014](./ADR-0014-releases-go-out-from-a-public-github-mirror.md) | Releases go out from a public GitHub mirror, by OIDC |
 
 The first nine were written after the fact, from the commit history and the
 token and CSS sources. Anything decided from 0010 on gets its ADR at the time,

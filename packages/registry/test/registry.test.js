@@ -132,6 +132,52 @@ describe('registry.json', () => {
       }
     }
   })
+
+  it('lets the components alias place a component, and never writes a target for one', () => {
+    // THE DEFECT: every one of the 50 component items shipped
+    // `target: "components/wsu/WsuAppBar.vue"`. The CLI writes a target
+    // verbatim, relative to the project root, so a project scaffolded the way
+    // shadcn-vue's own Vite guide says to scaffold one received
+    // ./components/wsu/WsuAppBar.vue, outside src/, while its `@` alias pointed
+    // at ./src. The install reported success and the build then failed on
+    // `Could not load src/components/wsu/WsuAppBar.vue`.
+    //
+    // The obvious repair, prefixing `@/`, is also wrong and was measured to be:
+    // the CLI does not expand an alias inside a target, so it creates a
+    // directory named `@`. Both spellings report success. Neither is loadable.
+    //
+    // Omitting the target is what works, because a registry:component is placed
+    // through the `components` alias in the consumer's own components.json.
+    // Verified by running the real `shadcn-vue add` against a real scaffold:
+    // the file lands at src/components/wsu/WsuAppBar.vue.
+    //
+    // The test above existed throughout and passed, because it asked whether a
+    // target was present and never where it led.
+    for (const item of items) {
+      for (const file of item.files ?? []) {
+        if (file.type !== 'registry:component') continue
+
+        expect({ [`${item.name} ${file.path}`]: file.target ?? null })
+          .toEqual({ [`${item.name} ${file.path}`]: null })
+      }
+    }
+  })
+
+  it('gives a page a project-root path with no alias in it', () => {
+    // registry:page has no default location, so it does need a target, and that
+    // target is written verbatim. It therefore has to be the real path from the
+    // project root, `src/pages/...` for a Vite application, and must not carry
+    // an `@/` or `~/` prefix that the CLI would take literally.
+    for (const item of items) {
+      for (const file of item.files ?? []) {
+        if (file.type === 'registry:component') continue
+        if (!file.target) continue
+
+        expect({ [`${item.name} ${file.target}`]: /^[@~]\//.test(file.target) })
+          .toEqual({ [`${item.name} ${file.target}`]: false })
+      }
+    }
+  })
 })
 
 /* -------------------------------------------------------------- coverage */

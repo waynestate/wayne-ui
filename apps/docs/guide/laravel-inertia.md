@@ -18,7 +18,11 @@ As of this writing, Laravel's own Inertia and Vue starter kit installs
 `"tailwindcss": "^3.4.1"` and writes `@tailwind base;` / `@tailwind
 components;` / `@tailwind utilities;` into `resources/css/app.css`, not the
 Tailwind 4 `@import "tailwindcss";` syntax every code block below assumes.
-Check with `npx tailwindcss --version` before continuing.
+Check with `npm ls tailwindcss` before continuing. Not `npx tailwindcss
+--version`, which this guide used to say: Tailwind 3's CLI has no `--version`
+flag and reads the argument as an input file, so it exits non-zero with
+`Specified input file --version does not exist` on exactly the version you are
+checking for.
 
 The WayneUI stylesheet itself does not need Tailwind to render (it ships as
 built CSS with no Tailwind directives in it), so a page comes out fully
@@ -31,7 +35,7 @@ leaves Tailwind 3 in place. And if you choose the daisyUI or shadcn-vue
 option in step 1, both need Tailwind 4's `@plugin` syntax: the build still
 succeeds, silently, with none of the adapter's theme wired in.
 
-Migrate first if `npx tailwindcss --version` says `3.x`:
+Migrate first if `npm ls tailwindcss` says `3.x`:
 
 ```bash
 npm install -D tailwindcss@latest @tailwindcss/vite@latest
@@ -39,7 +43,19 @@ npm install -D tailwindcss@latest @tailwindcss/vite@latest
 
 Replace the `tailwindcss`/`autoprefixer` PostCSS plugins in `vite.config.ts`
 with the `@tailwindcss/vite` plugin, and replace the `@tailwind` triad at the
-top of `resources/css/app.css` with `@import "tailwindcss";`.
+top of `resources/css/app.css` with:
+
+```css
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+```
+
+The `@config` line is not optional and this guide used to omit it. The starter
+kit puts real theme extensions in `tailwind.config.js`, and Tailwind 4 stops
+reading that file automatically, so without it the next `npm run build` fails
+on the starter's own markup with `Cannot apply unknown utility class
+'border-border'`. Keep the line until you have moved those extensions into
+`@theme` blocks, then delete it.
 :::
 
 ## 1. Install
@@ -57,9 +73,16 @@ is the same.
 
 ## 2. Wire it up
 
-Three lines in `resources/js/app.js`:
+Three lines in `resources/js/app.ts`. `laravel new --vue` scaffolds TypeScript
+today, so the file is `app.ts` rather than `app.js` and already has Ziggy and
+`initializeTheme()` in it. Add to what is there; do not replace it.
 
-```js
+The paths below are the scaffold's own, which are lower case: `./pages/`, not
+`./Pages/`. Getting that wrong appears to work on macOS and Windows, whose
+filesystems ignore case, and throws `Page not found` the first time the
+application is deployed onto Linux.
+
+```ts
 import { createApp, h } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
@@ -68,7 +91,7 @@ import WayneUI from '@waynestate/wayne-ui-vue'
 import '../css/app.css'
 
 createInertiaApp({
-  resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
+  resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, import.meta.glob('./pages/**/*.vue')),
   setup({ el, App, props, plugin }) {
     createApp({ render: () => h(App, props) })
       .use(plugin)
@@ -154,7 +177,7 @@ debug. Pass `prefix: ''` to opt out.
 
 An Inertia visit replaces the page component without a full page load, so
 focus stays wherever the link was, inside chrome that has just been replaced.
-Nothing moves it for you. Add this to `app.js`, next to `createInertiaApp`:
+Nothing moves it for you. Add this to `app.ts`, next to `createInertiaApp`:
 
 ```js
 import { router } from '@inertiajs/vue3'
@@ -209,7 +232,7 @@ anything else:
 </script>
 ```
 
-It cannot live in `app.js`. A module script is deferred, so by the time the
+It cannot live in `app.ts`. A module script is deferred, so by the time the
 bundle runs the page has already painted light and anyone who chose dark watches
 it flip.
 
@@ -377,8 +400,17 @@ closure sees them.
 
 ## 5. A layout
 
+Name it `WsuLayout.vue`, and put it in the scaffold's existing lower case
+`resources/js/layouts/`. This guide used to say
+`resources/js/Layouts/AppLayout.vue`, which is a trap on macOS and Windows:
+`laravel new --vue` already ships `resources/js/layouts/AppLayout.vue`, and on a
+case-insensitive filesystem those are the same file. Following the old
+instruction overwrote the starter's own layout, which its `Dashboard.vue` and
+three settings pages import, with no warning and no error until one of those
+pages was opened.
+
 ```vue
-<!-- resources/js/Layouts/AppLayout.vue -->
+<!-- resources/js/layouts/WsuLayout.vue -->
 <script setup>
 import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
@@ -452,7 +484,7 @@ literally the same code, not a Vue reimplementation of it.
 import { router } from '@inertiajs/vue3'
 import { Badge, Card, DataTable, Input, Textarea, Button, ErrorSummary }
   from '@waynestate/wayne-ui-vue'
-import AppLayout from '@/Layouts/AppLayout.vue'
+import WsuLayout from '@/layouts/WsuLayout.vue'
 
 defineProps({ courses: Array })
 
@@ -460,7 +492,7 @@ const form = useForm({ course: '', reason: '' })
 </script>
 
 <template>
-  <AppLayout>
+  <WsuLayout>
     <template #actions>
       <Button variant="primary" as="a" href="/courses/new">Add course</Button>
     </template>
@@ -495,7 +527,7 @@ const form = useForm({ course: '', reason: '' })
         </template>
       </Card>
     </form>
-  </AppLayout>
+  </WsuLayout>
 </template>
 ```
 

@@ -36,7 +36,7 @@ which resolves against the current document instead of asking the network
 again. Verified end to end across three separate origins: a page on one port
 with the sprite served from another went from
 `href="http://localhost:4181/v2/icons.svg#wsu-menu"` rendering nothing, to
-`href="#wsu-menu"` with all 37 symbols injected into the page and the icon
+`href="#wsu-menu"` with every symbol injected into the page and the icon
 rendering at full size.
 
 None of that needs configuring here. The sprite's URL defaults to a sibling of
@@ -107,9 +107,11 @@ itself, and this page needs it: an inline `style="..."` attribute, the pattern
 the reference applications at `apps/examples/static-html/index.html` and
 `public-app.html` use throughout for spacing between blocks such as
 `.wsu-carousel` and `.wsu-rotator`, is silently discarded without it. Nothing
-on screen explains this: no broken image, no console error, only a margin that
-measures `0px` where the markup plainly says otherwise. This is narrower than
-`'unsafe-inline'` on `style-src`, which stays off above: it permits only the
+on screen explains this: no broken image, no missing block, only a margin that
+measures `0px` where the markup plainly says otherwise. The console does say so,
+with a refusal naming the directive, so this is findable the moment somebody
+thinks to look there. It is the screen that gives nothing away. This is narrower
+than `'unsafe-inline'` on `style-src`, which stays off above: it permits only the
 `style` attribute, not a `<style>` block or an injected stylesheet, which
 `style-src` still governs.
 

@@ -118,13 +118,24 @@ A reader who follows a broken guide does not file an issue, they conclude the
 system does not work and leave.
 
 
-- [ ] Cut v2.0.1 so the Composer archive is what the package is rather than the
-      whole repository. `.gitattributes` with `export-ignore` is committed and
-      takes effect from the next tag; measured, 24.3 MB against 0.58 MB. It
-      cannot be applied to v2.0.0, because Packagist serves the archive built
-      from the tag that already exists. The raw PHP guide says plainly what a
-      reader gets today rather than claiming the slim version, so this is tidy
-      up and not a correction.
+- [x] Cut v2.0.1 so the Composer archive is what the package is rather than the
+      whole repository. `.gitattributes` with `export-ignore` took effect from
+      that tag. It could not be applied to v2.0.0, because Packagist serves the
+      archive built from the tag that already exists.
+
+      Measured again on v2.0.3, installed from Packagist into an empty
+      directory: 120 files, 1.15 MB, and the top level is `composer.json`,
+      `LICENSE.md`, `README.md` and `php/`. The earlier note here said 0.58 MB,
+      which no longer matches anything and is corrected rather than kept.
+- [ ] `php/tests` ships to every Composer consumer: 11 files, 218 KB, 19 percent
+      of the package, to run a suite nobody downstream runs. `autoload-dev` is
+      the only thing that references it, and dev autoloading is not installed
+      for a consumer, so nothing downstream can even reach it. One line in
+      `.gitattributes` fixes it and it takes effect from the next tag.
+
+      Not worth a tag of its own. It is waste rather than a broken claim, and
+      re-tagging to save 218 KB would spend a version number on nothing a
+      reader can see.
 - [x] npm trusted publishers. All three packages now name organization
       `waynestate`, repository `wayne-ui`, workflow `release.yml`, action
       `npm publish`. Verified by the workflow getting past the registry: the
@@ -137,14 +148,46 @@ system does not work and leave.
       a security key challenge. If anything reloads the page before the key is
       touched, the connection is silently not saved and the form comes back
       empty, which reads as a click that did not register.
-- [ ] Revoke the granular access token generated for the 2.0.0 bootstrap. It was
-      never used: `NPM_CONFIG_TOKEN` is not a real npm config, so the CLI fell
-      through to browser authentication and the publish happened by passkey. It
-      expires on its own in seven days and should not wait for that.
-- [!] The Packagist GitHub hook, on whom: a person with the Packagist page open.
-      Without it Packagist never learns about a new tag, so v2.0.1 would be
-      published and `composer require` would keep serving v2.0.0 with nothing
-      appearing wrong.
+- [x] Revoke the granular access token generated for the 2.0.0 bootstrap. Done,
+      and it was never used in the first place: `NPM_CONFIG_TOKEN` is not a real
+      npm config, so the CLI fell through to browser authentication and the
+      publish happened by passkey. Trusted publishing had already left it with
+      nothing to be for.
+
+      There is now no npm credential anywhere in this project: not in the
+      repository, not in CI, not in an environment variable. Releases
+      authenticate by OIDC at the moment of publishing and nothing persists
+      between them.
+- [x] v2.0.3 published to npm by OIDC, with no token anywhere in the pipeline.
+      Verified against the registries rather than against the green tick:
+
+      - All three at 2.0.3, and `latest` points at it.
+      - Each carries a SLSA provenance attestation, which is what the missing
+        `repository` field had been blocking.
+      - `@waynestate/wayne-ui-vue` depends on `@waynestate/wayne-ui-css` at
+        `2.0.3`, so pnpm's rewrite of `workspace:*` held.
+      - Installed into an empty directory: all thirteen documented export
+        subpaths resolve across the three packages.
+      - Packagist serves v2.0.3 from the same tag.
+
+      Every release after this one is a tag push.
+- [x] Give the release mirror a permanent home. It spent its first four releases
+      in a session scratchpad under `/private/tmp`, as the only clone with the
+      GitHub remote and the squashed release history, one cleanup away from not
+      existing. It is now at `../wayne-ui-mirror`.
+
+      The location was only half of it. The procedure was unwritten, and the
+      obvious way to do it is wrong: `git archive` honors `export-ignore`, so it
+      ships the Composer subset and leaves everything else at the previous
+      release, with the right file count and no error. That nearly went out as
+      2.0.3. `scripts/release-mirror.mjs` now does it with `git read-tree` and
+      proves every blob hash against HEAD before committing. `--check` reports
+      what a release would change without touching anything.
+
+      Recorded as ADR-0014, which closes D-012 and D-013.
+- [x] The Packagist GitHub hook. In place and working: v2.0.3 appeared on
+      Packagist from the tag push alone, and `composer require
+      waynestate/wayne-ui:2.0.3` resolves it in an empty directory.
 
 ## Defects found by the 2.0.1 install verification
 
@@ -429,6 +472,69 @@ examples, 285 showcase, 669 documentation.
   idiom and developers already expect to reconcile them on upgrade.
 - The GitHub Actions runs use actions targeting Node 20, deprecated and force
   run on Node 24. They work. Bump to v5 when convenient.
+
+## Found by the 2.0.3 install verification, left open on purpose
+
+Seven parallel passes followed the deployed guides from empty directories
+against the published packages. Six defects were fixed. These were found in the
+same pass and deliberately not fixed, which is recorded so that "not fixed"
+stays a decision rather than an oversight.
+
+Worth keeping from that pass: the first proposed fix for the registry was
+wrong, and only running the real CLI showed it. The reported defect was that
+every item's `target` put files at the project root, outside `src/`. The
+obvious repair, prefixing `@/`, creates a directory literally named `@`,
+because the CLI writes a target verbatim and never expands an alias in one.
+Both spellings report success and neither is loadable. Reading the report and
+applying its suggestion would have shipped a second broken release.
+
+- [ ] The Inertia example under `apps/examples/laravel-inertia` was hand built
+      and does not match what `laravel new --vue` scaffolds: it uses
+      `resources/js/Pages` and `app.js` where the real scaffold now writes
+      `resources/js/pages` and `app.ts`. The guide was corrected against the
+      real scaffold, so the guide and the example now disagree, and the example
+      is the one that is wrong.
+
+      This is the third-implementation problem again, and the reason all five
+      Inertia findings existed: the guide was written against the example rather
+      than against the thing a reader runs. Aligning the example is a real piece
+      of work, since its tests and the a11y suite both drive it.
+
+- [ ] `config('wayne-ui.vite.entries')` defaults to
+      `['resources/css/app.css', 'resources/js/app.js']`. Correct for the Blade
+      stack, whose scaffold does ship `app.js`. Stale for Inertia, whose
+      scaffold ships `app.ts`. Harmless today because the Inertia path renders
+      its shell from the Vue `AppShell` rather than from the Blade component
+      that reads this key, so nothing consults it. Worth fixing the day
+      anything does.
+
+- [ ] `wsu-app-shell` ships `WsuDashboard.vue` as a `registry:page`, and the
+      shadcn-vue CLI silently does not place page-type files in a plain Vite
+      project. Seven components arrive, the page does not, and nothing in the
+      CLI output says a file was skipped.
+
+      Not filed as a defect, because the item's own docs string already says so:
+      "On a plain Vite project the CLI does not place page-type files, so it
+      never arrives: build your own page instead." The behaviour matches the
+      documentation, which is the bar.
+
+      What is new is that it does not have to be true. Measured against the real
+      CLI: retyping that file to `registry:file` with the target
+      `~/src/pages/WsuDashboard.vue` places it correctly on plain Vite, and the
+      block then delivers everything it advertises. Left alone for now because
+      the current state is honest and the change would alter placement on Nuxt
+      and Laravel, where `registry:page` works today and nothing has measured
+      what `registry:file` would do there instead. Measure those two before
+      changing it.
+
+- [ ] A daisyUI class and a `wsu-` class on the SAME element produces an
+      invisible control: `class="btn wsu-btn"` renders nothing, because bare
+      `.wsu-btn` sets `background` and `border` to transparent and expects a
+      modifier. The documentation does not claim this combination works, and
+      page-level coexistence, which is what ADR-0002 actually promises, was
+      measured and does work. So this is not a violated claim. It is a sharp
+      edge a reader could reasonably walk into, and the theming page should say
+      plainly that the two vocabularies coexist on a page and not on an element.
 
 ## Known gaps
 

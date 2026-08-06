@@ -207,6 +207,76 @@ it('publishes the assets honestly on the Inertia stack too', function () {
     }
 });
 
+it('imports the official adapter when the public template is installed under vite', function () {
+    // THE DEFECT: --template=public was resolved, printed back to the developer
+    // as "Template public", and then never passed to wireStyles(), which built
+    // its import list from the component library alone. So a public application
+    // installed exactly as the guide says to install it rendered the official
+    // wayne.edu masthead and footer as raw unstyled markup.
+    //
+    // It was invisible from every direction. No console error, no failed
+    // request, no missing file: the official chrome's own markup arrives from
+    // @waynestate/wsuheader and renders, it simply has none of the styles that
+    // sit it next to WayneUI layout. The non-Vite path was always correct,
+    // because Asset::stylesheet() picks wayne-ui-official.css for a public
+    // template, so this only ever bit the path the guide actually recommends.
+    $vite = base_path('vite.config.js');
+    $css = base_path('resources/css/app.css');
+    $files = app(Filesystem::class);
+
+    try {
+        $files->put($vite, "export default {}\n");
+        $files->ensureDirectoryExists(dirname($css));
+        $files->put($css, "@import \"tailwindcss\";\n\n.example { color: red; }\n");
+
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'public'])
+            ->assertSuccessful();
+
+        $written = (string) $files->get($css);
+
+        expect($written)->toContain('@import "@waynestate/wayne-ui-css";')
+            ->and($written)->toContain('@import "@waynestate/wayne-ui-css/official";')
+            // Still inserted into the leading @import run rather than appended
+            // after a rule, which would be invalid CSS that Vite drops without
+            // failing the build.
+            ->and(strpos($written, '@import "@waynestate/wayne-ui-css/official";'))
+            ->toBeLessThan(strpos($written, '.example'));
+    } finally {
+        @unlink($vite);
+        @unlink($css);
+        @unlink(config_path('wayne-ui.php'));
+        $files->deleteDirectory(public_path('vendor/wayne-ui'));
+    }
+});
+
+it('leaves the official adapter out of an internal install', function () {
+    // The other half of the same defect. An internal application that imported
+    // the official adapter would pull styles for chrome it never renders, and
+    // the import is what decides, so it has to be wrong in both directions to
+    // be right in either.
+    $vite = base_path('vite.config.js');
+    $css = base_path('resources/css/app.css');
+    $files = app(Filesystem::class);
+
+    try {
+        $files->put($vite, "export default {}\n");
+        $files->ensureDirectoryExists(dirname($css));
+        $files->put($css, "@import \"tailwindcss\";\n");
+
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'internal'])
+            ->assertSuccessful();
+
+        expect((string) $files->get($css))
+            ->toContain('@import "@waynestate/wayne-ui-css";')
+            ->not->toContain('official');
+    } finally {
+        @unlink($vite);
+        @unlink($css);
+        @unlink(config_path('wayne-ui.php'));
+        $files->deleteDirectory(public_path('vendor/wayne-ui'));
+    }
+});
+
 it('no longer registers the retired wayne-ui-vue publish tag', function () {
     // D-015: the tag ejected packages/vue/src, which .gitattributes now
     // export-ignores from the Composer archive, so it would publish nothing,

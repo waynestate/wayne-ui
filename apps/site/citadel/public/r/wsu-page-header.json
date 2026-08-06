@@ -18,7 +18,6 @@
     {
       "path": "src/wsu/WsuPageHeader.vue",
       "type": "registry:component",
-      "target": "components/wsu/WsuPageHeader.vue",
       "content": "<script setup>\n/**\n * Page title, subtitle and the actions belonging to the page as a whole.\n *\n * `level` is a prop rather than a fixed `<h1>` because a page can legitimately\n * carry more than one of these. A detail panel inside a page already headed by\n * an `<h1>` needs an `<h2>`, or the heading outline breaks. The outline is how\n * most screen reader users move around a page (2.4.10), so this is not a\n * cosmetic choice.\n *\n * The subtitle stays a `<p>`. It describes the title; promoting it to a heading\n * puts a rung in the outline that leads nowhere.\n */\nimport { PageHeader } from '@waynestate/wayne-ui-vue'\n\ndefineProps({\n  title: { type: String, default: '' },\n  subtitle: { type: String, default: '' },\n  /** 1–6. Pick the one that keeps the document outline in order. */\n  level: { type: Number, default: 1, validator: (n) => n >= 1 && n <= 6 },\n})\n</script>\n\n<template>\n  <PageHeader :title=\"title\" :subtitle=\"subtitle\" :level=\"level\">\n    <slot>{{ title }}</slot>\n\n    <template v-if=\"$slots.subtitle\" #subtitle>\n      <slot name=\"subtitle\" />\n    </template>\n\n    <template v-if=\"$slots.actions\" #actions>\n      <slot name=\"actions\" />\n    </template>\n  </PageHeader>\n</template>\n"
     }
   ]

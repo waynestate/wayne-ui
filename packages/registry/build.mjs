@@ -416,7 +416,27 @@ for (const example of EXAMPLES) {
       {
         path: `src/wsu/generated/${fileName}`,
         type: 'registry:component',
-        target: `components/wsu/${fileName}`,
+        // No `target`, on purpose, and measured against the real CLI rather
+        // than reasoned about.
+        //
+        // A registry:component is placed through the `components` alias in the
+        // consumer's components.json, which is the whole point of that file. It
+        // lands at src/components/wsu/X.vue and keeps the subdirectory.
+        //
+        // Every other spelling was tried against a project scaffolded the way
+        // shadcn-vue's own Vite guide says to scaffold one:
+        //
+        //   target: 'components/wsu/X.vue'    ships ./components/wsu/X.vue at
+        //                                     the project root, outside src/,
+        //                                     so `@/components/wsu/X.vue` fails
+        //                                     to resolve. This is what 2.0.3
+        //                                     and everything before it shipped.
+        //   target: '@/components/wsu/X.vue'  creates a directory literally
+        //                                     named `@`. The CLI does not
+        //                                     expand the alias in a target; it
+        //                                     writes the string.
+        //
+        // Both report success. Neither is loadable.
       },
     ],
   })
