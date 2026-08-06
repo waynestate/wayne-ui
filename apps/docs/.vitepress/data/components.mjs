@@ -16,6 +16,8 @@
  * prefix to /v2, which is where this site serves the real one.
  */
 
+import { GENERATED_PREVIEWS } from './generated-previews.mjs'
+
 export const GROUPS = [
   { id: 'chrome', title: 'Chrome', lede: 'The frame around an application. Layout, navigation, identity.' },
   { id: 'content', title: 'Content', lede: 'What goes inside main.' },
@@ -261,6 +263,7 @@ export const components = [
         ['title / titleHref', 'String', 'The application, not the university.'],
         ['mark / markHref / markAlt', "String, '' / 'https://wayne.edu/' / 'Wayne State University'", 'University mark, shown only by the compact bar; elsewhere a masthead already carries one.'],
         ['nav / navLabel', "Array, [] / 'Primary'", '[{ label, href, current }].'],
+        ['linkAs', "String, 'a'", 'Inertia Link or RouterLink.'],
         ['drawer', "String, 'app-sidebar'", 'id of the Sidebar the menu button opens. Empty hides the button.'],
         ['search / searchVariant', "Boolean, false / 'inline'", '"expandable" where a wayne.edu search box is already on the page.'],
         ['searchQuery', "String, ''", "v-model:search-query for the bar's own search field."],
@@ -890,7 +893,8 @@ Breadcrumbs::pushAsHeading('Select courses');
       blade: [
         ['links', "config('wayne-ui.footer.links')", 'Array of label and url.'],
         ['copyright', 'current year', 'Overrides the generated line.'],
-        ['mark', 'true', 'Shows the themed Warrior Strong mark. Set false to hide it.'],
+        ['mark', 'Boolean|String, true', 'true shows the Warrior Strong mark, false hides it, a URL overrides it with a unit lockup.'],
+        ['markAlt', "'Warrior Strong'", 'Accessible name for the themed mark, or alt text when mark is a URL.'],
       ],
       vue: [
         ['links', 'Array, []', '[{ label, href }].'],
@@ -913,7 +917,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       'Green in both themes: it is the university\'s signature rather than the application\'s furniture, and the wordmark it carries by default is the reverse file, drawn for a green background, which is why this is the one wordmark this system never swaps for a light and dark pair.',
       'The lightweight alternative to the official chrome. Use OfficialHeader where the page is publicly reachable and must carry the real wayne.edu markup; use this where a page wants the university lockup, a sign-in page, say, without the full official header. On the Blade path the two are one component: masthead\'s own variant prop chooses between them, and variant="official" is the default.',
       'The raw PHP path has a native rendering too: `wsu_masthead([\'variant\' => \'native\'])` renders the same wsu-masthead markup shown here. Any other value, including omitting variant, still returns the vendored official-header.html fragment.',
-      'The two components\' native search buttons carry different Button variants: wsu-btn--icon on the Vue path, wsu-btn--ghost on the Blade path. Both render a properly labeled, icon-only submit button; only the outline differs.',
+      'All three paths render the native search submit as wsu-btn--ghost. Vue used wsu-btn--icon until 2.0.6, a drift the contract could not see because the canonical native masthead carries no search; a test now pins the class so the paths cannot quietly fork again.',
       'The search field and its submit button are one seated control: the wrapper owns the border and the focus ring, and draws the ring on :focus-within, because that is the control a sighted user perceives, not the input alone.',
     ],
     a11y: [
@@ -1273,19 +1277,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       'Icon-only buttons are meant to carry a .wsu-sr-only name (4.1.2); Blade enforces this at render time, Vue only warns about it in development.',
       'A disabled link is not a thing in HTML, so the href is dropped and aria-disabled is set instead.',
     ],
-    preview: `<div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
-  <button class="wsu-btn wsu-btn--primary" type="button">Primary</button>
-  <button class="wsu-btn wsu-btn--accent" type="button">Accent</button>
-  <button class="wsu-btn wsu-btn--outline" type="button">Outline</button>
-  <button class="wsu-btn wsu-btn--ghost" type="button">Ghost</button>
-  <button class="wsu-btn wsu-btn--danger" type="button">Danger</button>
-  <button class="wsu-btn wsu-btn--primary" type="button" disabled>Disabled</button>
-  <button class="wsu-btn wsu-btn--outline wsu-btn--sm" type="button">Small</button>
-  <button class="wsu-btn wsu-btn--icon wsu-btn--ghost" type="button">
-    <span class="wsu-sr-only">Settings</span>
-    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-settings"/></svg>
-  </button>
-</div>`,
+    preview: GENERATED_PREVIEWS.button,
     code: {
       html: `<button class="wsu-btn wsu-btn--primary" type="button">Add course</button>
 
@@ -3002,24 +2994,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       'Icon plus text plus color (1.4.1).',
       'role="status" is polite, role="alert" is assertive. Choose deliberately (4.1.3).',
     ],
-    preview: `<div style="display:grid;gap:1rem">
-  <div class="wsu-alert wsu-alert--info" role="status">
-    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-info"/></svg>
-    <div class="wsu-alert__body"><p class="wsu-alert__title">Registration opens Monday</p><p>Appointment times are in Academica.</p></div>
-  </div>
-  <div class="wsu-alert wsu-alert--success" role="status">
-    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-circle-check"/></svg>
-    <div class="wsu-alert__body"><p class="wsu-alert__title">Tuition assessed</p><p>Your winter balance is available in Academica.</p></div>
-  </div>
-  <div class="wsu-alert wsu-alert--warning" role="status">
-    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-triangle-alert"/></svg>
-    <div class="wsu-alert__body"><p class="wsu-alert__title">Advising hold</p><p>Meet with an advisor before registering for more than 12 credits.</p></div>
-  </div>
-  <div class="wsu-alert wsu-alert--danger" role="alert">
-    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-circle-alert"/></svg>
-    <div class="wsu-alert__body"><p class="wsu-alert__title">Registration failed</p><p>The section closed while you were on this page.</p></div>
-  </div>
-</div>`,
+    preview: GENERATED_PREVIEWS.alert,
     code: {
       html: `<div class="wsu-alert wsu-alert--warning" role="status">
   <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-triangle-alert"/></svg>
@@ -3071,20 +3046,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       'Timers pause on hover and focus, on the Vue path that runs them (2.2.1).',
       'Dismiss is a real button with a name (4.1.2); on the Blade path nothing is wired to press it yet.',
     ],
-    preview: `<div class="wsu-toasts" role="region" aria-label="Notifications" style="position:static;max-inline-size:26rem">
-  <div class="wsu-toast wsu-alert--success" role="status">
-    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-circle-check"/></svg>
-    <div class="wsu-alert__body">
-      <span class="wsu-sr-only">Success:</span>
-      <p class="wsu-alert__title">Course added</p>
-      CSC 2110 is on your schedule.
-    </div>
-    <button class="wsu-btn wsu-btn--icon wsu-btn--ghost wsu-btn--sm" type="button">
-      <span class="wsu-sr-only">Dismiss notification</span>
-      <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-x"/></svg>
-    </button>
-  </div>
-</div>`,
+    preview: GENERATED_PREVIEWS.toast,
     code: {
       html: `<div class="wsu-toasts" role="region" aria-label="Notifications">
   <div class="wsu-toast wsu-alert--success" role="status">
@@ -3266,7 +3228,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     contract: 'wsu-field',
     summary: 'A labeled text field with its hint above and its error below, both wired with aria-describedby.',
     notes: [
-      'On Vue the hint sits above the control, so it is read before the user starts typing rather than discovered afterwards. On Blade and raw PHP it renders after the control, because those paths emit the hint and the error together from one partial. Both are announced by aria-describedby either way, so a screen reader reaches the hint from the control regardless of where it sits, but the visual order differs and the four paths do not agree here yet.',
+      'The hint sits above the control on every path, so it is read before the user starts typing rather than discovered afterwards. Blade and raw PHP rendered it after the control until 2.0.6, because they emitted the hint and the error together from one partial; the partial was split and the order now matches Vue exactly, with a test on each path pinning it. Checkbox is the one deliberate exception everywhere: its label already wraps the toggle, so its hint follows the control.',
       'The error is text, has an icon, and is referenced by aria-describedby. Never the red border alone.',
       'autocomplete is left to the caller and not defaulted. WCAG 1.3.5 wants the right token for fields that collect information about the user, and there is no token the component could guess that would be right more often than it was wrong.',
       'A placeholder is not a label. It disappears on focus, it has lower contrast, and it is gone by the time someone checks what they typed.',
@@ -3364,7 +3326,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
     contract: 'wsu-field',
     summary: 'Multi-line text, wired with the same label, hint and error contract as Input.',
     notes: [
-      'Shares fieldProps and useField with Input, Select, Checkbox and Radio, so a hint and an error are referenced by aria-describedby the same way on every one of them. A hint or an error cannot end up wired only on some fields and not others.',
+      'Shares fieldProps and useField with Input, Select, Checkbox and Radio, so a hint and an error are wired by aria-describedby the same way on every one of them. A hint or an error cannot end up wired only on some fields and not others.',
       'The stylesheet allows resizing only in the block direction. Letting someone drag a textarea wider than its container would force the page to scroll sideways, which is exactly what 1.4.10 exists to prevent; height is left to grow freely, since a taller field costs nothing.',
       'No rows is set by default on the Blade path. The stylesheet sets a min-block-size in rem instead, which grows with the reader\'s own font size where a fixed row count would not.',
       'autocomplete is left to the caller, the same reasoning as Input: WCAG 1.3.5 wants the correct token, and there is no token this component could guess correctly more often than it would guess wrong.',
@@ -3557,7 +3519,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
         ['label', 'null', 'Rendered next to the box when no slot is given.'],
         ['value / falseValue', "'1' / '0'", 'falseValue renders the hidden input, so an unchecked box still submits.'],
         ['checked', 'old input', 'Falls back to the old input value on a failed submit.'],
-        ['hint', 'null', 'Above the control, wired with aria-describedby.'],
+        ['hint', 'null', 'After the control, wired with aria-describedby. The one field whose hint follows rather than leads, because the label already wraps the toggle.'],
         ['error', 'the error bag', 'Pass a string to override.'],
         ['required', 'false', 'Adds the required attribute and the "(required)" text.'],
         ['id', 'a slug of name', 'Set it to change the id without changing name.'],
@@ -3649,7 +3611,7 @@ pushToast({ variant: 'success', title: 'Course added', message: 'CSC 2110 is on 
       'On a long form, per-field errors alone mean a keyboard or screen reader user has to walk the whole form to find out what went wrong. The summary says it once, at the top, with a link straight to each control.',
       'It takes focus when it appears. That is what makes the errors reach a screen reader user who has just submitted, without needing an assertive live region that would interrupt them mid-sentence.',
       'When autofocus is turned off it falls back to role="alert", so the errors are still announced.',
-      'Turn autofocus off whenever the summary is not the only one on the page, or does not arrive with a full page load. On the Blade, raw PHP and static HTML paths the focus is given by wayne-ui-theme.js, which takes the first .wsu-error-summary it finds at startup: a second summary is never focused, and one inserted afterwards by Livewire, Turbo or htmx is never seen at all. Neither carries role="alert" in that state, so neither is announced. Passing autofocus false restores the role and opts that instance out of the runtime focus, which is the arrangement those cases need.',
+      'On the Blade, raw PHP and static HTML paths the focus is given by wayne-ui-theme.js. At startup it finds every .wsu-error-summary already on the page: the first takes focus, and the rest carry role="alert" so they are still announced without taking focus away from the one that already has it. A summary inserted afterward by Livewire, Turbo or htmx is observed as it arrives and gains role="alert" the moment it does, with focus left wherever it already was. Passing autofocus false opts an instance out of all of this, on every path and in every one of these cases.',
       'The focus behavior on those three paths lives in the published copy of wayne-ui-theme.js, which arrived in 2.0.2. artisan vendor:publish does not overwrite a file that already exists, so an application that published its assets under 2.0.0 or 2.0.1 and then upgraded has the newer Blade view and the older script, and its summaries neither focus nor announce. Republish the wayne-ui-assets tag, or pass autofocus false, if you are upgrading from before 2.0.2.',
       'For a radio group the target is the fieldset, not one of the radios inside it. The failure is "you did not answer", which belongs to the question rather than to any single option, so the fieldset carries the id the link points at and a tabindex="-1" of its own; without it, following the link scrolls the group into view and leaves focus on the body.',
     ],

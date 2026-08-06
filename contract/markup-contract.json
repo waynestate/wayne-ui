@@ -123,6 +123,7 @@
         "wsu-progress",
         "wsu-progress--brand",
         "wsu-prose",
+        "wsu-radio",
         "wsu-rotator",
         "wsu-rotator__item",
         "wsu-rotator__label",
@@ -480,6 +481,13 @@
           "a11y": [],
           "count": 4
         },
+        "wsu-radio": {
+          "tags": [
+            "label"
+          ],
+          "a11y": [],
+          "count": 2
+        },
         "wsu-dialog": {
           "tags": [
             "dialog"
@@ -765,10 +773,13 @@
         },
         "wsu-field": {
           "tags": [
-            "div"
+            "div",
+            "fieldset"
           ],
-          "a11y": [],
-          "count": 4,
+          "a11y": [
+            "tabindex"
+          ],
+          "count": 5,
           "links": {
             "for": {
               "ref": [
@@ -945,6 +956,7 @@
         "wsu-countdown__value",
         "wsu-divider",
         "wsu-drawer-backdrop",
+        "wsu-env-ribbon",
         "wsu-field",
         "wsu-field__hint",
         "wsu-field__label",
@@ -975,6 +987,7 @@
         "wsu-rotator__list",
         "wsu-rotator__pause",
         "wsu-rotator__pause-state",
+        "wsu-select",
         "wsu-shell",
         "wsu-shell--sidebar",
         "wsu-shell__body",
@@ -1142,6 +1155,15 @@
             }
           }
         },
+        "wsu-env-ribbon": {
+          "tags": [
+            "div"
+          ],
+          "a11y": [
+            "role"
+          ],
+          "count": 1
+        },
         "wsu-sidebar": {
           "tags": [
             "nav"
@@ -1285,7 +1307,7 @@
             "aria-hidden",
             "hidden"
           ],
-          "count": 25,
+          "count": 26,
           "links": {
             "href": {
               "route": true
@@ -1298,6 +1320,13 @@
           ],
           "a11y": [],
           "count": 8
+        },
+        "wsu-select": {
+          "tags": [
+            "select"
+          ],
+          "a11y": [],
+          "count": 1
         },
         "wsu-checkbox": {
           "tags": [
@@ -1586,11 +1615,12 @@
             "div"
           ],
           "a11y": [],
-          "count": 1,
+          "count": 2,
           "links": {
             "for": {
               "ref": [
-                "input"
+                "input",
+                "select"
               ]
             }
           }

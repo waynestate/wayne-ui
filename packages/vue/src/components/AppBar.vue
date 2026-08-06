@@ -55,6 +55,17 @@ const props = defineProps({
    */
   nav: { type: Array, default: () => [] },
   navLabel: { type: String, default: 'Primary' },
+  /**
+   * e.g. Inertia's `Link` or RouterLink. Receives `href` as `href`, the same
+   * shape `Sidebar`'s own nav (`SidebarNav.vue`) and `Breadcrumbs.vue` already
+   * take, so the bar's primary nav gets client-side navigation the same way
+   * they do rather than a full page load on the links most likely to be
+   * clicked first. Default renders a plain `<a>`, byte-identical to before
+   * this prop existed: the markup contract fixes what the default nav item
+   * renders, and only the default `nav` slot below is affected, a caller
+   * supplying their own `nav` slot already controls the element it renders.
+   */
+  linkAs: { type: [String, Object, Function], default: 'a' },
 
   /** id of the Sidebar this bar's menu button opens. Empty hides the button. */
   drawer: { type: String, default: 'app-sidebar' },
@@ -136,13 +147,14 @@ const themeLabel = computed(() =>
             aria-current drives the styling as well as the semantics, so the
             highlighted item and the announced item cannot disagree.
           -->
-          <a
+          <component
+            :is="linkAs"
             v-for="item in nav"
             :key="item.href + item.label"
             class="wsu-app-bar__item"
             :href="item.href"
             :aria-current="item.current ? 'page' : undefined"
-          ><Icon v-if="item.icon" :name="item.icon" class="wsu-app-bar__item-icon" />{{ item.label }}</a>
+          ><Icon v-if="item.icon" :name="item.icon" class="wsu-app-bar__item-icon" />{{ item.label }}</component>
         </slot>
       </nav>
 

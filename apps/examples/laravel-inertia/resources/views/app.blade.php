@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 {{-- The controller has already run, so the breadcrumb trail exists and the
-     title it implies is available here. app.js keeps it current across
+     title it implies is available here. app.ts keeps it current across
      client-side navigations from the same shared prop. --}}
 <title>{{ app(\WSU\WayneUi\Breadcrumbs::class)->getTitle() }}</title>
 
@@ -45,7 +45,7 @@
     value is discarded and falls through to the OS preference, not straight
     to light.
 
-    Inline and synchronous on purpose, and here rather than in app.js: a module
+    Inline and synchronous on purpose, and here rather than in app.ts: a module
     script is deferred, so by the time the bundle runs the page has already
     painted light and anyone who prefers dark watches it flip. That is an
     unpleasant flash for everyone and a real problem for anyone sensitive to
@@ -79,7 +79,7 @@
 </script>
 @endverbatim
 
-@vite('resources/js/app.js')
+@vite('resources/js/app.ts')
 @inertiaHead
 </head>
 

@@ -163,18 +163,29 @@ describe('registry.json', () => {
     }
   })
 
-  it('gives a page a project-root path with no alias in it', () => {
-    // registry:page has no default location, so it does need a target, and that
-    // target is written verbatim. It therefore has to be the real path from the
-    // project root, `src/pages/...` for a Vite application, and must not carry
-    // an `@/` or `~/` prefix that the CLI would take literally.
+  it('ships non-component files as registry:file with a tilde anchored target', () => {
+    // The previous version of this test asserted the opposite, that a page
+    // target must carry no `~/` prefix, and it was a guess that predated the
+    // measurement. Running the real CLI against real Vite, Nuxt and Laravel
+    // scaffolds showed: registry:page is string mangled by the CLI's own
+    // resolvePageTarget, a literal "src/" replace plus a Next.js shaped Laravel
+    // rule that never fires for src/pages targets, so the shipped form landed a
+    // root level file NONE of the three frameworks load, while reporting
+    // success on every one. `~/` is the one prefix the CLI joins to the
+    // project root verbatim, bypassing that machinery, which makes
+    // registry:file plus `~/src/pages/...` the only shipped configuration that
+    // places the file where a Vite project loads it. Nuxt and Laravel need the
+    // file moved, and the item's docs string now says so instead of claiming
+    // the CLI does it.
     for (const item of items) {
       for (const file of item.files ?? []) {
         if (file.type === 'registry:component') continue
         if (!file.target) continue
 
-        expect({ [`${item.name} ${file.target}`]: /^[@~]\//.test(file.target) })
-          .toEqual({ [`${item.name} ${file.target}`]: false })
+        expect({ [`${item.name} type`]: file.type })
+          .toEqual({ [`${item.name} type`]: 'registry:file' })
+        expect({ [`${item.name} ${file.target}`]: file.target.startsWith('~/') })
+          .toEqual({ [`${item.name} ${file.target}`]: true })
       }
     }
   })

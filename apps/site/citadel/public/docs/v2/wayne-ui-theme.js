@@ -605,7 +605,8 @@ function initDrawers(root = document) {
 /* ------------------------------------------------------ error summary */
 
 /**
- * Move focus to the error summary when the server rendered one.
+ * Move focus to the error summary when the server rendered one, and make sure
+ * every other one on the page is still announced.
  *
  * The three non-Vue paths (`form/error-summary.blade.php`, the raw-PHP
  * equivalent, and the static-html example) render `.wsu-error-summary` only
@@ -621,33 +622,106 @@ function initDrawers(root = document) {
  * focus, and sets `data-wsu-error-summary="component"` with it, so exactly one
  * of the two mechanisms is ever in play.
  *
+ * A page can render more than one summary at once, a form embedded inside
+ * another or two independent forms on the same page, and only one element can
+ * ever take focus. The first summary present at init is focused; every other
+ * one present at init gets `role="alert"` added instead, so it is still
+ * announced without stealing the focus the first summary just took. Under
+ * 2.0.4 every summary carried `role="alert"` unconditionally; the first
+ * summary here keeps that behavior for a page with only one.
+ *
+ * A summary can also arrive after init has already run, a Livewire, Turbo or
+ * htmx swap replacing part of the page rather than loading a new one. The
+ * `MutationObserver` below is what catches that. It never focuses what it
+ * finds: focus has very likely moved to wherever the person using the page is
+ * now working, and yanking it back to a summary they did not just submit
+ * towards is worse than the alternative, an announcement that leaves them
+ * where they are. `role="alert"` is exactly that alternative, so a
+ * late-arriving summary always gets it, never focus, regardless of whether
+ * one was already focused at init.
+ *
  * Unlike ErrorSummary.vue, there is no "was this a resubmission with the
  * exact same errors as last time" to track here, because every appearance on
- * these three paths is a full page load. A resubmission that fails with the
- * same fields wrong is not a re-render of an element already sitting in the
- * DOM, it is a brand new document with a brand new `.wsu-error-summary` in
- * it, focused on arrival exactly the way the first failure was, with nothing
- * extra to build for the repeat case Vue has to handle explicitly.
+ * these three paths is a full page load or a swap the observer below sees as
+ * a fresh insertion. A resubmission that fails with the same fields wrong is
+ * not a re-render of an element already sitting in the DOM, it is a brand new
+ * `.wsu-error-summary` handled exactly once, with nothing extra to build for
+ * the repeat case Vue has to handle explicitly.
  *
- * Guarded so calling init() again on the same document, the way a Vue island
- * mounting into an already-wired page does, does not pull focus back to the
- * summary from wherever the person using the page has since moved it.
+ * Each summary is guarded individually, with `wsuErrorSummaryHandled`, so
+ * calling init() again on the same document, the way a Vue island mounting
+ * into an already-wired page does, does not pull focus back to a summary from
+ * wherever the person using the page has since moved it, and does not add a
+ * second `role="alert"` to one already carrying it. That per-element guard is
+ * deliberately not a single once-per-document flag: a flag like that would
+ * stop the very first call from doing its job on a second summary already on
+ * the page, and would have to be torn down again for the observer to still
+ * act on anything that arrives afterwards. One flag per element does both at
+ * once, correctly, for as many summaries as ever exist.
  *
- * `data-wsu-error-summary="component"` opts an element out entirely, the same
- * mechanism `Carousel.vue`'s `data-wsu-carousel="component"` and `Toasts.vue`'s
- * `data-wsu-toasts="component"` already use. `ErrorSummary.vue` sets it,
- * because it manages its own focus, including the resubmission case where the
- * same errors come back and a plain focus() a second time is not guaranteed
- * to be re-announced, which needs Vue's reactivity to detect and has no
- * equivalent here. Binding both would focus the element twice on every
- * arrival and, on that resubmission case, race Vue's own remount.
+ * `data-wsu-error-summary="component"` opts an element out entirely, at init
+ * and from the observer, the same mechanism `Carousel.vue`'s
+ * `data-wsu-carousel="component"` and `Toasts.vue`'s `data-wsu-toasts="component"`
+ * already use. `ErrorSummary.vue` sets it, because it manages its own focus,
+ * including the resubmission case where the same errors come back and a plain
+ * focus() a second time is not guaranteed to be re-announced, which needs
+ * Vue's reactivity to detect and has no equivalent here. Binding both would
+ * focus the element twice on every arrival and, on that resubmission case,
+ * race Vue's own remount.
  */
-function initErrorSummary(root = document) {
-  const summary = root.querySelector('.wsu-error-summary')
-  if (!summary || summary.dataset.wsuErrorSummary === 'component') return
-  if (summary.dataset.wsuErrorSummaryFocused) return
-  summary.dataset.wsuErrorSummaryFocused = 'true'
+function isErrorSummaryEligible(summary) {
+  return summary.dataset.wsuErrorSummary !== 'component' && !summary.dataset.wsuErrorSummaryHandled
+}
+
+function focusErrorSummary(summary) {
+  if (!isErrorSummaryEligible(summary)) return
+  summary.dataset.wsuErrorSummaryHandled = 'true'
   summary.focus({ preventScroll: false })
+}
+
+function announceErrorSummary(summary) {
+  if (!isErrorSummaryEligible(summary)) return
+  summary.dataset.wsuErrorSummaryHandled = 'true'
+  summary.setAttribute('role', 'alert')
+}
+
+// One observer per root, kept here rather than on the root itself: `root` is
+// ordinarily `document`, which has nowhere of its own to carry a dataset
+// flag. This guards only the observer's own installation, so it is not
+// attached twice by a second init() call; once attached, it keeps reacting to
+// every future insertion for as long as the page lives, which a guard on top
+// of `initErrorSummary()` itself would have no way to do.
+const errorSummaryObserverRoots = new WeakSet()
+
+function watchForLateErrorSummaries(root) {
+  if (typeof MutationObserver !== 'function') return
+  if (errorSummaryObserverRoots.has(root)) return
+  errorSummaryObserverRoots.add(root)
+
+  new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType !== Node.ELEMENT_NODE) return
+        if (node.matches('.wsu-error-summary')) announceErrorSummary(node)
+        node.querySelectorAll?.('.wsu-error-summary').forEach(announceErrorSummary)
+      })
+    }
+  }).observe(root, { childList: true, subtree: true })
+}
+
+function initErrorSummary(root = document) {
+  let focused = false
+  root.querySelectorAll('.wsu-error-summary').forEach((summary) => {
+    if (!isErrorSummaryEligible(summary)) return
+    if (!focused) {
+      focused = true
+      focusErrorSummary(summary)
+    } else {
+      announceErrorSummary(summary)
+    }
+  })
+
+  watchForLateErrorSummaries(root)
 }
 
 /* ------------------------------------------------------ app search */

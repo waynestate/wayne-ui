@@ -212,7 +212,7 @@ final class InertiaPropsTest extends TestCase
             array_keys($props['wayneUi']['app']),
         );
 
-        $this->assertSame(['primary', 'sidebar'], array_keys($props['wayneUi']['nav']));
+        $this->assertSame(['primary', 'sidebar', 'sidebarEnabled'], array_keys($props['wayneUi']['nav']));
 
         $this->assertSame(
             ['name', 'production', 'ribbon', 'label'],

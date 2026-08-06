@@ -188,9 +188,23 @@ final class MarkupContractTest extends TestCase
         $spec = $this->contract()['templates'][$template];
         $html = $this->render($template);
 
+        // One hook is an opt-out rather than a wire-up, and its presence here
+        // would be a defect rather than coverage. The static template's error
+        // summary is a permanent demonstration, rendered on every visit, so it
+        // carries data-wsu-error-summary="component" to stop the runtime
+        // stealing focus on arrival; that is why the attribute is in the
+        // contract at all. This application's summary renders only after a
+        // failed POST, where the runtime's focus IS the announcement, and this
+        // page shipping the opt-out left the summary with no role and no
+        // focus: silent to exactly the person it exists for. So the one
+        // attribute whose absence is correct is exempted by name, with the
+        // reason, rather than the direction of the whole assertion loosening.
+        $optOuts = ['data-wsu-error-summary'];
+
         $missing = array_values(array_filter(
             $spec['dataAttributes'],
-            static fn (string $attribute): bool => ! str_contains($html, $attribute)
+            static fn (string $attribute): bool => ! in_array($attribute, $optOuts, true)
+                && ! str_contains($html, $attribute)
         ));
 
         // These are the behavioral half of the contract. wayne-ui-theme.js finds
@@ -352,14 +366,28 @@ final class MarkupContractTest extends TestCase
             'The id in aria-describedby has to resolve to an element that exists.'
         );
 
-        // The summary takes focus, because after a failed submit the browser
-        // puts the user at the top of the document with no idea which of four
-        // fields is wrong. autofocus rather than a script: it only renders when
-        // something failed, so focusing it is always right when it exists.
+        // The summary is focusable and carries no role, because the shared
+        // runtime's initErrorSummary() focuses the first summary it finds and
+        // a newly focused element is announced; role="alert" on the same
+        // element would announce it twice. The page must NOT opt out either:
+        // this application shipped a manual data-wsu-error-summary="component"
+        // from the native-autofocus era, and once the component dropped the
+        // role, that opt-out left the summary silent, no role and no focus.
+        // These assertions pin all three legs of the new arrangement.
         $this->assertStringContainsString('wsu-error-summary', $html);
         $this->assertMatchesRegularExpression(
-            '/autofocus[^>]*id="error-summary"[^>]*role="alert"[^>]*tabindex="-1"/s',
+            '/<div class="wsu-error-summary"\s+id="error-summary"\s+tabindex="-1">/s',
             $html
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/id="error-summary"[^>]*role="alert"/s',
+            $html,
+            'The focused summary must not also be an alert; that is a double announcement.'
+        );
+        $this->assertStringNotContainsString(
+            'data-wsu-error-summary="component"',
+            $html,
+            'Opting out of the runtime focus with no role would leave the summary silent.'
         );
 
         // Every entry links to the field it describes, and every target exists.

@@ -40,6 +40,10 @@
 <div class="wsu-field">
     @include('wayne-ui::components.partials.field-label', ['for' => $state->id, 'label' => $label, 'required' => $required])
 
+    {{-- Above the control, so it is read before the user starts typing rather
+         than discovered afterwards. Matches packages/vue/src/components/Input.vue. --}}
+    @include('wayne-ui::components.partials.field-hint', ['state' => $state, 'hint' => $hint])
+
     <input {{ $attributes->class('wsu-input') }}
            type="{{ $type }}"
            id="{{ $state->id }}"
@@ -49,5 +53,5 @@
            @if ($state->invalid) aria-invalid="true" @endif
            @if ($state->describedBy()) aria-describedby="{{ $state->describedBy() }}" @endif>
 
-    @include('wayne-ui::components.partials.field-messages', ['state' => $state, 'hint' => $hint])
+    @include('wayne-ui::components.partials.field-messages', ['state' => $state])
 </div>

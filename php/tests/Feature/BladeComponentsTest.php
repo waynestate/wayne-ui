@@ -257,6 +257,38 @@ it('still resolves a footer link published under the old url key', function () {
     expect($html)->toContain('href="https://example.wayne.edu/legacy"');
 });
 
+it('defaults the footer mark to the themed div, matching Footer.vue', function () {
+    $html = $this->render('<x-wsu::footer />');
+
+    expect($html)
+        ->toContain('<div class="wsu-footer__mark" role="img" aria-label="Warrior Strong"></div>')
+        ->not->toContain('<img');
+});
+
+it('hides the footer mark entirely when mark is false', function () {
+    $html = $this->render('<x-wsu::footer :mark="false" />');
+
+    expect($html)->not->toContain('wsu-footer__mark');
+});
+
+it('renders a string mark as a real img with alt, not the themed div', function () {
+    // THE DEFECT: footer.blade.php declared 'mark' => true and only checked
+    // @if($mark), so a caller passing the URL that works on Footer.vue got
+    // the themed default mark instead, silently, with no error and nothing
+    // visually different from having passed nothing at all.
+    $html = $this->render(
+        '<x-wsu::footer mark="https://example.wayne.edu/unit-lockup.svg" mark-alt="College of Engineering" />'
+    );
+
+    expect($html)
+        ->toContain('<div class="wsu-footer__mark">')
+        ->toContain('<img src="https://example.wayne.edu/unit-lockup.svg" alt="College of Engineering">')
+        // role and aria-label belong to the themed div standing in for an
+        // image with no alt of its own; a real <img> already has one.
+        ->not->toContain('role="img"')
+        ->not->toContain('aria-label="College of Engineering"');
+});
+
 it('gives every university footer column and legal link a real href', function () {
     // config('wayne-ui.university_footer.columns'/'legal') used to carry
     // 'url'; UniversityFooter.vue binds link.href on both. Confirmed by
@@ -971,6 +1003,31 @@ it('describes a field by its hint and its error, in reading order', function () 
     expect($this->render('<x-wsu::form.input name="course" label="Course" hint="For example, CSC 2110" />'))
         ->toContain('aria-describedby="course-hint course-error"')
         ->toContain('<p class="wsu-field__hint" id="course-hint">For example, CSC 2110</p>');
+});
+
+it('puts the hint before the control and the error after it, matching Vue exactly', function () {
+    // THE DEFECT: Blade rendered the control, then included
+    // partials/field-messages, which put both the hint and the error after
+    // it. packages/vue/src/components/Input.vue puts the hint above the
+    // control, "read before the user starts typing rather than discovered
+    // afterwards", and the error below it. A Blade caller and a Vue caller
+    // building the same form got the hint in a different place relative to
+    // the control, for no reason a developer chose.
+    $this->withViewErrors(['course' => 'That course does not exist.']);
+
+    $html = $this->render(
+        '<x-wsu::form.input name="course" label="Course" hint="For example, CSC 2110" />'
+    );
+
+    $hintPosition = strpos($html, 'wsu-field__hint');
+    $controlPosition = strpos($html, '<input');
+    $errorPosition = strpos($html, 'wsu-field__error');
+
+    expect($hintPosition)->not->toBeFalse()
+        ->and($controlPosition)->not->toBeFalse()
+        ->and($errorPosition)->not->toBeFalse()
+        ->and($hintPosition)->toBeLessThan($controlPosition)
+        ->and($controlPosition)->toBeLessThan($errorPosition);
 });
 
 it('flattens array field names into usable ids', function () {

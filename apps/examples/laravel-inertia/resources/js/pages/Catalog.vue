@@ -45,6 +45,7 @@ import {
   OfficialFooter,
   OfficialHeader,
   PageHeader,
+  Select,
   Pagination,
   Phone,
   Sidebar,
@@ -74,6 +75,7 @@ const primary = computed(() => toLinks(props.wayneUi.nav?.primary))
 const filters = computed(() => toGroups(props.wayneUi.nav?.sidebar))
 
 const query = ref('')
+const term = ref('Winter 2027')
 
 /**
  * Public template only: a prospective or browsing student has no task open
@@ -179,7 +181,14 @@ function visit(page) {
       </AppBar>
     </template>
 
-    <template #sidebar>
+    <!--
+      `sidebarEnabled` is what `config('wayne-ui.sidebar.enabled')` resolves
+      to on the server; an Inertia layout that ignores it renders the sidebar
+      and its drawer even when the application has switched them off, an
+      empty column with a toggle that opens nothing. See the guide's own
+      reference layout for the same `v-if`.
+    -->
+    <template v-if="wayneUi.nav.sidebarEnabled" #sidebar>
       <!--
         AppBar's own nav is hidden below the medium breakpoint, and the
         drawer is the only place left to reach it there, so `primary`, the
@@ -250,6 +259,14 @@ function visit(page) {
     <Loading label="Fetching more courses…" />
 
     <p><Avatar name="Pat Nguyen" size="sm" /> Department advisor: Pat Nguyen</p>
+
+    <Select
+      id="catalog-term"
+      v-model="term"
+      label="Term"
+      name="term"
+      :options="['Winter 2027', 'Fall 2027']"
+    />
 
     <DataTable :columns="columns" :rows="courses" caption="Computer Science courses, Winter 2027">
       <template #cell-status="{ value }">

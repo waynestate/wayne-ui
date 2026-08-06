@@ -30,6 +30,8 @@
 <div class="wsu-field">
     @include('wayne-ui::components.partials.field-label', ['for' => $state->id, 'label' => $label, 'required' => $required])
 
+    @include('wayne-ui::components.partials.field-hint', ['state' => $state, 'hint' => $hint])
+
     {{-- No `rows` by default: the stylesheet sets a min-block-size in rem, which
          grows with the user's font size where a fixed row count does not. --}}
     <textarea {{ $attributes->class('wsu-textarea') }}
@@ -40,5 +42,5 @@
               @if ($state->invalid) aria-invalid="true" @endif
               @if ($state->describedBy()) aria-describedby="{{ $state->describedBy() }}" @endif>{{ $wsuValue }}</textarea>
 
-    @include('wayne-ui::components.partials.field-messages', ['state' => $state, 'hint' => $hint])
+    @include('wayne-ui::components.partials.field-messages', ['state' => $state])
 </div>

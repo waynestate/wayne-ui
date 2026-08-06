@@ -34,6 +34,7 @@ const nav = {
       ],
     },
   ],
+  sidebarEnabled: true,
 }
 
 const environment = {

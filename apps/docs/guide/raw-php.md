@@ -26,7 +26,7 @@ curl -o wayne-ui.php \
 
 The GitLab project is private, so that `curl` only works from a session
 already signed in to `git.wayne.edu` with at least Reporter on
-`enterprise-apps/wayne-ui` (D-004 in `DECISIONS.md`). If you do not have that
+`enterprise-apps/wayne-ui`. If you do not have that
 yet, ask whoever administers the group rather than guessing at a public URL:
 there is no unauthenticated way to fetch this file today, and
 `https://wayneui.apps.wayne.edu/v2` serves the built stylesheet, runtime and
@@ -44,6 +44,13 @@ the CDN base is the entire change. Every `wsu_icon()`, `wsu_mark()` and
 `wsu_stylesheet()` call resolves against it, and the sprite defaults to a
 sibling of the theme script the same way it does everywhere else, which is why
 this is the whole change and not one of several.
+
+Pointing `assets` at the CDN carries the same cosmetic cost the
+[static HTML guide](/guide/static-html#icons-need-the-script-running-not-just-linked)
+describes: Chromium logs one "Unsafe attempt to load URL" error per icon on
+page load, for the cross-origin reference it refused in the moment before the
+runtime rewrote it. Every icon still renders. Assets served from your own
+origin, which is what the Composer install already puts on disk, log nothing.
 
 If the machine has Composer, `composer require waynestate/wayne-ui` gives
 you the same file at `vendor/waynestate/wayne-ui/php/standalone/wayne-ui.php`,

@@ -88,6 +88,19 @@ The dark theme restates the same aliases with no second palette behind them. The
 values differ only because the `--wsu-*` tokens themselves are redefined under
 `[data-theme='wsu-dark']`.
 
+::: warning A daisyUI class and a wsu- class do not go on the same element
+The two vocabularies coexist on a page, not on an element. `class="btn
+wsu-btn"` is not a supported way to get both sets of styling on one control,
+and measured, it renders an invisible button: bare `.wsu-btn` intentionally
+sets `background` and `border` to transparent and expects a modifier such as
+`wsu-btn--primary` to supply real values, and `.btn` supplies nothing
+`wsu-btn`'s own rules read.
+
+Page-level coexistence, a daisyUI button next to a WSU one on the same page,
+is what ADR-0002 promises and is what was measured working. Put one
+vocabulary's classes on a given element, never both.
+:::
+
 ### shadcn-vue
 
 ```css

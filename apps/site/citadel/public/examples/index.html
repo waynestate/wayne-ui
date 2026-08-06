@@ -541,6 +541,27 @@
             </select>
           </div>
 
+          <!--
+            <fieldset> and <legend>, not a <div> and a <p>: the individual
+            labels say "Email" and "Phone call", only the legend says what is
+            being chosen. Without it a screen reader user hears the options
+            and not the question (1.3.1, 3.3.2). id and tabindex="-1" match
+            every other field, so an error summary link would land the
+            keyboard on the question rather than scroll a fieldset into view
+            and leave focus on <body> (2.4.3, 3.3.1).
+          -->
+          <fieldset class="wsu-field" id="contact-method" tabindex="-1">
+            <legend class="wsu-field__label">How should we follow up?</legend>
+            <label class="wsu-radio">
+              <input type="radio" name="contact-method" value="email" checked>
+              <span>Email</span>
+            </label>
+            <label class="wsu-radio">
+              <input type="radio" name="contact-method" value="phone">
+              <span>Phone call</span>
+            </label>
+          </fieldset>
+
           <label class="wsu-checkbox">
             <input type="checkbox" id="advisor" name="advisor">
             <span>I have spoken with my advisor</span>

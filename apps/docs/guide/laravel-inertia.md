@@ -418,6 +418,14 @@ instruction overwrote the starter's own layout, which its `Dashboard.vue` and
 three settings pages import, with no warning and no error until one of those
 pages was opened.
 
+`wayneUi.app.template` is shared for exactly this: one layout serving both the
+internal and the public template is the point of sharing it, and `isPublic`
+below is the whole branch that gets you there. The alternative is duplicating
+the chrome per page, which is what `apps/examples/laravel-inertia`'s own
+`Catalog.vue` and `Registration.vue` do today, each independently choosing the
+masthead, the `AppBar` variant and the footer, with nothing to notice if the
+two pages drift apart.
+
 ```vue
 <!-- resources/js/layouts/WsuLayout.vue -->
 <script setup>
@@ -425,10 +433,12 @@ import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import {
   AppShell, AppBar, Sidebar, SidebarNav, SkipLink,
-  Breadcrumbs, PageHeader, Footer, EnvRibbon, Toasts,
+  Breadcrumbs, PageHeader, Footer, OfficialHeader, OfficialFooter,
+  EnvRibbon, Toasts,
 } from '@waynestate/wayne-ui-vue'
 
 const wsu = computed(() => usePage().props.wayneUi)
+const isPublic = computed(() => wsu.value.app.template === 'public')
 </script>
 
 <template>
@@ -439,12 +449,18 @@ const wsu = computed(() => usePage().props.wayneUi)
       <EnvRibbon :environment="wsu.environment.name" :label="wsu.environment.label" />
     </template>
 
+    <template v-if="isPublic" #masthead>
+      <OfficialHeader />
+    </template>
+
     <template #bar>
       <AppBar
         :title="wsu.app.name"
         :title-href="wsu.app.home"
-        mark="/vendor/wayne-ui/marks/wsu-shield.svg"
+        :variant="isPublic ? 'default' : 'compact'"
+        :mark="isPublic ? '' : '/vendor/wayne-ui/marks/wsu-shield.svg'"
         :nav="wsu.nav.primary"
+        :link-as="Link"
         :user="wsu.user?.label ?? ''"
         search
         search-action="/search"
@@ -465,7 +481,8 @@ const wsu = computed(() => usePage().props.wayneUi)
     <slot />
 
     <template #footer>
-      <Footer :links="[
+      <OfficialFooter v-if="isPublic" />
+      <Footer v-else :links="[
         { label: 'wayne.edu', href: 'https://wayne.edu/' },
         { label: 'Help Desk', href: 'https://tech.wayne.edu/' },
         { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
@@ -478,8 +495,16 @@ const wsu = computed(() => usePage().props.wayneUi)
 </template>
 ```
 
-`link-as` is how the navigation components use Inertia's `Link` instead of a full
-page load. `Breadcrumbs`, `SidebarNav` and `Pagination` all take it.
+The official masthead already carries the university mark, which is why `mark`
+is dropped from `AppBar` entirely on the public branch rather than passed
+empty: a bar under `OfficialHeader` showing a second shield would be the
+university's mark twice on one page.
+
+`link-as` is how the navigation components use Inertia's `Link` instead of a
+full page load. `Breadcrumbs`, `SidebarNav`, `Pagination` and now `AppBar` all
+take it. Without it the bar's own links full-reload instead of using an
+Inertia visit, which silently defeats the focus-after-visit wiring above,
+measured against the running example rather than guessed.
 
 `AppShell` calls `useChromeRuntime()`, which wires the same
 `wayne-ui-theme.js` the static and Blade paths use. The drawer, the theme toggle
@@ -490,7 +515,7 @@ literally the same code, not a Vue reimplementation of it.
 
 ```vue
 <script setup>
-import { router } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { Badge, Card, DataTable, Input, Textarea, Button, ErrorSummary }
   from '@waynestate/wayne-ui-vue'
 import WsuLayout from '@/layouts/WsuLayout.vue'
@@ -524,9 +549,9 @@ const form = useForm({ course: '', reason: '' })
       <ErrorSummary :errors="form.errors" />
 
       <Card title="Request an override">
-        <Input v-model="form.course" name="course" label="Course number"
+        <Input v-model="form.course" id="course" name="course" label="Course number"
                :error="form.errors.course" required autocomplete="off" />
-        <Textarea v-model="form.reason" name="reason" label="Reason"
+        <Textarea v-model="form.reason" id="reason" name="reason" label="Reason"
                   :error="form.errors.reason" required />
 
         <template #footer>
@@ -539,6 +564,15 @@ const form = useForm({ course: '', reason: '' })
   </WsuLayout>
 </template>
 ```
+
+The explicit `id` on each field is not decoration, and leaving it off breaks the
+error summary quietly. On this path a field with no `id` generates one
+(`useId()` gives it something like `v-19`), while `ErrorSummary` links to each
+field by its error key, so its link says `#course` and the control says
+`id="v-19"`. The link renders, looks right, and goes nowhere. Blade does not
+have this trap, because its form components set `id` equal to `name`; here you
+set it yourself, or pass `ErrorSummary` an `idFor` that maps names to whatever
+ids your page really uses.
 
 ### Validation errors without passing them one by one
 

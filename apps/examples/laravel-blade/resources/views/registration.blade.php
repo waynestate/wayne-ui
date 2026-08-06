@@ -189,21 +189,17 @@
         @csrf
 
         {{--
-            autofocus rather than a script: the summary only renders when
-            something failed, so focusing it is always right when it exists,
-            and a server-rendered page should not need JavaScript to do it.
-
-            data-wsu-error-summary="component" tells wayne-ui-theme.js's own
-            initErrorSummary() to leave this one alone, the same opt-out
-            ErrorSummary.vue sets on itself. Without it, on a JS-enabled
-            visit the runtime would call focus() on this element a second
-            time right after the browser's native autofocus already put it
-            there. Harmless today, since it is already focused, but this
-            page manages its own focus and should say so rather than rely on
-            calling an already-focused element's focus() twice being a
-            no-op forever.
+            Nothing here about focus, on purpose. The component renders with no
+            role and the shared runtime's initErrorSummary() focuses the first
+            summary it finds, which is the announcement: a newly focused element
+            is read, and role="alert" on the same element would read it twice.
+            This page used to pass a manual opt-out plus a native autofocus, an
+            arrangement from before the runtime owned this, and keeping the
+            opt-out after the component dropped the role left the summary
+            silent: no role, and nothing focusing it either. The default is now
+            the correct wiring, so the page states nothing.
         --}}
-        <x-wsu::form.error-summary autofocus data-wsu-error-summary="component" />
+        <x-wsu::form.error-summary />
 
         <x-wsu::card title="Request an override">
             <x-wsu::form.input name="course" label="Course number" required value="MAT 2010" autocomplete="off" />
@@ -224,6 +220,15 @@
                 :error="$errors->isEmpty() ? 'Tell us why you need this override.' : null" />
 
             <x-wsu::form.select name="term" label="Term" :options="$terms" value="winter-2027" />
+
+            {{-- The contract's internal template carries a radio group, so this
+                 page renders one too: the example is what the a11y suite and
+                 the example's own contract test measure, and a component with
+                 no live instance here is one those suites never see. --}}
+            <x-wsu::form.radio name="contact-method" label="How should we follow up?" value="email" :options="[
+                'email' => 'Email',
+                'phone' => 'Phone call',
+            ]" />
 
             <x-wsu::form.checkbox name="advisor" label="I have spoken with my advisor" />
 

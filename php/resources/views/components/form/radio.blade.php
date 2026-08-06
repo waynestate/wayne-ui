@@ -62,6 +62,8 @@
             @endif</legend>
     @endif
 
+    @include('wayne-ui::components.partials.field-hint', ['state' => $state, 'hint' => $hint])
+
     @foreach ($wsuOptions as ['value' => $wsuValue, 'label' => $wsuLabel])
         {{-- Two options that slug to the same thing (`Yes!` and `Yes?`, `yes`
              and `Yes`) would otherwise derive the same id, and both labels
@@ -81,5 +83,5 @@
 
     {{ $slot }}
 
-    @include('wayne-ui::components.partials.field-messages', ['state' => $state, 'hint' => $hint])
+    @include('wayne-ui::components.partials.field-messages', ['state' => $state])
 </fieldset>

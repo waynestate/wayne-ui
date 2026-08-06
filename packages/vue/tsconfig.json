@@ -1,0 +1,21 @@
+{
+  "//": "Feeds vite-plugin-dts, not a hand-typed build. Source stays plain JS and .vue; this only tells the TypeScript program how to read it so declaration emit can infer prop names and rough types from each component's runtime `props: { type:, default: }` shape. See vite.config.js for why the emit is best-effort rather than a type-checked build.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "allowJs": true,
+    "checkJs": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "noEmitOnError": false
+  },
+  "include": ["src/**/*.js", "src/**/*.vue"],
+  "exclude": ["node_modules", "dist", "test"]
+}

@@ -44,6 +44,8 @@
 <div class="wsu-field">
     @include('wayne-ui::components.partials.field-label', ['for' => $state->id, 'label' => $label, 'required' => $required])
 
+    @include('wayne-ui::components.partials.field-hint', ['state' => $state, 'hint' => $hint])
+
     <select {{ $attributes->class('wsu-select') }}
             id="{{ $state->id }}"
             name="{{ $name }}{{ $multiple ? '[]' : '' }}"
@@ -63,5 +65,5 @@
         {{ $slot }}
     </select>
 
-    @include('wayne-ui::components.partials.field-messages', ['state' => $state, 'hint' => $hint])
+    @include('wayne-ui::components.partials.field-messages', ['state' => $state])
 </div>

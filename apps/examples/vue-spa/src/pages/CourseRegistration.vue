@@ -45,6 +45,7 @@ import {
   PageHeader,
   Phone,
   Progress,
+  RadioGroup,
   Select,
   Sidebar,
   SidebarNav,
@@ -149,7 +150,7 @@ const courses = [
 /** Status is a word first and a color second, never color alone (1.4.1). */
 const badge = { Open: 'success', Closed: 'danger', Waitlist: 'accent' }
 
-const override = ref({ course: 'MAT 2010', reason: '', term: 'Winter 2027', advisor: false })
+const override = ref({ course: 'MAT 2010', reason: '', term: 'Winter 2027', contactMethod: 'email', advisor: false })
 
 /**
  * Server-side validation, as an application would receive it. Left populated so
@@ -368,6 +369,17 @@ function submit() {
           label="Term"
           name="term"
           :options="['Winter 2027', 'Spring/Summer 2027', 'Fall 2027']"
+        />
+
+        <RadioGroup
+          id="contact-method"
+          v-model="override.contactMethod"
+          label="How should we follow up?"
+          name="contact-method"
+          :options="[
+            { value: 'email', label: 'Email' },
+            { value: 'phone', label: 'Phone call' },
+          ]"
         />
         <Checkbox v-model="override.advisor" label="I have spoken with my advisor" />
 

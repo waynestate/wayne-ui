@@ -1370,6 +1370,32 @@ it('leaves an optional checkbox with no error alone', function () {
         ->not->toContain('aria-describedby');
 });
 
+it('puts the hint before the control and the error after it, matching Vue exactly', function () {
+    // THE DEFECT: this block used to render the control, then the hint, then
+    // the error, all after it. packages/vue/src/components/Input.vue puts
+    // the hint above the control, "read before the user starts typing rather
+    // than discovered afterwards", and the error below it. wsu_field() and
+    // the Blade x-wsu::form.input component are supposed to be the same
+    // markup through two different calling conventions, and this is the
+    // difference that made them not be.
+    $html = wsu_field([
+        'name' => 'course',
+        'label' => 'Course',
+        'hint' => 'For example, CSC 2110',
+        'error' => 'That course does not exist.',
+    ]);
+
+    $hintPosition = strpos($html, 'wsu-field__hint');
+    $controlPosition = strpos($html, '<input');
+    $errorPosition = strpos($html, 'wsu-field__error');
+
+    expect($hintPosition)->not->toBeFalse()
+        ->and($controlPosition)->not->toBeFalse()
+        ->and($errorPosition)->not->toBeFalse()
+        ->and($hintPosition)->toBeLessThan($controlPosition)
+        ->and($controlPosition)->toBeLessThan($errorPosition);
+});
+
 it('renders a radio group as a fieldset with one input per option, not a single stray radio', function () {
     // Before the fix `options` was ignored entirely: three options produced
     // one radio input labelled with the group's own label, no fieldset, no
@@ -1906,4 +1932,38 @@ it('renders a native university footer matching the Blade component', function (
 
     expect($headingId)->not->toBeNull()
         ->and($html)->toContain('aria-labelledby="'.$headingId.'"');
+});
+
+/* --------------------------------------------------------------- wsu_footer() mark */
+
+it('defaults the footer mark to the themed div, matching Footer.vue', function () {
+    $html = wsu_footer();
+
+    expect($html)
+        ->toContain('<div class="wsu-footer__mark" role="img" aria-label="Warrior Strong"></div>')
+        ->not->toContain('<img');
+});
+
+it('hides the footer mark entirely when footer_mark is false', function () {
+    $html = wsu_footer(['footer_mark' => false]);
+
+    expect($html)->not->toContain('wsu-footer__mark');
+});
+
+it('renders a string footer_mark as a real img with alt, not the themed div', function () {
+    // THE DEFECT: this only ever checked truthiness, so a caller passing the
+    // URL that works on Footer.vue got the themed default mark instead, with
+    // nothing anywhere saying so.
+    $html = wsu_footer([
+        'footer_mark' => 'https://example.wayne.edu/unit-lockup.svg',
+        'footer_mark_alt' => 'College of Engineering',
+    ]);
+
+    expect($html)
+        ->toContain('<div class="wsu-footer__mark">')
+        ->toContain('<img src="https://example.wayne.edu/unit-lockup.svg" alt="College of Engineering">')
+        // role and aria-label belong to the themed div standing in for an
+        // image with no alt of its own; a real <img> already has one.
+        ->not->toContain('role="img"')
+        ->not->toContain('aria-label="College of Engineering"');
 });

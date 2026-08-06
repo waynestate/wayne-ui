@@ -332,6 +332,19 @@ writeFileSync(
  * Unguarded, unlike the header rules above. ErrorDocument is core Apache rather
  * than a module, so there is nothing here to silently skip.
  */
-writeFileSync(join(OUT, 'public', 'docs', '.htaccess'), 'ErrorDocument 404 /docs/404.html\n')
+writeFileSync(
+  join(OUT, 'public', 'docs', '.htaccess'),
+  `ErrorDocument 404 /docs/404.html
+
+# The DataTable page was published at /docs/components/table/ for its first two
+# days, until the slug was aligned with the gallery and the registry, which both
+# said data-table. VitePress has no redirect layer of its own and the page
+# generator deletes any stub whose slug it does not know, so the move lives
+# here, at the server, which is the one place a rename can be honest about
+# where the page went. Redirect is core Apache, nothing to silently skip.
+Redirect 301 /docs/components/table/ /docs/components/data-table/
+Redirect 301 /docs/components/table /docs/components/data-table/
+`,
+)
 
 console.log(`site: packed apps/site/citadel/ for deployment. Document root is ./public/.`)

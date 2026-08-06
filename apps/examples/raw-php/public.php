@@ -38,6 +38,12 @@ echo wsu_shell_start([
 
     'assets' => 'assets/wayne-ui',
 
+    // Anything not on the production list gets the ribbon. A publicly reachable
+    // page needs it exactly as much as an internal one does, so a review
+    // environment reached through here is distinguishable from live, not only
+    // an internal one; see index.php's own copy of this option.
+    'env' => 'staging',
+
     // The official masthead and footer are read from disk at render time, out of
     // the @waynestate/wsuheader and @waynestate/wsufooter build output. They are
     // never copied into a template. See wsu_official_fragment() for the nine
@@ -108,6 +114,15 @@ echo wsu_shell_start([
 <?= wsu_loading('Fetching more courses…') ?>
 
 <p><?= wsu_avatar('Pat Nguyen', ['size' => 'sm']) ?> Department advisor: Pat Nguyen</p>
+
+<?= wsu_field([
+    'name' => 'term',
+    'type' => 'select',
+    'label' => 'Term',
+    'id' => 'catalog-term',
+    'value' => 'Winter 2027',
+    'options' => ['Winter 2027', 'Fall 2027'],
+]) ?>
 
 <?php
 
@@ -253,60 +268,39 @@ echo "</div>\n";
 | WayneUI's own university identity: the lightweight alternative to the
 | official wayne.edu chrome this page uses above.
 |
-| This markup is written out by hand, and as of 2.0.5 it no longer has to be.
-| wsu_masthead(['variant' => 'native']) and wsu_university_footer(['variant' =>
-| 'native']) now produce it, which is what the raw PHP guide teaches, and this
-| page is the one place still doing it the old way.
-|
-| Left as it is for one release on purpose. These forty lines are what the
-| markup contract compares the standalone path against, so replacing them with
-| a function call the same week that function was added would mean the contract
-| checked the function against itself rather than against an independent
-| implementation. Swapping it over is worth doing next release, once the
-| variant has a release behind it.
+| Hand written through 2.0.5, deliberately: those forty lines were what the
+| markup contract compared the standalone path against, and replacing them
+| with a call to a function added the same week would have had the contract
+| checking that function against itself rather than against an independent
+| implementation. The variant now has a release behind it, so this page calls
+| it like the raw PHP guide teaches, the same as every other page.
 */
 echo '<h2 style="margin-block:var(--wsu-space-6) var(--wsu-space-4)">WayneUI\'s own university identity</h2>';
 echo '<p class="wsu-prose" style="margin-block-end:var(--wsu-space-4)">An alternative to the official chrome above, for a page that wants the university lockup without the full official header and footer:</p>';
 
-echo '<div class="wsu-masthead" role="region" aria-label="University">'
-    .'<div class="wsu-masthead__inner">'
-    .'<a class="wsu-masthead__wordmark" href="https://wayne.edu/">'
-    .'<img src="assets/wayne-ui/marks/wsu-wordmark-reverse.svg" alt="Wayne State University" width="605" height="65">'
-    .'</a>'
-    .'<div class="wsu-masthead__utility">'
-    .'<a class="wsu-masthead__link" href="https://login.wayne.edu">Login</a>'
-    .'</div>'
-    .'</div>'
-    ."</div>\n";
+echo wsu_masthead([
+    'variant' => 'native',
+    'links' => [
+        ['label' => 'Login', 'url' => 'https://login.wayne.edu'],
+    ],
+])."\n";
 
-echo '<footer class="wsu-university-footer">'
-    .'<div class="wsu-university-footer__inner">'
-    .'<div class="wsu-university-footer__top">'
-    .'<div>'
-    .'<a class="wsu-university-footer__mark" href="https://wayne.edu/">'
-    .'<img src="assets/wayne-ui/marks/wsu-wordmark-reverse.svg" alt="Wayne State University" width="605" height="65">'
-    .'</a>'
-    .'<address class="wsu-university-footer__address">5057 Woodward Avenue<br>Detroit, MI 48202</address>'
-    .'</div>'
-    .'<div>'
-    .'<p class="wsu-university-footer__heading" id="uf-about">About</p>'
-    .'<ul class="wsu-university-footer__list" aria-labelledby="uf-about">'
-    .'<li><a href="https://wayne.edu/about/">About Wayne State</a></li>'
-    .'<li><a href="https://academica.aws.wayne.edu/">Academica</a></li>'
-    .'</ul>'
-    .'</div>'
-    .'</div>'
-    .'<div class="wsu-university-footer__bottom">'
-    // Accessibility only, not the full default legal row: the official
-    // footer below already carries "Privacy and University Policies" on
-    // this same page, and a second identical link right before it is
-    // confusing to tab through rather than merely redundant.
-    .'<ul class="wsu-university-footer__legal">'
-    .'<li><a href="https://wayne.edu/accessibility/">Accessibility</a></li>'
-    .'</ul>'
-    .'<p class="wsu-university-footer__copyright">&copy; 2026 Wayne State University</p>'
-    .'</div>'
-    .'</div>'
-    ."</footer>\n";
+// Accessibility only, not the full default legal row: the official footer
+// above already carries "Privacy and University Policies" on this same page,
+// and a second identical link right before it is confusing to tab through
+// rather than merely redundant.
+echo wsu_university_footer([
+    'variant' => 'native',
+    'address' => ['5057 Woodward Avenue', 'Detroit, MI 48202'],
+    'columns' => [
+        ['heading' => 'About', 'links' => [
+            ['label' => 'About Wayne State', 'url' => 'https://wayne.edu/about/'],
+            ['label' => 'Academica', 'url' => 'https://academica.aws.wayne.edu/'],
+        ]],
+    ],
+    'legal' => [
+        ['label' => 'Accessibility', 'url' => 'https://wayne.edu/accessibility/'],
+    ],
+])."\n";
 
 echo wsu_shell_end();

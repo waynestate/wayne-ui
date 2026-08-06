@@ -56,5 +56,10 @@
             @endif</span>
     </label>
 
-    @include('wayne-ui::components.partials.field-messages', ['state' => $state, 'hint' => $hint])
+    {{-- After the control, not before: unlike a text field there is nothing to
+         read ahead of typing, and the label already sits on the toggle itself.
+         Matches packages/vue/src/components/Checkbox.vue's order. --}}
+    @include('wayne-ui::components.partials.field-hint', ['state' => $state, 'hint' => $hint])
+
+    @include('wayne-ui::components.partials.field-messages', ['state' => $state])
 </div>

@@ -59,6 +59,21 @@
 <div class="wsu-shell wsu-shell--sidebar">
 
 <!--
+  Non-production indicator.
+
+  A public page carries this by default, the same as the internal template,
+  because a review environment reached through a public URL has to be
+  distinguishable from live just as clearly as an internal one does: 1.x
+  signaled this by turning the whole navigation bar maroon, information by
+  color alone, and here the color is kept as the familiar cue while the strip
+  says what it means in words.
+-->
+<div class="wsu-env-ribbon" role="status">
+  <svg class="wsu-icon" aria-hidden="true"><use href="/v2/icons.svg#wsu-triangle-alert"/></svg>
+  Staging. Data here is not real
+</div>
+
+<!--
   Not wrapped in a <header>: the application's own bar below already is one,
   and a page may only have one banner landmark. This div carries no landmark
   of its own, so its login link and site search sit outside any landmark,
@@ -334,6 +349,14 @@
         <span class="wsu-avatar wsu-avatar--sm" role="img" aria-label="Pat Nguyen">PN</span>
         Department advisor: Pat Nguyen
       </p>
+
+      <div class="wsu-field" style="max-inline-size:16rem;margin-block-end:var(--wsu-space-4)">
+        <label class="wsu-field__label" for="catalog-term">Term</label>
+        <select class="wsu-select" id="catalog-term" name="term">
+          <option>Winter 2027</option>
+          <option>Fall 2027</option>
+        </select>
+      </div>
 
       <div class="wsu-table-wrap" tabindex="0" role="region" aria-labelledby="catalog-caption">
         <table class="wsu-table wsu-table--zebra">

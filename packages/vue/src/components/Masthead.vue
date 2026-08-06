@@ -78,7 +78,16 @@ const uid = useId()
             name="q"
             placeholder="Search"
           />
-          <button class="wsu-btn wsu-btn--icon" type="submit">
+          <!--
+            `--ghost`, not `--icon`: three implementations of this button
+            (here, masthead.blade.php, and the standalone wsu_masthead())
+            rendered two treatments, and the two that agreed were the server
+            paths, so Vue was the outlier. The contract can't see this
+            divergence because the canonical native masthead example carries
+            no search, so the reason is recorded here instead: keep this on
+            `--ghost` to match the other two.
+          -->
+          <button class="wsu-btn wsu-btn--ghost" type="submit">
             <span class="wsu-sr-only">{{ searchLabel }}</span>
             <Icon name="search" />
           </button>

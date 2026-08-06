@@ -34,6 +34,17 @@
         ]],
     ]">
 
+    {{--
+        A public page must be as distinguishable from live as an internal one,
+        so it carries the ribbon by default, same as index.html. `when="true"`
+        forces it on regardless of the environment this fixture happens to
+        render under, the same override a style guide showing every state
+        needs; see env-ribbon.blade.php's own comment.
+    --}}
+    <x-slot:ribbon>
+        <x-wsu::env-ribbon :when="true" />
+    </x-slot:ribbon>
+
     <x-slot:actions>
         <x-wsu::button variant="outline" icon="download">Export</x-wsu::button>
     </x-slot:actions>
@@ -63,6 +74,8 @@
     <x-wsu::loading label="Fetching more courses…" />
 
     <p><x-wsu::avatar name="Pat Nguyen" size="sm" /> Department advisor: Pat Nguyen</p>
+
+    <x-wsu::form.select name="term" label="Term" :options="['Winter 2027', 'Fall 2027']" />
 
     <x-wsu::table caption="Computer Science courses, Winter 2027">
         <x-slot:head>

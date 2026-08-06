@@ -122,31 +122,31 @@ by itself, and `data-wsu-sprite` is what `@waynestate/wayne-ui-css/theme`
 reads to fetch it and rewrite the reference. Set it now and the sprite can
 move later without touching a single `<Icon>`.
 
-::: warning Pass it explicitly if your application is not served from `/`
-That default is a root absolute path, and it is baked into the published
-package rather than worked out in yours. `@waynestate/wayne-ui-vue` ships a
-built bundle, and Vite replaces `import.meta.env.BASE_URL` with a literal
-string when it builds, so the value frozen into the bundle is this package's
-own base and not your application's.
+::: tip Served from a subpath? The default follows your base
+The default resolves at runtime rather than being frozen at this package's own
+build. When the application is served from a subpath, the sprite URL is derived
+from the module's own address inside your bundle, everything up to its
+`/assets/` segment, so a `base: '/your-app/'` build requests
+`/your-app/assets/wayne-ui/icons.svg` with nothing passed. Measured from a real
+subpath build before this claim was written: icons paint, no warning. A root
+deployment, which is what a Citadel application is since each gets its own
+subdomain, resolves exactly as it always did.
 
-That default is right for a Citadel application, which gets its own subdomain
-and is served from the root of it: this documentation site is
-`wayneui.apps.wayne.edu/`, not a path under something else. If that is where you
-are deploying, there is nothing to do here.
-
-It is wrong the moment an application is served from a subpath. Then the sprite
-is requested at `/assets/wayne-ui/icons.svg` rather than
-`/your-app/assets/wayne-ui/icons.svg`. Every icon renders at the right size and
-completely blank, which reads like a stylesheet problem and is not one. The
-runtime now warns in the console with the URL it tried, so the next person does
-not have to guess, but the fix is to pass `sprite` yourself:
+Two honest limits. If your build renames Vite's `assets` directory, the
+derivation has nothing to anchor on and falls back to the root absolute
+default; pass `sprite` explicitly then, and the runtime's console warning
+names the URL it tried if you forget. And the resolution only helps the sprite:
+a root absolute asset path you write yourself, like the `mark` this guide's own
+worked page passes as `/assets/wayne-ui/marks/wsu-shield.svg`, is still an
+ordinary 404 under a subpath. The fix for those is the expression evaluated in
+**your** build:
 
 ```js
 app.use(WayneUI, { sprite: `${import.meta.env.BASE_URL}assets/wayne-ui/icons.svg` })
 ```
 
-That expression is evaluated in **your** build, so it picks up the `base` your
-own Vite config sets.
+`` `${import.meta.env.BASE_URL}assets/wayne-ui/marks/wsu-shield.svg` `` for the
+mark, for the same reason.
 :::
 
 ## 5. The icon sprite

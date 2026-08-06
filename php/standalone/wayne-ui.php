@@ -201,6 +201,7 @@ if (! function_exists('wsu_e')) {
             // ------------------------------------------------------------- footer
             'footer' => true,
             'footer_mark' => true,
+            'footer_mark_alt' => 'Warrior Strong',
             'footer_links' => [
                 ['label' => 'wayne.edu', 'url' => 'https://wayne.edu/'],
                 ['label' => 'Help Desk', 'url' => 'https://tech.wayne.edu/'],
@@ -1036,15 +1037,14 @@ if (! function_exists('wsu_e')) {
      *             this is one more path rendering the same markup rather than a
      *             fourth thing to keep in step.
      *
-     *             NOT Masthead.vue exactly, and saying so here because this
-     *             comment claimed it did. Vue renders the search submit as
-     *             `wsu-btn--icon` where Blade and this both render
-     *             `wsu-btn--ghost`, and Vue derives the field id per instance
-     *             where these two hardcode `wsu-site-search`. That drift
-     *             predates the native variant; adding it entrenched one side of
-     *             an existing disagreement rather than creating one. The markup
-     *             contract cannot see any of it, because the native masthead in
-     *             public-app.html carries no search at all.
+     *             One deliberate difference from Masthead.vue remains: Vue
+     *             derives the search field id per instance where this and Blade
+     *             hardcode `wsu-site-search`, because two mastheads on one Vue
+     *             page must not collide. The search submit's class no longer
+     *             differs: Vue rendered `wsu-btn--icon` against `--ghost` here
+     *             until 2.0.6, a fork the contract could not see because the
+     *             canonical native masthead carries no search, and Vue joined
+     *             the two server paths with a test pinning the class.
      *
      * WHY NEITHER VARIANT IS WRAPPED IN A <header>: wsu_app_bar() is already a
      * <header>, and it sits directly below this on every public page, so a
@@ -1744,17 +1744,37 @@ if ($title !== null && $title !== '') { ?>
 
         $links = array_values(array_filter((array) $o['footer_links']));
         $copyright = $o['copyright'] ?? '© '.date('Y').' Wayne State University';
+        $mark = $o['footer_mark'];
+        $markAlt = (string) ($o['footer_mark_alt'] ?? 'Warrior Strong');
 
         ob_start(); ?>
 <footer class="wsu-footer">
   <div class="wsu-footer__inner">
-<?php if ($o['footer_mark']) { ?>
-<?php /* Masked in CSS, so the mark takes the theme colour instead of being a
-             fixed-colour image that goes dark-on-dark. The accessible name lives
-             on the element, which is why this is a div with role="img" and not
-             an <img> with an alt. */ ?>
-    <div class="wsu-footer__mark" role="img" aria-label="Warrior Strong"></div>
-<?php } ?>
+<?php
+/* true (the default): the themed Warrior Strong mark, masked in CSS so it
+   takes the theme colour instead of being a fixed-colour image that goes
+   dark-on-dark. The accessible name lives on the element, which is why this
+   is a div with role="img" rather than an <img> with an alt, matching
+   Footer.vue's default and apps/examples/static-html.
+
+   false: no mark at all.
+
+   A string: a unit's own lockup. THE DEFECT this closes: this only ever
+   checked truthiness, so a caller who passed the URL that works on
+   Footer.vue got the themed default silently instead. There is no fixed
+   pair of theme-aware files to key a background image off for an arbitrary
+   URL, so a real <img> with its own alt renders instead, and role/
+   aria-label move off the div, which is no longer standing in for an image
+   with no alt text of its own. */
+if ($mark !== false) {
+    if (is_string($mark) && $mark !== '') { ?>
+    <div class="wsu-footer__mark">
+      <img src="<?= wsu_e($mark) ?>" alt="<?= wsu_e($markAlt) ?>">
+    </div>
+<?php } else { ?>
+    <div class="wsu-footer__mark" role="img" aria-label="<?= wsu_e($markAlt) ?>"></div>
+<?php }
+} ?>
 <?php if ($links !== []) { ?>
     <ul class="wsu-footer__links">
 <?php foreach ($links as $link) {
@@ -3115,6 +3135,9 @@ if ($dismissible) { ?>
     ]) ?>>
     <span><?= wsu_e($label) ?><?php if ($required) { ?> <span class="wsu-field__required">(required)</span><?php } ?></span>
   </label>
+<?php /* After the control, not before: unlike a text field there is nothing to
+         read ahead of a toggle, and the label already sits on it. Matches
+         packages/vue/src/components/Checkbox.vue's order. */ ?>
 <?php if ($hintId !== null) { ?>
   <p class="wsu-field__hint" id="<?= wsu_e($hintId) ?>"><?= wsu_e($hint) ?></p>
 <?php }
@@ -3159,8 +3182,14 @@ if ($errorId !== null) { ?>
 ]) ?>>
 <?php if ($label !== null && $label !== '') { ?>
   <legend class="wsu-field__label"><?= wsu_e($label) ?><?php if ($required) { ?> <span class="wsu-field__required">(required)</span><?php } ?></legend>
-<?php }
-foreach ($options as $optionValue => $optionLabel) {
+<?php } ?>
+<?php /* Before the options, after the legend: the hint answers the question
+         the legend asks, and reads before the choices rather than after
+         them. Matches packages/vue/src/components/RadioGroup.vue. */ ?>
+<?php if ($hintId !== null) { ?>
+  <p class="wsu-field__hint" id="<?= wsu_e($hintId) ?>"><?= wsu_e($hint) ?></p>
+<?php } ?>
+<?php foreach ($options as $optionValue => $optionLabel) {
     // wsu_options_map() hands back an array, and PHP itself re-coerces a
     // purely numeric string key ("1", "2") back into an int on the way in,
     // the same coercion this whole fix works around. Casting once here
@@ -3182,9 +3211,6 @@ foreach ($options as $optionValue => $optionLabel) {
     ]) ?>>
     <span><?= wsu_e($optionLabel) ?></span>
   </label>
-<?php }
-if ($hintId !== null) { ?>
-  <p class="wsu-field__hint" id="<?= wsu_e($hintId) ?>"><?= wsu_e($hint) ?></p>
 <?php }
 if ($errorId !== null) { ?>
   <p class="wsu-field__error" id="<?= wsu_e($errorId) ?>">
@@ -3214,9 +3240,16 @@ if ($errorId !== null) { ?>
   <label class="wsu-field__label" for="<?= wsu_e($id) ?>"><?= wsu_e($label) ?><?php
     if ($required) { ?>
     <span class="wsu-field__required">(required)</span><?php } ?></label>
-<?php }
+<?php } ?>
 
-if ($type === 'textarea') { ?>
+<?php /* Above the control, so it is read before the user starts typing or
+         choosing rather than discovered afterwards. Matches
+         packages/vue/src/components/{Input,Select,Textarea}.vue. */ ?>
+<?php if ($hintId !== null) { ?>
+  <p class="wsu-field__hint" id="<?= wsu_e($hintId) ?>"><?= wsu_e($hint) ?></p>
+<?php } ?>
+
+<?php if ($type === 'textarea') { ?>
   <textarea class="wsu-textarea"<?= wsu_attrs($shared + ['rows' => $opts['rows'] ?? null]) ?>><?= wsu_e($opts['value'] ?? '') ?></textarea>
 <?php } elseif ($type === 'select') { ?>
   <select class="wsu-select"<?= wsu_attrs($shared) ?>>
@@ -3232,10 +3265,6 @@ if ($type === 'textarea') { ?>
       'type' => $type,
       'value' => $opts['value'] ?? null,
   ]) ?>>
-<?php }
-
-if ($hintId !== null) { ?>
-  <p class="wsu-field__hint" id="<?= wsu_e($hintId) ?>"><?= wsu_e($hint) ?></p>
 <?php }
 
 if ($errorId !== null) { ?>

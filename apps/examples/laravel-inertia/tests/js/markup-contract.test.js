@@ -24,8 +24,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 
-import Registration from '../../resources/js/Pages/Registration.vue'
-import Catalog from '../../resources/js/Pages/Catalog.vue'
+import Registration from '../../resources/js/pages/Registration.vue'
+import Catalog from '../../resources/js/pages/Catalog.vue'
 import { catalogProps, registrationProps } from './props.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))

@@ -120,6 +120,13 @@ template, and three characters everyone at the university already reads as
 Most of what the bar and sidebar show comes from `config/wayne-ui.php`, so pages
 say nothing about navigation:
 
+The `template` default shown below is whatever `wayne-ui:install` was told:
+choosing public at install time writes `'public'` into this file, so the app
+shell renders the official chrome without another step. That is new in 2.0.6.
+Before it, the installer printed the choice, wired the stylesheet import, and
+never persisted it, so an application installed with `--template=public`
+rendered the internal bar until somebody set this value by hand.
+
 ```php
 return [
     'template' => env('WAYNE_UI_TEMPLATE', 'internal'),

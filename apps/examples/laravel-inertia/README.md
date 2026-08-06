@@ -5,8 +5,8 @@ A Laravel 12 application whose pages are Vue components, rendered with
 
 | Route | Page component | Template | Chrome |
 |---|---|---|---|
-| `/` | `resources/js/Pages/Registration.vue` | internal application | compact bar, WSU shield, full-bleed |
-| `/catalog` | `resources/js/Pages/Catalog.vue` | publicly reachable | official wayne.edu masthead and footer, 1200px |
+| `/` | `resources/js/pages/Registration.vue` | internal application | compact bar, WSU shield, full-bleed |
+| `/catalog` | `resources/js/pages/Catalog.vue` | publicly reachable | official wayne.edu masthead and footer, 1200px |
 
 Both are application templates. The difference is who can reach them, and
 therefore how much university identity they carry, not what they are for.
@@ -180,7 +180,7 @@ drift apart.
 
 ## The form
 
-`resources/js/Pages/Registration.vue` publishes the error bag once:
+`resources/js/pages/Registration.vue` publishes the error bag once:
 
 ```js
 provideFormErrors(() => props.errors)
@@ -237,13 +237,13 @@ A choice made through the toggle is remembered under `wsu-theme` and outranks
 the machine from then on, and an unrecognised value in that key is discarded
 and falls back to the OS preference rather than straight to light.
 
-It has to be in the root view rather than in `app.js`, because a module script
+It has to be in the root view rather than in `app.ts`, because a module script
 is deferred: by the time the bundle runs the page has already painted light and
 anyone who chose dark watches it flip.
 
 ## What a single-page application has to do by hand
 
-`resources/js/app.js` listens for `navigate` and does two things a full page load
+`resources/js/app.ts` listens for `navigate` and does two things a full page load
 gets for free.
 
 **The title**, from `wayneUi.app.title`, which the server computed from the same

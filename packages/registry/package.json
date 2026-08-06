@@ -1,6 +1,6 @@
 {
   "name": "@waynestate/wayne-ui-registry",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "private": true,
   "description": "Wayne State University shadcn-vue registry. The WSU theme and the WSU chrome, installable with the shadcn-vue CLI.",
   "license": "MIT",

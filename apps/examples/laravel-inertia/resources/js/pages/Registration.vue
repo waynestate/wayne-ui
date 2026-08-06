@@ -53,6 +53,7 @@ import {
   PageHeader,
   Phone,
   Progress,
+  RadioGroup,
   Select,
   Sidebar,
   SidebarNav,
@@ -146,6 +147,7 @@ const form = useForm({
   course: 'MAT 2010',
   reason: '',
   term: 'winter-2027',
+  contactMethod: 'email',
   advisor: false,
 })
 
@@ -251,7 +253,14 @@ watch(() => props.flash.status, focusStatus)
       </AppBar>
     </template>
 
-    <template #sidebar>
+    <!--
+      `sidebarEnabled` is what `config('wayne-ui.sidebar.enabled')` resolves
+      to on the server; an Inertia layout that ignores it renders the sidebar
+      and its drawer even when the application has switched them off, an
+      empty column with a toggle that opens nothing. See the guide's own
+      reference layout for the same `v-if`.
+    -->
+    <template v-if="wayneUi.nav.sidebarEnabled" #sidebar>
       <!--
         AppBar's own nav is hidden below the medium breakpoint, and the
         drawer is the only place left to reach it there, so `primary`, the
@@ -446,6 +455,17 @@ watch(() => props.flash.status, focusStatus)
           />
 
           <Select id="term" v-model="form.term" label="Term" name="term" :options="terms" />
+
+          <RadioGroup
+            id="contact-method"
+            v-model="form.contactMethod"
+            label="How should we follow up?"
+            name="contact-method"
+            :options="[
+              { value: 'email', label: 'Email' },
+              { value: 'phone', label: 'Phone call' },
+            ]"
+          />
 
           <Checkbox id="advisor" v-model="form.advisor" name="advisor" label="I have spoken with my advisor" />
         </form>

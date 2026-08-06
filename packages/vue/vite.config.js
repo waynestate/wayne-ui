@@ -13,6 +13,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import dts from 'vite-plugin-dts'
 
 /**
  * Strip the <style> blocks from the official Wayne State SFCs.
@@ -45,7 +46,51 @@ function stripVendorStyles() {
 }
 
 export default defineConfig(({ command }) => ({
-  plugins: [stripVendorStyles(), vue()],
+  plugins: [
+    stripVendorStyles(),
+    vue(),
+    /**
+     * Declaration emit, for the `vue-ts` consumer whose stock `vue-tsc -b`
+     * otherwise fails on this package with no `.d.ts` at all (TS7016).
+     *
+     * Gated to `command === 'build'` for the same reason `define` below is:
+     * `vitest` never wants this, and running a TypeScript program over every
+     * source file on each test run would slow it down for no reader of the
+     * test output.
+     *
+     * Source is plain JS and .vue, not TypeScript, so this is inference
+     * rather than a type-checked build: each component's `props: { type:,
+     * default: }` shape gives @vue/language-core real prop names and rough
+     * types (a validator-only prop collapses to `string`), and emits carry no
+     * payload type at all. That is a deliberately incomplete first pass: the
+     * goal is a green `vue-tsc -b` for a consumer, not a fully typed library,
+     * and tightening it later cannot break a consumer that already builds.
+     *
+     * `vite-plugin-dts` bundles its own `@vue/language-core`, so it needs no
+     * separate `vue-tsc` install and does not run this package's own template
+     * type-checking, which the untyped `.vue` files here would fail.
+     */
+    command === 'build' &&
+      dts({
+        tsconfigPath: fileURLToPath(new URL('./tsconfig.json', import.meta.url)),
+        entryRoot: 'src',
+        outDir: 'dist',
+        include: ['src/**/*.js', 'src/**/*.vue'],
+        // No test file lives under src today, but excluded on principle: a
+        // declaration file generated from a spec would be a very odd thing to
+        // publish.
+        exclude: ['src/**/*.test.js'],
+        // Rewrites `import('vue').DefineComponent` to a static `import`. Left
+        // as a dynamic type import, every one of the 35 component
+        // declarations would carry its own inline `import(...)`, which is
+        // legal but far harder for a consumer to read in their editor.
+        staticImport: true,
+        // vue-tsc's default `Button.vue.d.ts` is unambiguous; renaming it to
+        // `Button.d.ts` risks a collision with a same-named composable and
+        // buys nothing a consumer needs.
+        cleanVueFileName: false,
+      }),
+  ].filter(Boolean),
 
   resolve: {
     alias: {

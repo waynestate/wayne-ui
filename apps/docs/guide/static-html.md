@@ -51,6 +51,17 @@ fragment:
 </svg>
 ```
 
+One cosmetic cost comes with this, and it is worth knowing before you see it in
+a console. Chromium logs one error per `<use>` on page load, reading "Unsafe
+attempt to load URL ... Domains, protocols and ports must match". That is the
+browser noting the cross-origin attempt it refused, in the moment before the
+script rewrites the reference, and it keeps logging it even though every icon
+then renders correctly at full size. Nothing is broken and there is nothing to
+fix; the icons work, both themes work, and the errors do not recur after the
+rewrite. If a clean console matters to you, or those lines will alarm whoever
+reads your logs, use the copy-the-assets route below: served same-origin, no
+rewrite is needed and nothing is logged at all.
+
 ::: warning Never write a bare `#id`
 Do not write `<use href="#wsu-search">` on the assumption that the runtime
 rewrite will make it work. The rewrite only touches a `<use>` that already

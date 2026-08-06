@@ -376,6 +376,101 @@ it('does not duplicate the import on a second run', function () {
     }
 });
 
+/*
+|--------------------------------------------------------------------------
+| wayne-ui:install, persisting the template choice
+|--------------------------------------------------------------------------
+*/
+
+it('persists --template=public into the published config default', function () {
+    // THE DEFECT: --template=public was resolved, printed back as "Template
+    // ... public", and used to pick the stylesheet import, but never written
+    // to config/wayne-ui.php. The published file always kept
+    // env('WAYNE_UI_TEMPLATE', 'internal'), so config('wayne-ui.template')
+    // stayed 'internal' and the guide's own first page rendered the compact
+    // internal bar instead of the official masthead. Loading the published
+    // file fresh, the way a real request would on its next boot, is the only
+    // way to see this: reading the in-memory config would still show
+    // whatever booted before the command ran.
+    $config = config_path('wayne-ui.php');
+
+    try {
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'public'])
+            ->assertSuccessful();
+
+        $fresh = require $config;
+
+        expect($fresh['template'])->toBe('public');
+    } finally {
+        @unlink($config);
+        app(Filesystem::class)->deleteDirectory(public_path('vendor/wayne-ui'));
+    }
+});
+
+it('leaves the published default at internal when --template=internal is chosen', function () {
+    $config = config_path('wayne-ui.php');
+
+    try {
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'internal'])
+            ->assertSuccessful();
+
+        $fresh = require $config;
+
+        expect($fresh['template'])->toBe('internal');
+    } finally {
+        @unlink($config);
+        app(Filesystem::class)->deleteDirectory(public_path('vendor/wayne-ui'));
+    }
+});
+
+it('stays idempotent when the install command runs twice with the same template', function () {
+    $config = config_path('wayne-ui.php');
+
+    try {
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'public'])
+            ->assertSuccessful();
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'public'])
+            ->assertSuccessful();
+
+        $fresh = require $config;
+
+        expect($fresh['template'])->toBe('public')
+            // A second rewrite of the same value must not duplicate the line
+            // or otherwise corrupt the file.
+            ->and(substr_count((string) file_get_contents($config), "'template' =>"))->toBe(1);
+    } finally {
+        @unlink($config);
+        app(Filesystem::class)->deleteDirectory(public_path('vendor/wayne-ui'));
+    }
+});
+
+it('lets WAYNE_UI_TEMPLATE still override the persisted default', function () {
+    // persistTemplate() rewrites the default inside env(), it does not remove
+    // the env() call, so an operator's environment variable still wins over
+    // whatever the installer chose. That is the entire reason the default is
+    // rewritten in place rather than the line being replaced with a bare
+    // string.
+    $config = config_path('wayne-ui.php');
+
+    putenv('WAYNE_UI_TEMPLATE=internal');
+    $_ENV['WAYNE_UI_TEMPLATE'] = 'internal';
+    $_SERVER['WAYNE_UI_TEMPLATE'] = 'internal';
+
+    try {
+        $this->artisan('wayne-ui:install', ['--ui' => 'none', '--template' => 'public'])
+            ->assertSuccessful();
+
+        $fresh = require $config;
+
+        expect($fresh['template'])->toBe('internal');
+    } finally {
+        putenv('WAYNE_UI_TEMPLATE');
+        unset($_ENV['WAYNE_UI_TEMPLATE'], $_SERVER['WAYNE_UI_TEMPLATE']);
+        @unlink($config);
+        app(Filesystem::class)->deleteDirectory(public_path('vendor/wayne-ui'));
+    }
+});
+
 it('inserts as the very first line when the stylesheet has no leading @import or @charset', function () {
     $vite = base_path('vite.config.js');
     $css = base_path('resources/css/app.css');

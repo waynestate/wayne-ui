@@ -195,6 +195,27 @@ describe('AppBar', () => {
   it('has no accessibility violations', async () => {
     expect(await auditComponent(AppBar, { props, host: 'div' })).toHaveNoViolations()
   })
+
+  /**
+   * `linkAs` follows Sidebar's own nav (`SidebarNav.vue`) and `Breadcrumbs.vue`:
+   * a caller passes Inertia's `Link` or RouterLink here to keep client-side
+   * navigation on the bar's primary nav, the links most likely to be clicked
+   * first. Default stays a plain `<a>`, asserted throughout this describe
+   * block already, so this only has to prove the substitution happens and
+   * carries the right href.
+   */
+  it('renders nav items through a supplied link component, with the href it needs', () => {
+    const StubLink = {
+      props: ['href'],
+      template: '<a data-stub-link :href="href"><slot /></a>',
+    }
+    const bar = mountInPage(AppBar, { props: { ...props, linkAs: StubLink } })
+    const links = bar.findAll('[data-stub-link]')
+
+    expect(links).toHaveLength(2)
+    expect(links[0].attributes('href')).toBe('/term')
+    expect(links[1].attributes('href')).toBe('/catalog')
+  })
 })
 
 describe('AppSearch', () => {
@@ -281,6 +302,11 @@ describe('Masthead', () => {
     expect(form.find('.wsu-masthead__search-field').exists()).toBe(true)
     // The wrapper owns the focus ring, so the button must be inside it.
     expect(form.find('.wsu-btn').exists()).toBe(true)
+    // Pinned to match masthead.blade.php and the standalone wsu_masthead():
+    // both server paths render `--ghost`, and this must not drift back to
+    // `--icon`.
+    expect(form.find('.wsu-btn').classes()).toContain('wsu-btn--ghost')
+    expect(form.find('.wsu-btn').classes()).not.toContain('wsu-btn--icon')
   })
 
   it('has no accessibility violations', async () => {

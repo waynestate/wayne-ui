@@ -69,6 +69,7 @@ class InstallCommand extends Command
         $this->components->twoColumnDetail('Template', $template);
 
         $this->publishConfiguration();
+        $this->persistTemplate($template);
         $this->publishAssets($stack);
         $this->wireStyles($ui, $stack, $template);
         $this->warnAboutApplicationName();
@@ -166,6 +167,56 @@ class InstallCommand extends Command
     }
 
     /* ------------------------------------------------------------- actions */
+
+    /**
+     * Write the chosen template into the published config.
+     *
+     * THE DEFECT THIS CLOSES: `--template=public` was resolved, printed back as
+     * "Template ... public", used to pick the stylesheet import, and then never
+     * written anywhere the application reads at render time. The published
+     * config always shipped `env('WAYNE_UI_TEMPLATE', 'internal')`, no `.env`
+     * entry was written, and the guide's own first page rendered the compact
+     * internal bar instead of the official masthead. The command told the
+     * developer it had done a thing it had not, which is the same class of
+     * defect as the unpublished assets in 2.0.1 and the unwired official
+     * import in 2.0.3: printing DONE is not doing.
+     *
+     * The published file's DEFAULT is rewritten rather than `.env` appended,
+     * so `WAYNE_UI_TEMPLATE` still overrides per environment, version control
+     * shows the choice in a reviewable file rather than a local one, and
+     * running the installer twice stays idempotent.
+     */
+    protected function persistTemplate(string $template): void
+    {
+        $path = config_path('wayne-ui.php');
+
+        if (! $this->files->exists($path)) {
+            return;
+        }
+
+        $config = (string) $this->files->get($path);
+        $updated = preg_replace(
+            "/'template' => env\('WAYNE_UI_TEMPLATE', '(?:internal|public)'\)/",
+            "'template' => env('WAYNE_UI_TEMPLATE', '{$template}')",
+            $config,
+            1,
+        );
+
+        if ($updated === null || $updated === $config) {
+            if (! str_contains($config, "'{$template}'")) {
+                $this->components->warn(
+                    'config/wayne-ui.php was published but its template default could not be '
+                    ."updated. Set it to '{$template}' yourself, or the app shell will render "
+                    .'the other template.'
+                );
+            }
+
+            return;
+        }
+
+        $this->files->put($path, $updated);
+        $this->components->task("Set the template default to {$template} in config/wayne-ui.php");
+    }
 
     protected function publishConfiguration(): void
     {

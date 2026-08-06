@@ -106,6 +106,11 @@
 
     <p><x-wsu::avatar name="Pat Nguyen" size="sm" /> Department advisor: Pat Nguyen</p>
 
+    {{-- The contract's public template carries a select between the advisor
+         line and the table, so this page matches it: the example's own
+         contract test compares this page's classes against that template. --}}
+    <x-wsu::form.select name="term" label="Term" :options="collect($terms)->values()->all()" />
+
     <x-wsu::table :caption="($college !== null ? $colleges[$college].' courses' : 'All courses').', '.$terms[$term]">
         <x-slot:head>
             <tr>

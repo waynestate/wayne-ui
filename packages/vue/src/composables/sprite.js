@@ -24,22 +24,56 @@ export const spriteKey = Symbol('wsu-icon-sprite')
  * and the Vue guide said the opposite of that, so one of the two was misleading
  * whoever read it next.
  *
- * READ THIS BEFORE RELYING ON IT. Vite replaces `import.meta.env.BASE_URL` with
- * a literal when it builds, so in the published bundle this resolves against
- * THIS package's base and not the consumer's: `dist/wayne-ui-vue.js` carries
- * `const base = "/"`. The prefixing below is therefore live for anybody
- * importing `@waynestate/wayne-ui-vue/src` and inert for everybody importing the
- * package normally, which is nearly everybody. A library cannot know its
- * consumer's base, so a subpath deployment has to pass `sprite` explicitly, as
- * the Vue guide says. The runtime warns with the URL it tried when the fetch
- * fails, which is what makes that discoverable rather than silent.
+ * HOW THE BASE IS FOUND, in order, and why there are two mechanisms.
+ *
+ * Vite replaces `import.meta.env.BASE_URL` with a literal when it builds, so in
+ * the published bundle that token has already become THIS package's base, `/`,
+ * frozen at our build. It is only live for a consumer importing
+ * `@waynestate/wayne-ui-vue/src` and building the source themselves. So:
+ *
+ * 1. When the inlined base is anything other than `/`, trust it. That can only
+ *    happen in a source build, where it is the consumer's own value.
+ * 2. When it is `/`, that is either a genuine root deployment or the frozen
+ *    literal, and the two cannot be told apart. Resolve from `import.meta.url`
+ *    instead: the consumer's bundler emits this module inside THEIR bundle,
+ *    under THEIR base, so the module's own URL carries the answer. The sprite
+ *    sits under the same `assets/` directory the bundle does, so everything up
+ *    to and including the first `/assets/` segment of this module's path IS the
+ *    deployed asset root. This is the same trick `wayne-ui-theme.js` uses to
+ *    find its sibling sprite, proven there first.
+ * 3. When the module URL has no `/assets/` segment, guess nothing. That is the
+ *    dev server (`/node_modules/.vite/...`), a test runner (`file:///...`), or
+ *    a layout this cannot know, and the historical root default is the answer
+ *    that was always right for those.
+ *
+ * Measured under a real `base: '/subapp/'` build before shipping: the frozen
+ * literal asked the domain root and every icon rendered blank; this resolves
+ * `/subapp/assets/wayne-ui/icons.svg` and they paint.
  *
  * This is only the fallback: an explicit `app.use(WayneUI, { sprite })` option,
  * or an explicit `mark` passed to a component that takes one, is an address the
  * caller already resolved, so it is used exactly as given, never re-prefixed.
+ * And when even this resolves wrong, the runtime warns with the URL it tried,
+ * so the blank-icon case stays diagnosable rather than silent.
  */
 const base = import.meta.env.BASE_URL || '/'
-export const DEFAULT_SPRITE = `${base.endsWith('/') ? base : `${base}/`}assets/wayne-ui/icons.svg`
+
+const spriteFromModuleUrl = () => {
+  try {
+    const path = new URL(import.meta.url).pathname
+    const marker = path.indexOf('/assets/')
+    if (marker === -1) return null
+
+    return `${path.slice(0, marker)}/assets/wayne-ui/icons.svg`
+  } catch {
+    return null
+  }
+}
+
+export const DEFAULT_SPRITE =
+  base !== '/'
+    ? `${base.endsWith('/') ? base : `${base}/`}assets/wayne-ui/icons.svg`
+    : (spriteFromModuleUrl() ?? '/assets/wayne-ui/icons.svg')
 
 export function useSprite() {
   return inject(spriteKey, DEFAULT_SPRITE)

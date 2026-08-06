@@ -185,6 +185,11 @@
                 'fall-2027' => 'Fall 2027',
             ]" />
 
+            <x-wsu::form.radio name="contact-method" label="How should we follow up?" value="email" :options="[
+                'email' => 'Email',
+                'phone' => 'Phone call',
+            ]" />
+
             <x-wsu::form.checkbox name="advisor" label="I have spoken with my advisor" />
         </form>
 

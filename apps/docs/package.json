@@ -6,7 +6,7 @@
   "description": "WayneUI documentation site. Also serves the shadcn-vue registry at /r/*.json and the versioned stylesheet at /v2/*.",
   "license": "MIT",
   "scripts": {
-    "assets": "node scripts/collect-assets.mjs && node scripts/generate-component-pages.mjs",
+    "assets": "node scripts/collect-assets.mjs && node scripts/generate-component-pages.mjs && node ../site/scripts/generate-doc-previews.mjs",
     "sync": "node scripts/sync-migrating.mjs",
     "predev": "pnpm run assets && pnpm run sync",
     "dev": "vitepress dev",

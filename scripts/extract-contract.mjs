@@ -53,6 +53,7 @@ const COMPONENTS = [
   'wsu-btn',
   'wsu-select',
   'wsu-checkbox',
+  'wsu-radio',
   'wsu-dialog',
   'wsu-toasts',
   'wsu-toast',

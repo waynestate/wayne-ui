@@ -39,12 +39,14 @@ import {
   Countdown,
   DataTable,
   Divider,
+  EnvRibbon,
   Icon,
   Input,
   Loading,
   OfficialFooter,
   OfficialHeader,
   PageHeader,
+  Select,
   Pagination,
   Phone,
   Sidebar,
@@ -59,6 +61,7 @@ import {
 } from '@waynestate/wayne-ui-vue'
 
 const query = ref('')
+const term = ref('Winter 2027')
 
 /**
  * Public template only: a prospective or browsing student has no task open
@@ -134,6 +137,15 @@ const badge = { Open: 'success', Closed: 'danger', Waitlist: 'accent' }
   <SkipLink />
 
   <AppShell>
+    <!--
+      Non-production indicator. A public page must be as distinguishable from
+      live as an internal one, so it carries the same ribbon CourseRegistration
+      shows; see that file for the reasoning about color alone.
+    -->
+    <template #ribbon>
+      <EnvRibbon environment="Staging" label="Staging. Data here is not real" />
+    </template>
+
     <template #masthead>
       <OfficialHeader />
     </template>
@@ -226,6 +238,14 @@ const badge = { Open: 'success', Closed: 'danger', Waitlist: 'accent' }
     <Loading label="Fetching more courses…" />
 
     <p><Avatar name="Pat Nguyen" size="sm" /> Department advisor: Pat Nguyen</p>
+
+    <Select
+      id="catalog-term"
+      v-model="term"
+      label="Term"
+      name="term"
+      :options="['Winter 2027', 'Fall 2027']"
+    />
 
     <DataTable
       :columns="columns"

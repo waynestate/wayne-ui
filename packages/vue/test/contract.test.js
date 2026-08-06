@@ -56,6 +56,7 @@ import OfficialFooter from '../src/components/OfficialFooter.vue'
 import OfficialHeader from '../src/components/OfficialHeader.vue'
 import PageHeader from '../src/components/PageHeader.vue'
 import Pagination from '../src/components/Pagination.vue'
+import RadioGroup from '../src/components/RadioGroup.vue'
 import Select from '../src/components/Select.vue'
 import Sidebar from '../src/components/Sidebar.vue'
 import SidebarNav from '../src/components/SidebarNav.vue'
@@ -556,6 +557,16 @@ const InternalApp = defineComponent({
                       error: 'Tell us why you need this override.',
                     }),
                     h(Select, { id: 'term', label: 'Term', name: 'term', options: ['Winter 2027'] }),
+                    h(RadioGroup, {
+                      id: 'contact-method',
+                      label: 'How should we follow up?',
+                      name: 'contact-method',
+                      modelValue: 'email',
+                      options: [
+                        { value: 'email', label: 'Email' },
+                        { value: 'phone', label: 'Phone call' },
+                      ],
+                    }),
                     h(Checkbox, { label: 'I have spoken with my advisor' }),
                   ]),
                 footer: () => [
@@ -634,6 +645,10 @@ const PublicApp = defineComponent({
         AppShell,
         {},
         {
+          // A public page must be as distinguishable from live as an
+          // internal one, so it carries the same non-production indicator by
+          // default; see EnvRibbon.vue and apps/examples/static-html/public-app.html.
+          ribbon: () => h(EnvRibbon, { environment: 'Staging' }),
           masthead: () => h(OfficialHeader),
           bar: () =>
             h(AppBar, {
@@ -678,6 +693,12 @@ const PublicApp = defineComponent({
             h(StatusDot, { variant: 'success' }, () => 'Registration open'),
             h(Loading, { label: 'Fetching more courses…' }),
             h('p', [h(Avatar, { name: 'Pat Nguyen', size: 'sm' }), ' Department advisor: Pat Nguyen']),
+            h(Select, {
+              id: 'catalog-term',
+              label: 'Term',
+              name: 'term',
+              options: ['Winter 2027', 'Fall 2027'],
+            }),
             h(
               DataTable,
               { columns, rows, caption: 'Computer Science courses — Winter 2027' },

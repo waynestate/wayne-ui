@@ -292,6 +292,15 @@ return [
     | works in development. `wayne-ui:install` turns this on for applications
     | that already have a Vite pipeline.
     |
+    | Only app-shell.blade.php (the Blade path) reads this key, and it is
+    | app.js below because that is genuinely what `laravel new`'s Blade
+    | scaffold ships. The Inertia scaffold ships resources/js/app.ts instead,
+    | but that difference never reaches this array: the Inertia path builds
+    | its own @vite(...) call directly from its own layout, never from
+    | config('wayne-ui.vite.entries'). A stack mismatch here would be a wrong
+    | comment, not a wrong build, but it is still fixed so a reader does not
+    | go looking for a bug that is not there.
+    |
     */
 
     'vite' => [

@@ -287,6 +287,17 @@ echo wsu_field([
 ]);
 
 echo wsu_field([
+    'name' => 'contact-method',
+    'type' => 'radio',
+    'label' => 'How should we follow up?',
+    'value' => 'email',
+    'options' => [
+        'email' => 'Email',
+        'phone' => 'Phone call',
+    ],
+]);
+
+echo wsu_field([
     'name' => 'advisor',
     'type' => 'checkbox',
     'label' => 'I have spoken with my advisor',
