@@ -1,8 +1,14 @@
 {
   "name": "@waynestate/wayne-ui-vue",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Wayne State University Vue 3 component library.",
   "license": "MIT",
+  "homepage": "https://wayneui.apps.wayne.edu",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/waynestate/wayne-ui.git",
+    "directory": "packages/vue"
+  },
   "type": "module",
   "files": [
     "dist",

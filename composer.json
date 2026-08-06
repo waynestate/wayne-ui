@@ -12,6 +12,11 @@
     ],
     "license": "MIT",
     "type": "library",
+    "homepage": "https://wayneui.apps.wayne.edu",
+    "support": {
+        "docs": "https://wayneui.apps.wayne.edu",
+        "source": "https://github.com/waynestate/wayne-ui"
+    },
     "authors": [
         {
             "name": "Wayne State University \u2014 Enterprise Applications"

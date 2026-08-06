@@ -125,13 +125,18 @@ system does not work and leave.
       from the tag that already exists. The raw PHP guide says plainly what a
       reader gets today rather than claiming the slim version, so this is tidy
       up and not a correction.
-- [!] npm trusted publishers, on whom: a person with the npm pages open. Each of
-      the three packages needs organization `waynestate`, repository
-      `wayne-ui`, workflow `release.yml`, action `npm publish`, added on its own
-      settings page. Until that is done the release workflow fails at the
-      publish step, which it already did once. A trusted publisher cannot be
-      configured for a package that does not exist, which is why 2.0.0 went out
-      by other means and is recorded as finding 111.
+- [x] npm trusted publishers. All three packages now name organization
+      `waynestate`, repository `wayne-ui`, workflow `release.yml`, action
+      `npm publish`. Verified by the workflow getting past the registry: the
+      v2.0.2 dispatch failed at provenance rather than at authentication, which
+      is only reachable once OIDC has been accepted. A trusted publisher cannot
+      be configured for a package that does not exist, which is why 2.0.0 went
+      out by other means and is recorded as finding 111.
+
+      Worth knowing for the next person at that form: submitting it redirects to
+      a security key challenge. If anything reloads the page before the key is
+      touched, the connection is silently not saved and the form comes back
+      empty, which reads as a click that did not register.
 - [ ] Revoke the granular access token generated for the 2.0.0 bootstrap. It was
       never used: `NPM_CONFIG_TOKEN` is not a real npm config, so the CLI fell
       through to browser authentication and the publish happened by passkey. It

@@ -1,8 +1,14 @@
 {
   "name": "@waynestate/wayne-ui-css",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Wayne State University stylesheet. Semantic layer, WSU chrome, components, and daisyUI and shadcn-vue adapters.",
   "license": "MIT",
+  "homepage": "https://wayneui.apps.wayne.edu",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/waynestate/wayne-ui.git",
+    "directory": "packages/css"
+  },
   "type": "module",
   "files": [
     "dist",
