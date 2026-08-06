@@ -241,6 +241,21 @@ echo wsu_phone_end();
 echo '<div style="margin-block-start:var(--wsu-space-8);max-inline-size:34rem">';
 echo '<form action="#" method="post">';
 
+// Focusable (theme.js's initErrorSummary() moves focus here on page load) and
+// role="alert" besides, since a full page load has no way to tell a fresh
+// failure from a resubmission with the exact same errors; see this function's
+// own doc comment and ErrorSummary.vue's, which only adds role="alert" for
+// that resubmission case because it can tell the difference.
+//
+// data-wsu-error-summary="component" opts THIS instance out of the auto-focus.
+// A real page only renders this after a submission actually failed, and
+// stealing focus then is the point; this page always shows it, so without the
+// opt-out every visit would silently move focus off the top of the document.
+echo wsu_error_summary(
+    ['reason' => 'Tell us why you need this override.'],
+    ['attrs' => ['data-wsu-error-summary' => 'component']],
+);
+
 echo wsu_card_start(['title' => 'Request an override']);
 
 echo wsu_field([
@@ -350,5 +365,49 @@ echo "</div>\n";
     'message' => 'No saved course plans yet.',
     'action_html' => wsu_button(['variant' => 'outline', 'size' => 'sm', 'label' => 'Create a plan']),
 ]) ?>
+
+<h2 style="margin-block:var(--wsu-space-8) var(--wsu-space-4)">Notifications, loading and dialogs</h2>
+
+<?php
+// The region is position: fixed, so it belongs empty here: a real toast
+// inside it would float over whatever this page happens to scroll behind,
+// which is exactly what a full-page contrast check caught the first time
+// this markup existed anywhere. The toast below is a plain, in-flow swatch
+// instead, not the region's real fixed position.
+echo wsu_toasts_start(['label' => 'Notifications']);
+echo wsu_toasts_end();
+
+// role follows severity elsewhere in this component (alert for danger, status
+// otherwise); this one is a success message, so status. The dismiss button is
+// real and named, but nothing binds a click handler to it on this path yet,
+// only Vue's own queue does that; see qa/parity/toast-skeleton.md.
+echo wsu_toast([
+    'variant' => 'success',
+    'title' => 'Saved',
+    'message' => 'Your override request was submitted.',
+]);
+
+echo wsu_skeleton(['width' => '12rem', 'height' => '1rem']);
+?>
+
+<p style="margin-block:var(--wsu-space-4) var(--wsu-space-2)">
+<?= wsu_button(['variant' => 'outline', 'label' => 'Drop a course', 'attrs' => ['id' => 'demo-dialog-open']]) ?>
+</p>
+<?php
+echo wsu_dialog_start(['id' => 'demo-dialog', 'title' => 'Drop this course?']);
+echo '<p class="wsu-prose">You will lose your seat in CSC 2110 and may not be able to re-enroll before the deadline.</p>';
+echo wsu_dialog_end([
+    'footer_html' => wsu_button(['variant' => 'danger', 'label' => 'Drop course', 'attrs' => ['id' => 'demo-dialog-confirm']])
+        .wsu_button(['variant' => 'ghost', 'label' => 'Cancel', 'attrs' => ['id' => 'demo-dialog-cancel']]),
+]);
+?>
+<script>
+  (function () {
+    var dialog = document.getElementById('demo-dialog')
+    document.getElementById('demo-dialog-open').addEventListener('click', function () { dialog.showModal() })
+    document.getElementById('demo-dialog-cancel').addEventListener('click', function () { dialog.close() })
+    document.getElementById('demo-dialog-confirm').addEventListener('click', function () { dialog.close() })
+  })()
+</script>
 
 <?= wsu_shell_end() ?>

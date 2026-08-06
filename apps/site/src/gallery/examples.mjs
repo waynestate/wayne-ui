@@ -1198,8 +1198,6 @@ export const EXAMPLES = [
     blade: `<x-wsu::form.error-summary :errors="$errors" />`,
     bladeNote:
       'On the Blade path $errors is Laravel’s shared validation bag, already in scope in every view. The sample passes one explicitly so it renders here.',
-    divergence:
-      'The two paths write the title differently. Vue renders a real heading, so it appears in a screen reader’s heading list and can be jumped to. Blade renders a paragraph with class wsu-alert__title and a visible icon. Both are announced, because the container is focused or has role="alert", but only one is navigable. The generator found this by comparing the two renders: the Blade output emits wsu-alert__title and wsu-icon, and the Vue output emits neither.',
     data: {
       errors: {
         reason: 'Tell us why you need this override.',

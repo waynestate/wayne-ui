@@ -62,18 +62,18 @@
             @endif</legend>
     @endif
 
-    @foreach ($wsuOptions as $wsuValue => $wsuLabel)
+    @foreach ($wsuOptions as ['value' => $wsuValue, 'label' => $wsuLabel])
         {{-- Two options that slug to the same thing (`Yes!` and `Yes?`, `yes`
              and `Yes`) would otherwise derive the same id, and both labels
              would point at whichever input rendered first. See
              WSU\WayneUi\Support\UniqueId. --}}
-        @php $wsuOptionId = app(\WSU\WayneUi\Support\UniqueId::class)->for($state->id.'-'.\Illuminate\Support\Str::slug((string) $wsuValue)); @endphp
+        @php $wsuOptionId = app(\WSU\WayneUi\Support\UniqueId::class)->for($state->id.'-'.\Illuminate\Support\Str::slug($wsuValue)); @endphp
         <label class="wsu-radio" for="{{ $wsuOptionId }}">
             <input type="radio"
                    id="{{ $wsuOptionId }}"
                    name="{{ $name }}"
                    value="{{ $wsuValue }}"
-                   @checked((string) $wsuValue === (string) $wsuSelected)
+                   @checked($wsuValue === (string) $wsuSelected)
                    @required($required)>
             <span>{{ $wsuLabel }}</span>
         </label>

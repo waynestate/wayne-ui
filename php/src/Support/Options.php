@@ -27,13 +27,29 @@ namespace WSU\WayneUi\Support;
  * caller's intent, so this reads only that, once, rather than guessing
  * pair by pair.
  *
- * Mirrors wsu_options_map() in php/standalone/wayne-ui.php.
+ * WHY THE RETURN SHAPE IS A LIST OF {value, label} PAIRS, NOT A value => label MAP
+ * ---------------------------------------------------------------------------
+ * It used to be the map. A controller that shares one options array with both
+ * a Blade `<select>` and an Inertia page prop hands the exact same value this
+ * method returns to `RadioGroup.vue` and `Select.vue`, which document and
+ * `v-for` over an array of `{ value, label }` objects. A PHP map serialises
+ * to a JSON object, and Vue 3's `v-for` over a plain object with a single
+ * alias yields its values, not its entries: every option rendered with its
+ * label as the value and the identifier gone, silently, with nothing louder
+ * than a dev-only console warning. Returning the list shape here means the
+ * one function both paths call already produces what each one needs; a
+ * reader following the documented API does not have to know which shape they
+ * were handed. `radio.blade.php` and `select.blade.php` iterate the list.
+ *
+ * Mirrors wsu_options_map() in php/standalone/wayne-ui.php, which keeps the
+ * value => label map, because the framework-free path has no Vue counterpart
+ * to agree with and every one of its callers already consumes that shape.
  */
 final class Options
 {
     /**
      * @param  iterable<int|string, mixed>  $options
-     * @return array<string, mixed> value => label, in the order given
+     * @return list<array{value: string, label: mixed}> in the order given
      */
     public static function map(iterable $options): array
     {
@@ -44,7 +60,7 @@ final class Options
 
         foreach ($options as $optionValue => $optionLabel) {
             $value = $isList ? (string) $optionLabel : (string) $optionValue;
-            $map[$value] = $optionLabel;
+            $map[] = ['value' => $value, 'label' => $optionLabel];
         }
 
         return $map;

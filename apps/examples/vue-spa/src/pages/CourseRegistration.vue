@@ -26,6 +26,7 @@ import {
   Avatar,
   Badge,
   Breadcrumbs,
+  Browser,
   Button,
   Card,
   Chat,
@@ -42,6 +43,7 @@ import {
   Kbd,
   Loading,
   PageHeader,
+  Phone,
   Progress,
   Select,
   Sidebar,
@@ -50,9 +52,11 @@ import {
   Stat,
   StatusDot,
   Tabs,
+  Terminal,
   Textarea,
   TextRotate,
   Timeline,
+  Window,
 } from '@waynestate/wayne-ui-vue'
 
 const query = ref('')
@@ -309,6 +313,41 @@ function submit() {
       label="calendar subscription link"
       code="webcal://calendar.wayne.edu/registration/ee6515.ics"
     />
+
+    <!-- Mockup frames: the same subscription, shown the way each surface
+         actually presents it rather than described in prose. -->
+    <h2 class="section">What subscribing looks like</h2>
+    <Terminal
+      class="section"
+      label="Subscribing to the calendar feed"
+      :lines="[
+        { prompt: '$', text: 'curl -O webcal://calendar.wayne.edu/registration/ee6515.ics' },
+        { prompt: '>', text: 'Downloading ee6515.ics...' },
+        { prompt: '>', text: 'Done.' },
+      ]"
+    />
+    <Window class="section" title="Exam prep">
+      <div style="inline-size:100%;box-sizing:border-box;padding:var(--wsu-space-6) var(--wsu-space-4)">
+        <p style="margin:0 0 var(--wsu-space-3);font-weight:var(--wsu-font-weight-bold)">Before the exam</p>
+        <div style="display:grid;gap:var(--wsu-space-1);margin-block-end:var(--wsu-space-3)">
+          <Checkbox name="task-1" label="Review lecture notes" :model-value="true" />
+          <Checkbox name="task-2" label="Print the formula sheet" />
+          <Checkbox name="task-3" label="Confirm the room number" />
+        </div>
+        <Input name="new-task" label="New task" placeholder="Add a task" />
+        <Button variant="primary" size="sm" style="margin-block-start:var(--wsu-space-2)">Add task</Button>
+      </div>
+    </Window>
+    <Browser class="section" url="reg.wayne.edu/schedule/share/9f2a1c">
+      <div style="inline-size:100%;box-sizing:border-box;padding:var(--wsu-space-6) var(--wsu-space-4)">
+        <p style="margin:0 0 var(--wsu-space-3);font-weight:var(--wsu-font-weight-bold);font-size:var(--wsu-font-size-lg)">Winter 2027 registration</p>
+        <p class="wsu-prose" style="margin:0 0 var(--wsu-space-3)">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <p class="wsu-prose">Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+      </div>
+    </Browser>
+    <Phone class="section">
+      <p class="wsu-prose" style="padding:var(--wsu-space-4)">Next class: CSC 2110 at 10:30</p>
+    </Phone>
 
     <!--
       novalidate on purpose, matching the Inertia rendering of this same page.

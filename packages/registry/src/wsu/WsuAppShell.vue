@@ -23,8 +23,14 @@
  *   - `mainId` and SkipLink's `target` are the same string. AppShell's `<main>`
  *     carries `tabindex="-1"` so the jump moves focus rather than only
  *     scrolling to it.
+ *
+ * A third, easy to miss: the bar's own `nav` is hidden below the medium
+ * breakpoint, and the drawer is the one place left to reach it there. This
+ * file repeats `nav` into the sidebar's `primary-nav` slot itself, so a
+ * consumer who only sets `nav` and `groups` still has working navigation at
+ * every width, not just where the bar is docked.
  */
-import { AppShell, SkipLink } from '@waynestate/wayne-ui-vue'
+import { AppShell, Icon, SkipLink } from '@waynestate/wayne-ui-vue'
 import WsuAppBar from './WsuAppBar.vue'
 import WsuEnvRibbon from './WsuEnvRibbon.vue'
 import WsuFooter from './WsuFooter.vue'
@@ -76,7 +82,21 @@ const drawerId = 'app-sidebar'
           :label="sidebarLabel"
           :groups="groups"
           :link-as="linkAs"
-        />
+        >
+          <template v-if="nav.length" #primary-nav>
+            <li v-for="item in nav" :key="item.href + item.label">
+              <component
+                :is="linkAs"
+                class="wsu-sidebar__link"
+                :href="item.href"
+                :aria-current="item.current ? 'page' : undefined"
+              >
+                <Icon v-if="item.icon" :name="item.icon" />
+                {{ item.label }}
+              </component>
+            </li>
+          </template>
+        </WsuSidebar>
       </slot>
     </template>
 

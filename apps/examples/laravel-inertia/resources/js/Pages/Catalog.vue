@@ -40,6 +40,7 @@ import {
   Icon,
   Input,
   Loading,
+  Masthead,
   OfficialFooter,
   OfficialHeader,
   PageHeader,
@@ -53,6 +54,7 @@ import {
   Terminal,
   TextRotate,
   Timeline,
+  UniversityFooter,
   Window,
 } from '@waynestate/wayne-ui-vue'
 
@@ -310,6 +312,34 @@ function visit(page) {
       :href="hrefFor"
       label="Catalog pages"
       @change="visit"
+    />
+
+    <!--
+      WayneUI's own university identity: the lightweight alternative to the
+      official chrome this page uses above, shown here only so the markup
+      contract has something to check Masthead and UniversityFooter's
+      independent Vue and Blade implementations against.
+    -->
+    <h2 class="section">WayneUI's own university identity</h2>
+    <p class="wsu-prose section">An alternative to the official chrome above, for a page that wants the university lockup without the full official header and footer:</p>
+
+    <Masthead
+      wordmark="/vendor/wayne-ui/marks/wsu-wordmark-reverse.svg"
+      :links="[{ label: 'Login', href: 'https://login.wayne.edu' }]"
+    />
+    <!-- Accessibility only, not the component's default legal row: the
+         official footer above already carries "Privacy and University
+         Policies" on this same page, and a second identical link is
+         confusing to tab through rather than merely redundant. -->
+    <UniversityFooter
+      class="section"
+      mark="/vendor/wayne-ui/marks/wsu-wordmark-reverse.svg"
+      :address="['5057 Woodward Avenue', 'Detroit, MI 48202']"
+      :columns="[{ heading: 'About', links: [
+        { label: 'About Wayne State', href: 'https://wayne.edu/about/' },
+        { label: 'Academica', href: 'https://academica.aws.wayne.edu/' },
+      ] }]"
+      :legal="[{ label: 'Accessibility', href: 'https://wayne.edu/accessibility/' }]"
     />
   </AppShell>
 </template>

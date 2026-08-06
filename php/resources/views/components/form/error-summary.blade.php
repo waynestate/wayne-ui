@@ -51,10 +51,10 @@
          id="{{ $id }}"
          role="alert"
          tabindex="-1">
-        <p class="wsu-alert__title">
-            <x-wsu::icon name="circle-alert" />
-            {{ $wsuTitle }}
-        </p>
+        {{-- A heading, not a styled paragraph, so the summary appears in the
+             document outline and a screen reader user can reach it by moving
+             between headings, matching ErrorSummary.vue. --}}
+        <h2>{{ $wsuTitle }}</h2>
 
         <ul class="wsu-error-summary__list">
             @foreach ($wsuMessages as $wsuMessage)

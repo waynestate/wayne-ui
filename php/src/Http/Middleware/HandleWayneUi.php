@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 use WSU\WayneUi\Breadcrumbs;
@@ -206,6 +207,12 @@ class HandleWayneUi
 
             $item['current'] = Nav::isActive($target);
 
+            // The Vue chrome (AppBar, SidebarNav, Breadcrumbs) renders `item.href`,
+            // the HTML attribute name; config and the Blade guide document 'url'
+            // and 'route', Laravel's own idiom. Resolved once, here, rather than
+            // asking every consumer to translate one config shape into another.
+            $item['href'] = $this->resolveHref($item);
+
             if (isset($item['items']) && is_array($item['items'])) {
                 $item['items'] = $this->resolveItems($item['items']);
 
@@ -217,6 +224,36 @@ class HandleWayneUi
 
             return $item;
         }, $items));
+    }
+
+    /**
+     * The one real URL a nav item points at, whichever config key named it.
+     *
+     * 'url' wins when both are set, because 'route' also accepts a wildcard
+     * pattern ('register.*') for deciding whether the item is current, and a
+     * wildcard is not a route Laravel's own route() helper can resolve. A
+     * heading-only sidebar group carries neither and gets null back: it is a
+     * label, not a link, and SidebarNav never reads a group's own 'href'.
+     */
+    protected function resolveHref(array $item): ?string
+    {
+        $url = $item['url'] ?? null;
+
+        if (is_string($url) && $url !== '') {
+            return $url;
+        }
+
+        $route = $item['route'] ?? null;
+
+        if (! is_string($route) || $route === '' || str_contains($route, '*')) {
+            return null;
+        }
+
+        if (! app()->bound('router') || ! Route::has($route)) {
+            return null;
+        }
+
+        return route($route);
     }
 
     /**

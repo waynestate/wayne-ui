@@ -90,6 +90,86 @@ function dataAttributesIn(root) {
  * up `-field`, `-row`, `-toggle` and `-hint`: the whole search control rather
  * than only its form. Matching that here is what makes the two comparable.
  */
+/**
+ * Attributes whose entire purpose is to point at something. Mirrors
+ * POINTING_ATTRS/classifyPointer/extractLinks in scripts/extract-contract.mjs;
+ * see that file's comment for the rule this applies (external URLs compared
+ * exactly, id references compared by the kind of element they resolve to,
+ * everything else only for presence).
+ */
+const POINTING_ATTRS = ['href', 'src', 'for', 'aria-controls', 'aria-describedby', 'aria-labelledby', 'headers']
+const ID_REF_ATTRS = new Set(['for', 'aria-controls', 'aria-describedby', 'aria-labelledby', 'headers'])
+
+function classifyPointer(attr, rawValue) {
+  const value = rawValue.trim()
+  if (!value) return null
+  if (ID_REF_ATTRS.has(attr)) return { kind: 'ref', ids: value.split(/\s+/).filter(Boolean) }
+  if (value.startsWith('#')) {
+    if (value.length === 1) return { kind: 'route' }
+    return { kind: 'ref', ids: [value.slice(1)] }
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return { kind: 'external', value }
+  return { kind: 'route' }
+}
+
+/**
+ * The pointing-attribute facts for every component class, attributed to the
+ * nearest enclosing element carrying one of the contract's classes,
+ * including itself. Mirrors extractLinks() in scripts/extract-contract.mjs;
+ * a real DOM makes the walk and the id lookup direct instead of a hand-rolled
+ * tag scanner.
+ */
+function computeLinks(root, componentClasses) {
+  const componentSet = new Set(componentClasses)
+  const links = {}
+
+  const record = (owner, attr, rawValue) => {
+    if (!owner) return
+    const c = classifyPointer(attr, rawValue)
+    if (!c) return
+    links[owner] ??= {}
+    links[owner][attr] ??= { external: new Set(), route: false, ref: new Set(), refBroken: false }
+    const entry = links[owner][attr]
+    if (c.kind === 'external') entry.external.add(c.value)
+    else if (c.kind === 'route') entry.route = true
+    else {
+      for (const id of c.ids) {
+        const target = root.querySelector(`[id="${id}"]`)
+        if (target) entry.ref.add(target.tagName.toLowerCase())
+        else entry.refBroken = true
+      }
+    }
+  }
+
+  const walk = (node, inheritedOwner) => {
+    const className = node.getAttribute?.('class') ?? ''
+    const selfOwner = className.split(/\s+/).find((c) => componentSet.has(c)) ?? null
+    const owner = selfOwner ?? inheritedOwner
+
+    for (const attr of POINTING_ATTRS) {
+      if (node.hasAttribute?.(attr)) record(owner, attr, node.getAttribute(attr))
+    }
+
+    for (const child of node.children ?? []) walk(child, owner)
+  }
+
+  walk(root, null)
+
+  const out = {}
+  for (const [owner, attrs] of Object.entries(links)) {
+    out[owner] = {}
+    for (const [attr, entry] of Object.entries(attrs)) {
+      const rec = {}
+      if (entry.external.size) rec.external = [...entry.external].sort()
+      if (entry.route) rec.route = true
+      if (entry.ref.size) rec.ref = [...entry.ref].sort()
+      if (entry.refBroken) rec.refBroken = true
+      out[owner][attr] = rec
+    }
+  }
+  return out
+}
+
 function componentShape(root, componentClass) {
   const boundary = new RegExp(`\\b${componentClass}\\b`)
   const tags = new Set()
@@ -160,6 +240,75 @@ describe.each(Object.entries(contract.templates))('%s page', (name, spec) => {
 
       const missingA11y = expected.a11y.filter((attribute) => !actual.a11y.includes(attribute))
       expect({ [componentClass]: missingA11y }).toEqual({ [componentClass]: [] })
+    }
+  })
+
+  it('points every href, src, for and ARIA reference at the same target the template does', () => {
+    const root = PAGES[name]()
+    const actualLinks = computeLinks(root, Object.keys(spec.components))
+
+    for (const [componentClass, expected] of Object.entries(spec.components)) {
+      const expectedLinks = expected.links ?? {}
+      const actual = actualLinks[componentClass] ?? {}
+
+      for (const [attr, rule] of Object.entries(expectedLinks)) {
+        const actualRule = actual[attr] ?? {}
+
+        // An href or src with a URI scheme is a destination in its own
+        // right, so every one the template uses has to appear here too. A
+        // page may contain more than the template does (this page's error
+        // summary also links a second field the static demo does not), so
+        // extra targets are not flagged, the same "subset, never fewer" rule
+        // the class and a11y checks already use. This is exactly the check
+        // that would have caught HandleWayneUi emitting `url` where the Vue
+        // chrome reads `href`, rendering an anchor with the attribute
+        // missing or empty, so the expected target is not found at all.
+        if (rule.external) {
+          const actualExternal = actualRule.external ?? []
+          const missing = rule.external.filter((value) => !actualExternal.includes(value))
+          expect({ [componentClass]: { [attr]: missing } }).toEqual({
+            [componentClass]: { [attr]: [] },
+          })
+        }
+
+        // An in-app route, a relative asset path, or this project's "#"
+        // placeholder link is allowed to differ between the static template
+        // and a real application, so only presence is compared here, not the
+        // literal string.
+        if (rule.route) {
+          const hasSomething = Boolean(
+            actualRule.route || actualRule.external?.length || actualRule.ref?.length,
+          )
+          expect({ [componentClass]: { [attr]: hasSomething } }).toEqual({
+            [componentClass]: { [attr]: true },
+          })
+        }
+
+        // for, aria-controls, aria-describedby, aria-labelledby, headers, and
+        // a fragment href like "#main", point at an id. The id string itself
+        // is allowed to differ per render, so what has to match is the kind
+        // of element every reference the template makes resolves to, again
+        // as a subset: this page's error summary also links a checkbox's
+        // input, a second kind of target the static template never shows.
+        if (rule.ref) {
+          const actualRef = actualRule.ref ?? []
+          const missing = rule.ref.filter((tag) => !actualRef.includes(tag))
+          expect({ [componentClass]: { [attr]: missing } }).toEqual({
+            [componentClass]: { [attr]: [] },
+          })
+        }
+      }
+    }
+
+    // A reference that resolves to nothing is a defect regardless of what the
+    // template does, checked for every component this page renders, not only
+    // the ones the contract records a rule for.
+    for (const [componentClass, attrs] of Object.entries(actualLinks)) {
+      for (const [attr, rule] of Object.entries(attrs)) {
+        expect({ [componentClass]: { [attr]: rule.refBroken ?? false } }).toEqual({
+          [componentClass]: { [attr]: false },
+        })
+      }
     }
   })
 

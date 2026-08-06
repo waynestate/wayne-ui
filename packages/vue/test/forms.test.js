@@ -332,4 +332,34 @@ describe('ErrorSummary', () => {
   it('has no accessibility violations', async () => {
     expect(await auditComponent(ErrorSummary, { props: { errors } })).toHaveNoViolations()
   })
+
+  /**
+   * The three non-Vue paths get their focus call from
+   * `@waynestate/wayne-ui-css/theme`'s `initErrorSummary`, wired into the
+   * same `init()` a Blade page rendering a Vue island calls to wire drawers,
+   * theme toggles and the rest. If that function also touched a Vue-rendered
+   * `.wsu-error-summary`, a page combining both would focus the element
+   * twice on every arrival and, on a resubmission, race Vue's own
+   * `remountKey` tearing the node down and recreating it. `data-wsu-error-
+   * summary="component"` is what stops that, the same mechanism
+   * `Carousel.vue` and `Toasts.vue` already use to opt their own regions out
+   * of the runtime's equivalent handling.
+   */
+  it('opts out of the shared runtime, so both never focus it', async () => {
+    const summary = mountInPage(ErrorSummary, { props: { errors } })
+    expect(summary.attributes('data-wsu-error-summary')).toBe('component')
+
+    await nextTick()
+    expect(document.activeElement).toBe(summary.element)
+
+    // What a Blade page mounting a Vue island calls to wire up the markup
+    // Vue just put in the document; see useChromeRuntime.
+    const { init } = await import('@waynestate/wayne-ui-css/theme')
+    summary.element.blur()
+    init(document)
+
+    // The runtime must have left it alone: no second focus call to undo.
+    expect(document.activeElement).toBe(document.body)
+    expect(summary.element.dataset.wsuErrorSummaryFocused).toBeUndefined()
+  })
 })

@@ -460,6 +460,42 @@ it('discards an unrecognised stored value instead of trusting it', function () {
     expect($script)->toContain("stored !== 'wsu' &&\n          matchMedia('(prefers-color-scheme: dark)').matches)");
 });
 
+it('adds no nonce attribute when none is given, matching the static template byte for byte', function () {
+    // The byte-for-byte test above already covers the no-argument call. This
+    // pins the explicit-null and empty-string cases too, since a raw PHP page
+    // with no Content-Security-Policy of its own must see no change at all.
+    expect(wsu_theme_script(null))->toStartWith('<script>')
+        ->and(wsu_theme_script(''))->toStartWith('<script>');
+});
+
+it('carries a given nonce on the script tag, escaped, so a per-request CSP can allow it', function () {
+    // Raw PHP has a server, unlike the static HTML path, so a nonce minted
+    // fresh per response is the fit here, not a hash of fixed bytes.
+    $script = wsu_theme_script('R4nd0m+Value/==');
+
+    expect($script)->toStartWith('<script nonce="R4nd0m+Value/==">')
+        ->and(substr_count($script, '<script'))->toBe(1);
+
+    // The value is not trusted blindly: it goes through the same escaping as
+    // every other attribute this file writes.
+    expect(wsu_theme_script('"><script>alert(1)</script>'))
+        ->not->toContain('"><script>alert(1)</script>')
+        ->toContain('&quot;&gt;&lt;script&gt;');
+});
+
+it('threads csp_nonce from wsu_shell_start() onto the theme script and nowhere else', function () {
+    wsu_reset();
+
+    $html = wsu_shell_start(['csp_nonce' => 'abc123']);
+
+    expect($html)->toContain('<script nonce="abc123">')
+        // The module script tag loads from an already-allowlisted host, so it
+        // does not need the nonce too; adding one there would be pointless
+        // busywork repeated on every request for no protection gained.
+        ->and($html)->not->toContain('wayne-ui-theme.js" nonce=')
+        ->and(substr_count($html, 'nonce="abc123"'))->toBe(1);
+});
+
 /* ------------------------------------------------------------- escaping */
 
 it('escapes an application name containing a script tag', function () {
@@ -1104,6 +1140,77 @@ it('fails loudly rather than silently dropping the university identity', functio
     // hitting it is deploying, not reading source.
     expect(fn () => wsu_official_fragment('official-header-not-published.html'))
         ->toThrow(RuntimeException::class, 'packages/css/dist');
+});
+
+it('fails on a missing wayne-ui-official.css the same way it fails on a missing header or footer', function () {
+    // wayne-ui-official.css is never read server-side: wsu_stylesheet() only
+    // ever writes a <link href> and lets the browser fetch it. Left
+    // unchecked, a missing copy rendered HTTP 200 with an unstyled,
+    // identity-free public page instead of failing the way the two HTML
+    // fragments already do. wsu_require_official_css() closes that gap by
+    // checking the same candidate paths wsu_masthead() and
+    // wsu_university_footer() do, before the <link> is ever written.
+    //
+    // wsu_official_asset_candidates() always falls back to this repository's
+    // own packages/css/dist, which really does carry wayne-ui-official.css,
+    // so provoking the miss from inside this repository means running the
+    // check from a copy of wayne-ui.php that has no such sibling to fall
+    // back to, the same reason the "no framework at all" test below runs a
+    // child process instead of asserting in-process.
+    $dir = sys_get_temp_dir().'/wsu-official-css-'.getmypid();
+    @mkdir($dir, 0777, true);
+    copy(dirname(__DIR__).'/standalone/wayne-ui.php', $dir.'/wayne-ui.php');
+
+    // A directory that exists but does not carry wayne-ui-official.css, so
+    // every candidate wsu_official_asset_candidates() checks misses, the
+    // same shape of failure the header and footer test above uses.
+    $emptyDist = wsuRoot().'/apps/examples/raw-php/assets/wayne-ui/marks';
+
+    $script = $dir.'/render.php';
+    file_put_contents($script, implode("\n", [
+        '<?php',
+        'require_once '.var_export($dir.'/wayne-ui.php', true).';',
+        'wsu_configure(["template" => "public", "dist_path" => '.var_export($emptyDist, true).']);',
+        'echo wsu_stylesheet();',
+    ]));
+
+    try {
+        $command = escapeshellarg(PHP_BINARY)
+            .' -d auto_prepend_file= -d auto_append_file= '
+            .escapeshellarg($script).' 2>&1';
+
+        $output = (string) shell_exec($command);
+    } finally {
+        @unlink($script);
+        @unlink($dir.'/wayne-ui.php');
+        @rmdir($dir);
+    }
+
+    expect($output)
+        ->toContain('Uncaught RuntimeException')
+        ->toContain('wayne-ui-official.css');
+
+    // An internal template never reads the official chrome at all, so the
+    // same missing directory must not raise anything there.
+    wsu_reset();
+    wsu_configure(['dist_path' => $emptyDist]);
+
+    expect(wsu_stylesheet())->toBe('assets/wayne-ui/wayne-ui.css');
+});
+
+it('lets an absolute assets_css_public override skip the disk check', function () {
+    // The two HTML fragments have no CDN option; the stylesheet already
+    // does, the same way every other asset does. wsu_require_official_css()
+    // has to recognise that or a legitimate CDN deployment of the public
+    // template would fail on a server that never had the file to begin with.
+    wsu_reset();
+    wsu_configure([
+        'template' => 'public',
+        'assets_css_public' => 'https://cdn.wayne.edu/wayne-ui/wayne-ui-official.css',
+        'dist_path' => wsuRoot().'/apps/examples/raw-php/assets/wayne-ui/marks',
+    ]);
+
+    expect(wsu_stylesheet())->toBe('https://cdn.wayne.edu/wayne-ui/wayne-ui-official.css');
 });
 
 /* ----------------------------------------------------- no framework at all */

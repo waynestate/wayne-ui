@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WSU\WayneUi;
 
+use Illuminate\Support\Facades\Route;
 use Stringable;
 
 /**
@@ -28,11 +29,16 @@ use Stringable;
  * crumb that has already been handed out. `Breadcrumbs` removes the other half
  * by never consuming its own collection.
  *
- * WHY no Illuminate types here
+ * WHY the one Illuminate import is guarded rather than absent
  * ---------------------------------------------------------------------------
  * Laravel is a `suggest`, not a `require`. This class is deliberately plain PHP
  * so the framework-free path can build and serialise a trail too; only the
- * `Breadcrumbs` service above it reaches for `config()` and `view()`.
+ * `Breadcrumbs` service above it reaches for `config()` and `view()` outright.
+ * `href()` is the one exception, and only in appearance: `use`ing the `Route`
+ * facade does not load it, referencing it does, and every reference is behind
+ * a `function_exists('route')` check that is false whenever Laravel is not
+ * loaded, so a route-named crumb still fails closed rather than fatally on
+ * the framework-free path.
  */
 final readonly class Crumb implements Stringable
 {
@@ -41,20 +47,25 @@ final readonly class Crumb implements Stringable
      * @param  string|null  $url  Absolute or relative URL. Null renders as plain text rather than a dead link.
      * @param  string|null  $icon  Icon id from the WayneUI sprite, without the `wsu-` prefix.
      * @param  bool  $current  Marks the crumb as the current page (`aria-current="page"`).
+     * @param  string|null  $route  A registered route name, resolved through Laravel's `route()`
+     *                              by {@see href()} when `url` is not set. The same alternative nav
+     *                              items already accept; appended last so existing positional calls
+     *                              to `push()` and this constructor are unaffected.
      */
     public function __construct(
         public string $label,
         public ?string $url = null,
         public ?string $icon = null,
         public bool $current = false,
+        public ?string $route = null,
     ) {}
 
     /**
      * Named constructor, so call sites read as prose at the point of use.
      */
-    public static function make(string $label, ?string $url = null, ?string $icon = null, bool $current = false): self
+    public static function make(string $label, ?string $url = null, ?string $icon = null, bool $current = false, ?string $route = null): self
     {
-        return new self($label, $url, $icon, $current);
+        return new self($label, $url, $icon, $current, $route);
     }
 
     /**
@@ -83,6 +94,7 @@ final readonly class Crumb implements Stringable
             url: isset($value['url']) ? (string) $value['url'] : null,
             icon: isset($value['icon']) ? (string) $value['icon'] : null,
             current: (bool) ($value['current'] ?? false),
+            route: isset($value['route']) ? (string) $value['route'] : null,
         );
     }
 
@@ -95,7 +107,7 @@ final readonly class Crumb implements Stringable
      */
     public function asCurrent(bool $current = true): self
     {
-        return new self($this->label, $this->url, $this->icon, $current);
+        return new self($this->label, $this->url, $this->icon, $current, $this->route);
     }
 
     /**
@@ -103,11 +115,49 @@ final readonly class Crumb implements Stringable
      */
     public function withUrl(?string $url): self
     {
-        return new self($this->label, $url, $this->icon, $this->current);
+        return new self($this->label, $url, $this->icon, $this->current, $this->route);
     }
 
     /**
-     * @return array{label: string, url: string|null, icon: string|null, current: bool}
+     * The one real URL this crumb points at, whichever of `url` or `route`
+     * named it.
+     *
+     * Resolved the same way `HandleWayneUi::resolveHref()` resolves a nav
+     * item, and for the same reason: the Vue chrome (`Breadcrumbs.vue`) binds
+     * `item.href`, not `item.url`. `url` wins when both are set. A `route`
+     * name only ever becomes a link when Laravel is actually loaded and the
+     * name is registered; an unresolvable route, or none at all, comes back
+     * null rather than falling back to the bare route name, which is not a
+     * URL a browser can follow.
+     *
+     * WHY the Laravel calls are guarded here rather than assumed: this class
+     * is deliberately plain PHP (see the class docblock), so a `route` string
+     * has to fail closed, not fatally, when the framework this feature
+     * depends on is not loaded at all.
+     */
+    public function href(): ?string
+    {
+        if ($this->url !== null && $this->url !== '') {
+            return $this->url;
+        }
+
+        if ($this->route === null || $this->route === '' || str_contains($this->route, '*')) {
+            return null;
+        }
+
+        if (! function_exists('route') || ! function_exists('app')) {
+            return null;
+        }
+
+        if (! app()->bound('router') || ! Route::has($this->route)) {
+            return null;
+        }
+
+        return route($this->route);
+    }
+
+    /**
+     * @return array{label: string, url: string|null, icon: string|null, current: bool, route: string|null, href: string|null}
      */
     public function toArray(): array
     {
@@ -116,6 +166,8 @@ final readonly class Crumb implements Stringable
             'url' => $this->url,
             'icon' => $this->icon,
             'current' => $this->current,
+            'route' => $this->route,
+            'href' => $this->href(),
         ];
     }
 

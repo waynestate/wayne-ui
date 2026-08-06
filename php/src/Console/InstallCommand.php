@@ -367,6 +367,13 @@ class InstallCommand extends Command
      * Tell the developer what to install rather than shelling out to a package
      * manager. Which one they use is their business, and running the wrong one
      * writes a lockfile they then have to revert.
+     *
+     * WHY not `-D`: these packages are imported by application code and bundled
+     * into the production build by Vite, not build-only tooling invoked from the
+     * command line. This used to print `npm install -D`, which disagreed with
+     * every guide's own worked example, `pnpm add` with no `-D`, and left a
+     * reader who ran the printed command with no way to tell which was
+     * authoritative. See qa/claims/install-vue-inertia.md.
      */
     protected function reportPackages(string $ui, string $stack): void
     {
@@ -382,7 +389,7 @@ class InstallCommand extends Command
 
         $this->newLine();
         $this->line('  Install the front-end packages:');
-        $this->line('    <fg=gray>npm install -D '.implode(' ', $packages).'</>');
+        $this->line('    <fg=gray>npm install '.implode(' ', $packages).'</>');
     }
 
     /**

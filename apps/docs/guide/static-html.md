@@ -86,17 +86,63 @@ refused before CORS is ever considered:
 Content-Security-Policy:
   default-src 'self';
   style-src 'self' https://wayneui.apps.wayne.edu;
-  script-src 'self' https://wayneui.apps.wayne.edu;
+  style-src-attr 'unsafe-inline';
+  script-src 'self' 'sha256-cBln7aeEDiDg4zAGxdFq/2z9o3hjBN6Chx19/eu3pdQ=' https://wayneui.apps.wayne.edu;
   font-src 'self' https://wayneui.apps.wayne.edu;
-  img-src 'self' https://wayneui.apps.wayne.edu;
+  img-src 'self' data: https://wayneui.apps.wayne.edu;
   connect-src 'self' https://wayneui.apps.wayne.edu;
 ```
 
 `style-src` and `script-src` are what let the two tags above load at all.
 `font-src` covers the self-hosted Lato files the stylesheet pulls in.
-`img-src` covers the footer's Warrior Strong mark, which is a CSS background
-image rather than an `<img>`. `connect-src` is what lets `wayne-ui-theme.js`
-fetch the sprite.
+`img-src` covers the footer's Warrior Strong mark, a CSS background image
+rather than an `<img>`, and needs `data:` on top of the CDN host: `wayne-ui.css`
+draws the [Browser](/components/browser) mockup's magnifying-glass icon from a
+base64-encoded `mask-image`, on either template, with nothing in your own
+markup to reveal that it needs it. `connect-src` is what lets
+`wayne-ui-theme.js` fetch the sprite.
+
+`style-src-attr 'unsafe-inline'` is a separate allowance from `style-src`
+itself, and this page needs it: an inline `style="..."` attribute, the pattern
+the reference applications at `apps/examples/static-html/index.html` and
+`public-app.html` use throughout for spacing between blocks such as
+`.wsu-carousel` and `.wsu-rotator`, is silently discarded without it. Nothing
+on screen explains this: no broken image, no console error, only a margin that
+measures `0px` where the markup plainly says otherwise. This is narrower than
+`'unsafe-inline'` on `style-src`, which stays off above: it permits only the
+`style` attribute, not a `<style>` block or an injected stylesheet, which
+`style-src` still governs.
+
+The `sha256-` value on `script-src` is not about the CDN at all. It is what
+lets the pre-paint theme script in [the next section](#_3-the-document) run.
+`script-src` above carries no `'unsafe-inline'`, on purpose, so a browser
+refuses to run any inline `<script>` that has no matching nonce or hash, and
+that includes the one script this guide tells you to put in `<head>` before
+anything else. Leave the hash out and the exact script written to run before
+first paint is the one this policy blocks, so the flash it exists to prevent
+comes back, together with a `securitypolicyviolation` on every load.
+
+The hash pins the exact bytes of that one script, text content included, down
+to the newline the browser keeps immediately after the opening `<script>`
+tag. Change a single character inside it, including reindenting it, and the
+browser computes a different hash and blocks it again; nothing on screen
+announces this, only the console does. Regenerate it by taking the hash out,
+reloading with the console open, and copying the value the browser names in
+the violation it prints: Chromium and Firefox both report the exact hash the
+script would need in the same message that says the script was blocked. Put
+that value back into `script-src` in place of the old one.
+
+A nonce is the usual alternative to a hash, and it does not carry that
+per-character fragility, but it needs a server that mints a fresh random
+value on every response and writes it into both the header and a `nonce`
+attribute on the tag. A page with no server behind it, which is the premise
+of this route, has nothing that can do that: a nonce baked once into a static
+file is not a nonce, it is a fixed string, and it protects nothing that
+`'unsafe-inline'` would not, because anyone reading the page source can copy
+it onto a script of their own. If your page is rendered by something that can
+generate a value per request, for example the [raw PHP](/guide/raw-php) or
+[Laravel](/guide/laravel-blade) path, a nonce is the better fit there, since
+it survives an edit to the script with nothing to regenerate by hand.
 
 ## 2. Or copy it, for a machine with no network
 

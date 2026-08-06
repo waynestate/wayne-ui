@@ -11,7 +11,36 @@ Vue components emit the same class names, the same ARIA and the same data
 attributes, so an application that has half its pages in Blade and half in
 Inertia does not look like two applications.
 
-Laravel 11 or 12, PHP 8.2 or newer, Vue 3.5, Vite.
+Laravel 11 or 12, PHP 8.2 or newer, Vue 3.5, Vite. **This assumes Tailwind 4.**
+
+::: warning `laravel new --vue` still scaffolds Tailwind 3
+As of this writing, Laravel's own Inertia and Vue starter kit installs
+`"tailwindcss": "^3.4.1"` and writes `@tailwind base;` / `@tailwind
+components;` / `@tailwind utilities;` into `resources/css/app.css`, not the
+Tailwind 4 `@import "tailwindcss";` syntax every code block below assumes.
+Check with `npx tailwindcss --version` before continuing.
+
+The WayneUI stylesheet itself does not need Tailwind to render (it ships as
+built CSS with no Tailwind directives in it), so a page comes out fully
+styled either way: measured against a real build, 241 unique `.wsu-` classes
+land in the compiled stylesheet whether Tailwind is 3 or 4. What actually
+breaks is everything around it. `npm install` of the packages below fails
+outright on Tailwind 3, a peer dependency conflict, nothing installed;
+`pnpm add`, the command below, installs anyway with no warning at all and
+leaves Tailwind 3 in place. And if you choose the daisyUI or shadcn-vue
+option in step 1, both need Tailwind 4's `@plugin` syntax: the build still
+succeeds, silently, with none of the adapter's theme wired in.
+
+Migrate first if `npx tailwindcss --version` says `3.x`:
+
+```bash
+npm install -D tailwindcss@latest @tailwindcss/vite@latest
+```
+
+Replace the `tailwindcss`/`autoprefixer` PostCSS plugins in `vite.config.ts`
+with the `@tailwindcss/vite` plugin, and replace the `@tailwind` triad at the
+top of `resources/css/app.css` with `@import "tailwindcss";`.
+:::
 
 ## 1. Install
 
@@ -33,12 +62,13 @@ Three lines in `resources/js/app.js`:
 ```js
 import { createApp, h } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
+import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import WayneUI from '@waynestate/wayne-ui-vue'
 
 import '../css/app.css'
 
 createInertiaApp({
-  resolve: (name) => resolvePageComponent(name, import.meta.glob('./Pages/**/*.vue')),
+  resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
   setup({ el, App, props, plugin }) {
     createApp({ render: () => h(App, props) })
       .use(plugin)
@@ -49,6 +79,10 @@ createInertiaApp({
   },
 })
 ```
+
+`resolvePageComponent` comes from `laravel-vite-plugin`, not from WayneUI or
+Inertia; it already ships with every Laravel application that uses Vite, so
+there is nothing new to install for that import.
 
 and the stylesheet in `resources/css/app.css`:
 
@@ -86,6 +120,22 @@ stylesheet and script need nothing extra here, since Vite serves them from your
 own origin either way, but the sprite is loaded with `fetch()`, which
 `connect-src` governs on its own and `style-src` or `script-src` do not cover.
 
+Your policy needs `img-src` too, and not only if you moved the CDN host. The
+Vue `AppBar`, `Masthead`, `Footer` and `UniversityFooter` components all render
+the shield, wordmark and Warrior Strong marks as real `<img>` tags, on your own
+origin by default, so a policy with no `img-src` of its own falls back to
+`default-src`, and every one of those marks comes back broken with nothing
+louder than a console warning to explain why. See the worked recipe in
+[step 3](#_3-the-pre-paint-theme-script) below: the same policy has to let the
+theme script in `app.blade.php` run too, and a reader building one policy
+should build it once, correctly, rather than adding directives as things break.
+
+If you use the public template, allow `data:` on `img-src` as well. The
+official masthead's own search icon, styled by the third-party
+`@waynestate/wsuheader` stylesheet, is a base64-encoded background image
+rather than a file the CDN host would cover, and `img-src` governs a CSS
+`background-image` exactly as it governs an `<img>` tag.
+
 The plugin registers every component globally under a `Wsu` prefix, so a page can
 write `<WsuButton>` without importing anything. Importing the named exports per
 file works identically and tree-shakes, which is what a Vite application should
@@ -100,13 +150,51 @@ with something, either a real HTML element or a component your application
 already has, and a silent collision with a native element is a confusing thing to
 debug. Pass `prefix: ''` to opt out.
 
+### Focus after a visit
+
+An Inertia visit replaces the page component without a full page load, so
+focus stays wherever the link was, inside chrome that has just been replaced.
+Nothing moves it for you. Add this to `app.js`, next to `createInertiaApp`:
+
+```js
+import { router } from '@inertiajs/vue3'
+import { nextTick } from 'vue'
+
+router.on('finish', (event) => {
+  const visit = event.detail.visit
+  if (visit.method !== 'get' || visit.prefetch) return
+
+  nextTick(() => {
+    // preventScroll because Inertia has already restored the scroll
+    // position; focusing without it would move the page a second time.
+    document.getElementById('main')?.focus({ preventScroll: true })
+  })
+})
+```
+
+That moves focus to `<main>`, the same place a full page load would have put
+it (WCAG 2.4.3), which is why [the layout below](#_5-a-layout) puts
+`main-id="main"` on `AppShell`: `AppShell` already sets `tabindex="-1"` on
+`<main>` so it can receive focus programmatically, and the id here has to
+match whatever `main-id` you pass it.
+
+`finish`, not `navigate`: Inertia skips `navigate` whenever a visit lands back
+on the exact URL it started from, on the theory that nothing about the
+history stack changed. A drawer link pointing at the page already open is
+exactly that case, and the drawer has just closed out from under the click,
+the same as removing any other control mid-interaction. `finish` fires for
+every visit regardless of where it lands. GET only, and never a prefetch: a
+form post is an action, not a navigation, and the page it returns to already
+knows better than `<main>` does where focus belongs, an error summary or a
+success message rather than the top of the page.
+
 ## 3. The pre-paint theme script
 
 This one has to go in `resources/views/app.blade.php`, in the `<head>`, before
 anything else:
 
 ```blade
-<script>
+<script{!! ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) ? ' nonce="'.e($nonce).'"' : '' !!}>
   (function () {
     try {
       var stored = localStorage.getItem('wsu-theme')
@@ -129,6 +217,107 @@ The stored choice is checked first; `prefers-color-scheme` is only read when
 `wsu-theme` has nothing usable in it, including when it holds a value the
 script does not recognize.
 [Theming](/theming#which-theme-a-page-opens-in) has the full resolution order.
+
+### Content-Security-Policy has to let that script run
+
+`resources/views/app.blade.php` is yours, not this package's, so nothing here
+guards it for you. Send a `script-src` with no `'unsafe-inline'`, which is the
+point of sending a policy at all, and the inline `<script>` above is blocked
+exactly like anyone else's: a `securitypolicyviolation` on every load, and the
+flash the script exists to prevent is back, because the DOM is only right once
+the rest of the page has already painted.
+
+Do not reach for `'unsafe-inline'`. It allows every inline script on the page,
+not just this one, which is the protection the policy exists to provide.
+`Vite::cspNonce()`, already on the tag above, is null until something calls
+`Vite::useCspNonce()`, so mint one in a middleware, put the same value on the
+header, and the tag above picks it up on its own:
+
+```php
+// app/Http/Middleware/SetContentSecurityPolicy.php
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
+use Symfony\Component\HttpFoundation\Response;
+
+class SetContentSecurityPolicy
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        // One value per response, held by the facade for the rest of the
+        // request. Calling this more than once, or hardcoding a value, is not
+        // a nonce and protects nothing 'unsafe-inline' would not.
+        $nonce = Vite::useCspNonce();
+
+        $response = $next($request);
+
+        $response->headers->set('Content-Security-Policy',
+            "default-src 'self'; "
+            ."style-src 'self' https://wayneui.apps.wayne.edu; "
+            ."style-src-elem 'self' 'unsafe-inline' https://wayneui.apps.wayne.edu; "
+            ."script-src 'self' 'nonce-{$nonce}' https://wayneui.apps.wayne.edu; "
+            ."font-src 'self' https://wayneui.apps.wayne.edu; "
+            ."img-src 'self' data: https://wayneui.apps.wayne.edu; "
+            ."connect-src 'self' https://wayneui.apps.wayne.edu;"
+        );
+
+        return $response;
+    }
+}
+```
+
+```php
+// bootstrap/app.php
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->append(\App\Http\Middleware\SetContentSecurityPolicy::class);
+})
+```
+
+`@vite()`, further down in the same file, reads the same `Vite::cspNonce()` and
+nonces its own tags without being asked. Nothing else needs it: every other
+script this application loads has a `src`, and is matched on `script-src` by
+host, not by nonce.
+
+`style-src-elem` is on this recipe for a reason specific to Inertia rather
+than to WayneUI: Inertia's own client bundles a progress bar for page
+transitions and writes its CSS with a `<style>` element it injects into
+`<head>` itself, on every page, whether a transition has happened yet or not.
+`'self'` alone does not cover an element with no `src` to match against a
+host, the same reason the theme script above needs a nonce rather than being
+left to `script-src`'s host list; `'unsafe-inline'` here is narrower than it
+looks, because `style-src-elem` governs `<style>` elements and
+`<link rel="stylesheet">` only, never the `style` attribute, which is why
+`'self'` still has to appear on this line too: declaring the directive at all
+replaces the fallback to `style-src` rather than adding to it, and the
+published stylesheet `<link>` is itself an element this directive now governs.
+
+Notably absent from this recipe is `style-src-attr`, which both the
+[static HTML](/guide/static-html#content-security-policy-has-to-name-the-cdn)
+and [raw PHP](/guide/raw-php#content-security-policy-has-to-name-the-cdn-and-let-the-theme-script-run)
+paths need for an inline `style="..."` attribute, and the [Blade
+path](/guide/laravel-blade#content-security-policy-has-to-name-the-cdn-and-let-the-theme-script-run)
+needs for the same reason. Vue compiles a template's `:style` binding, the
+pattern `Registration.vue` and `Catalog.vue` both use for the same spacing
+`registration.blade.php` writes as a literal attribute, into calls against the
+element's `CSSStyleDeclaration`, `el.style.setProperty(...)` rather than
+`el.setAttribute('style', ...)`, and a browser's `style-src-attr` check
+governs the `style` attribute, not that interface. Measured rather than
+assumed: the same recipe with `style-src-attr` left off it entirely still
+resolves `margin-block-start: var(--wsu-space-2)` on a Vue-rendered element to
+a real `8px`, where the identical markup written as a literal attribute on the
+Blade path measures `0px` under a policy missing that directive. This is not a
+loophole worth relying on to skip the directive elsewhere: it holds only
+because Vue never writes the `style` attribute itself for a `:style` binding,
+and a future Vue release, or any code on this page that calls
+`el.setAttribute('style', ...)` directly, would need it added back.
+
+Running behind [Laravel Octane](https://laravel.com/docs/octane)? Add
+`Vite::class` to `flush` in `config/octane.php`, the same caveat the
+[Blade guide](/guide/laravel-blade#_7-assets) notes: an Octane worker survives
+past the response, so a request that never called `Vite::useCspNonce()` would
+otherwise inherit the previous request's nonce and header.
 
 ## 4. Share the chrome's data
 

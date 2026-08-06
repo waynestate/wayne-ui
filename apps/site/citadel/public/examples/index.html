@@ -474,6 +474,30 @@
       <!-- Form -->
       <div class="wsu-card" style="margin-block-start:var(--wsu-space-8);max-inline-size:34rem">
         <!--
+          Focusable rather than a live region: focus is what reaches a screen
+          reader user straight after a failed submit, and puts the keyboard
+          where the errors are. No role="alert" here on purpose, this is the
+          fresh-arrival case ErrorSummary.vue also gives no role, since a live
+          region and a newly focused element would announce it twice. Blade
+          and raw PHP add role="alert" unconditionally instead, because a full
+          page reload has no way to tell a fresh failure from a repeated one;
+          see ErrorSummary.vue's own comment and theme.js's initErrorSummary().
+
+          data-wsu-error-summary="component" opts THIS instance out of
+          initErrorSummary()'s auto-focus. On a real page this markup only
+          exists after a submission actually failed, and stealing focus at
+          that moment is the whole point. This page always shows it, so
+          without the opt-out every visit, not just one after a failure,
+          would silently move focus away from the top of the document,
+          breaking the skip link's promise of being the first stop (2.4.1).
+        -->
+        <div class="wsu-error-summary" id="override-error-summary" tabindex="-1" data-wsu-error-summary="component">
+          <h2>There is a problem</h2>
+          <ul class="wsu-error-summary__list">
+            <li><a href="#reason">Tell us why you need this override.</a></li>
+          </ul>
+        </div>
+        <!--
           A real <form>: labeled fields are only a group to assistive
           technology, Enter only submits, and native validation only runs
           inside one of these. aria-labelledby points at the heading so the
@@ -609,11 +633,83 @@
 
       <div class="wsu-divider" role="separator" style="margin-block:var(--wsu-space-8)">Saved plans</div>
 
-      <div class="wsu-empty" style="margin-block-start:var(--wsu-space-6)">
-        <svg class="wsu-icon" aria-hidden="true" style="inline-size:2rem;block-size:2rem"><use href="/v2/icons.svg#wsu-book-open"/></svg>
+      <div class="wsu-empty" role="status" style="margin-block-start:var(--wsu-space-6)">
+        <svg class="wsu-icon wsu-icon--lg" aria-hidden="true"><use href="/v2/icons.svg#wsu-book-open"/></svg>
         <p>No saved course plans yet.</p>
         <button class="wsu-btn wsu-btn--outline wsu-btn--sm" type="button">Create a plan</button>
       </div>
+
+      <!-- Notifications, a loading placeholder and a dialog. Toast and skeleton
+           are decoration and status only; the dialog is a native <dialog>, so
+           focus trapping, Escape and an inert backdrop come from the browser
+           rather than from hand-rolled listeners. -->
+      <h2 style="margin-block:var(--wsu-space-8) var(--wsu-space-4)">Notifications, loading and dialogs</h2>
+
+      <!--
+        The region is `position: fixed`, so it belongs empty here: with a real
+        toast inside it, it would float over whatever this static page happens
+        to scroll behind, which is exactly the defect a full-page contrast
+        check caught the first time this markup existed anywhere. The toast
+        below is a plain, in-flow swatch instead, the same pattern the badges
+        and buttons above already use, not the region's real fixed position.
+
+        role follows severity elsewhere in this component (alert for danger,
+        status otherwise); this one is a success message, so status. The
+        dismiss button is real and named, but nothing in the shared runtime
+        binds a click handler to it yet on this path, only Vue's own queue
+        does that; see qa/parity/toast-skeleton.md.
+      -->
+      <div class="wsu-toasts" role="region" aria-label="Notifications"></div>
+      <div class="wsu-toast wsu-alert--success" role="status" style="margin-block-end:var(--wsu-space-4);max-inline-size:24rem">
+        <svg class="wsu-icon" aria-hidden="true"><use href="/v2/icons.svg#wsu-circle-check"/></svg>
+        <div class="wsu-alert__body">
+          <span class="wsu-sr-only">Success:</span>
+          <p class="wsu-alert__title">Saved</p>
+          Your override request was submitted.
+        </div>
+        <button class="wsu-btn wsu-btn--icon wsu-btn--ghost wsu-btn--sm" type="button">
+          <span class="wsu-sr-only">Dismiss notification</span>
+          <svg class="wsu-icon" aria-hidden="true"><use href="/v2/icons.svg#wsu-x"/></svg>
+        </button>
+      </div>
+
+      <!-- The shape is aria-hidden; the status beside it announces once for
+           the group rather than once per placeholder. -->
+      <span class="wsu-skeleton" aria-hidden="true" style="display:block;inline-size:12rem;block-size:1rem;margin-block-end:var(--wsu-space-2)"></span>
+      <span class="wsu-sr-only" role="status">Loading</span>
+
+      <p style="margin-block:var(--wsu-space-4) var(--wsu-space-2)">
+        <button class="wsu-btn wsu-btn--outline" type="button" id="demo-dialog-open">Drop a course</button>
+      </p>
+      <dialog class="wsu-dialog" id="demo-dialog" aria-labelledby="demo-dialog-title">
+        <form method="dialog">
+          <div class="wsu-dialog__header">
+            <!-- No class here on purpose: Dialog.vue names the heading with an
+                 id only, and the documented sample matches it. Blade's own
+                 dialog.blade.php still adds wsu-dialog__title, an unstyled
+                 class (no rule in components.css) left over from before this
+                 was compared to Vue; harmless, but not part of the contract. -->
+            <h2 id="demo-dialog-title">Drop this course?</h2>
+            <button class="wsu-btn wsu-btn--icon wsu-btn--ghost" type="submit" value="dismiss">
+              <span class="wsu-sr-only">Close dialog</span>
+              <svg class="wsu-icon" aria-hidden="true"><use href="/v2/icons.svg#wsu-x"/></svg>
+            </button>
+          </div>
+        </form>
+        <p class="wsu-prose">You will lose your seat in CSC 2110 and may not be able to re-enroll before the deadline.</p>
+        <div class="wsu-dialog__footer">
+          <button class="wsu-btn wsu-btn--danger" type="button" id="demo-dialog-confirm">Drop course</button>
+          <button class="wsu-btn wsu-btn--ghost" type="button" id="demo-dialog-cancel">Cancel</button>
+        </div>
+      </dialog>
+      <script>
+        (function () {
+          var dialog = document.getElementById('demo-dialog')
+          document.getElementById('demo-dialog-open').addEventListener('click', function () { dialog.showModal() })
+          document.getElementById('demo-dialog-cancel').addEventListener('click', function () { dialog.close() })
+          document.getElementById('demo-dialog-confirm').addEventListener('click', function () { dialog.close() })
+        })()
+      </script>
     </main>
   </div>
 

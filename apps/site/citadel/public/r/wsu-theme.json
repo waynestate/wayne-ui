@@ -8,7 +8,7 @@
     "theme",
     "wayne-state"
   ],
-  "docs": "The theme resolves in three steps: a choice stored under `wsu-theme`, then prefers-color-scheme, then light. Pin one by putting `data-theme=\"wsu-dark\"` and `class=\"dark\"` on <html>, or import { toggleTheme } from '@waynestate/wayne-ui-css/theme' and let it store the choice.",
+  "docs": "The theme resolves in three steps: a choice stored under `wsu-theme`, then prefers-color-scheme, then light. Pin one by putting `data-theme=\"wsu-dark\"` and `class=\"dark\"` on <html>, or import { toggleTheme } from '@waynestate/wayne-ui-css/theme' and let it store the choice. These variables alone do not style `.wsu-card`, `.wsu-input` or any other WayneUI class: `import '@waynestate/wayne-ui-css'` once, in your entry, for those to render.",
   "cssVars": {
     "theme": {
       "color-background": "var(--background)",

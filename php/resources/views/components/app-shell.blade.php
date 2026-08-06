@@ -120,9 +120,21 @@
     luminance changes. Inline and synchronous on purpose: an external script,
     even a blocking one, is a round trip during which the wrong theme is
     already on screen.
+
+    Vite::cspNonce() rather than a prop this component asks for on every page:
+    Laravel already carries a per-response nonce facility built for this exact
+    problem, one value shared through the container for the life of the
+    request, so an application calls Vite::useCspNonce() once, typically in
+    the same middleware that sets the Content-Security-Policy header, and every
+    inline tag on the page, this one included, agrees on the value without
+    being told it by hand. It is null until an application calls that method,
+    so a page with no policy of its own gets the identical tag emitted before
+    this existed, nothing here to escape because nothing is written. See the
+    Content-Security-Policy section of the Laravel and Blade guide.
 --}}
+@php($wsuNonce = \Illuminate\Support\Facades\Vite::cspNonce())
+<script{!! $wsuNonce ? ' nonce="'.e($wsuNonce).'"' : '' !!}>
 @verbatim
-<script>
   (function () {
     try {
       var stored = localStorage.getItem('wsu-theme')

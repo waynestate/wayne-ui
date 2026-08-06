@@ -14,7 +14,7 @@
   "registryDependencies": [
     "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
   ],
-  "docs": "A one-file forward to Timeline in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+  "docs": "A one-file forward to Timeline in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
   "files": [
     {
       "path": "src/wsu/generated/WsuTimeline.vue",

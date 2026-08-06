@@ -181,11 +181,15 @@ return [
 
     'footer' => [
         'enabled' => true,
+        // 'href', not 'url': Footer.vue reads link.href, and this array has no
+        // middleware step translating one into the other the way a nav item
+        // does. The one key both the Blade partial and the Vue component read
+        // is the one that ships here.
         'links' => [
-            ['label' => 'wayne.edu', 'url' => 'https://wayne.edu/'],
-            ['label' => 'Help Desk', 'url' => 'https://tech.wayne.edu/'],
-            ['label' => 'Accessibility', 'url' => 'https://wayne.edu/accessibility/'],
-            ['label' => 'Privacy and University Policies', 'url' => 'https://wayne.edu/policies'],
+            ['label' => 'wayne.edu', 'href' => 'https://wayne.edu/'],
+            ['label' => 'Help Desk', 'href' => 'https://tech.wayne.edu/'],
+            ['label' => 'Accessibility', 'href' => 'https://wayne.edu/accessibility/'],
+            ['label' => 'Privacy and University Policies', 'href' => 'https://wayne.edu/policies'],
         ],
         // null renders "© {current year} Wayne State University".
         'copyright' => null,
@@ -206,21 +210,23 @@ return [
             '42 W. Warren Ave.',
             'Detroit, MI 48202',
         ],
+        // 'href', not 'url', on every link here and in 'legal' below: see the
+        // matching note on 'footer.links' above.
         'columns' => [
             [
                 'heading' => 'University',
                 'links' => [
-                    ['label' => 'About', 'url' => 'https://wayne.edu/about/'],
-                    ['label' => 'Academic programs', 'url' => 'https://wayne.edu/programs'],
-                    ['label' => 'Admissions', 'url' => 'https://wayne.edu/admissions/'],
+                    ['label' => 'About', 'href' => 'https://wayne.edu/about/'],
+                    ['label' => 'Academic programs', 'href' => 'https://wayne.edu/programs'],
+                    ['label' => 'Admissions', 'href' => 'https://wayne.edu/admissions/'],
                 ],
             ],
             [
                 'heading' => 'Resources',
                 'links' => [
-                    ['label' => 'Academica', 'url' => 'https://academica.aws.wayne.edu/'],
-                    ['label' => 'Canvas', 'url' => 'https://canvas.wayne.edu/'],
-                    ['label' => 'Help Desk', 'url' => 'https://tech.wayne.edu/'],
+                    ['label' => 'Academica', 'href' => 'https://academica.aws.wayne.edu/'],
+                    ['label' => 'Canvas', 'href' => 'https://canvas.wayne.edu/'],
+                    ['label' => 'Help Desk', 'href' => 'https://tech.wayne.edu/'],
                 ],
             ],
         ],
@@ -228,8 +234,8 @@ return [
         // publishes one combined privacy and policies page, not separate
         // privacy and non-discrimination pages.
         'legal' => [
-            ['label' => 'Accessibility', 'url' => 'https://wayne.edu/accessibility/'],
-            ['label' => 'Privacy and University Policies', 'url' => 'https://wayne.edu/policies'],
+            ['label' => 'Accessibility', 'href' => 'https://wayne.edu/accessibility/'],
+            ['label' => 'Privacy and University Policies', 'href' => 'https://wayne.edu/policies'],
         ],
         'copyright' => null,
     ],

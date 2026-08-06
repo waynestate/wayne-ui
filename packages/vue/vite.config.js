@@ -44,13 +44,25 @@ function stripVendorStyles() {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [stripVendorStyles(), vue()],
 
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
+  },
+
+  /**
+   * Told apart from the standalone `@waynestate/wayne-ui-css` build only for
+   * `vite build`, never for `vitest`. `command` is `'build'` for the former
+   * and `'serve'` for the latter, and the sprite tests in `test/` import
+   * `@waynestate/wayne-ui-css/theme` directly to exercise the behavior every
+   * consumer path shares; they must keep seeing it unflagged. See theme.js's
+   * own comment on BUNDLED_FOR_VUE for what this controls.
+   */
+  define: {
+    __WSU_VUE_BUNDLE__: command === 'build' ? 'true' : 'false',
   },
 
   build: {
@@ -85,4 +97,4 @@ export default defineConfig({
     // it keeps the vendored SCSS out of the test pipeline entirely.
     css: false,
   },
-})
+}))

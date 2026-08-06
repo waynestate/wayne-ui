@@ -32,14 +32,19 @@
     <nav {{ $attributes->merge(['class' => 'wsu-breadcrumbs', 'aria-label' => $label]) }}>
         <ol class="wsu-breadcrumbs__list">
             @foreach ($wsuCrumbs as $wsuCrumb)
+                @php
+                    // The one real URL this crumb points at, whether it was given
+                    // as 'url' or as a 'route' name: see Crumb::href().
+                    $wsuHref = $wsuCrumb->href();
+                @endphp
                 <li class="wsu-breadcrumbs__item">
                     {{-- No line break between the tag and the label: the current
                          crumb is not a flex container, so leading whitespace
                          inside it renders as a space and widens the underline. --}}
-                    @if ($wsuCrumb->url === null || $wsuCrumb->current)
+                    @if ($wsuHref === null || $wsuCrumb->current)
                         <span @if ($wsuCrumb->current) aria-current="page"@endif>@if ($wsuCrumb->icon)<x-wsu::icon :name="$wsuCrumb->icon" />@endif{{ $wsuCrumb->label }}</span>
                     @else
-                        <a class="wsu-breadcrumbs__link" href="{{ $wsuCrumb->url }}">@if ($wsuCrumb->icon)<x-wsu::icon :name="$wsuCrumb->icon" />@endif{{ $wsuCrumb->label }}</a>
+                        <a class="wsu-breadcrumbs__link" href="{{ $wsuHref }}">@if ($wsuCrumb->icon)<x-wsu::icon :name="$wsuCrumb->icon" />@endif{{ $wsuCrumb->label }}</a>
                     @endif
 
                     @unless ($loop->last)

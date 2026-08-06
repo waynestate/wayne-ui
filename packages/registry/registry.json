@@ -12,7 +12,7 @@
         "theme",
         "wayne-state"
       ],
-      "docs": "The theme resolves in three steps: a choice stored under `wsu-theme`, then prefers-color-scheme, then light. Pin one by putting `data-theme=\"wsu-dark\"` and `class=\"dark\"` on <html>, or import { toggleTheme } from '@waynestate/wayne-ui-css/theme' and let it store the choice.",
+      "docs": "The theme resolves in three steps: a choice stored under `wsu-theme`, then prefers-color-scheme, then light. Pin one by putting `data-theme=\"wsu-dark\"` and `class=\"dark\"` on <html>, or import { toggleTheme } from '@waynestate/wayne-ui-css/theme' and let it store the choice. These variables alone do not style `.wsu-card`, `.wsu-input` or any other WayneUI class: `import '@waynestate/wayne-ui-css'` once, in your entry, for those to render.",
       "cssVars": {
         "theme": {
           "color-background": "var(--background)",
@@ -374,7 +374,7 @@
         "{{REGISTRY}}/wsu-footer.json",
         "{{REGISTRY}}/wsu-env-ribbon.json"
       ],
-      "docs": "Import the stylesheet once in your entry: `import '@waynestate/wayne-ui-css'`. A publicly accessible page adds `import '@waynestate/wayne-ui-css/official'` after it, for the university masthead and footer. The official import is an addition and not a replacement: on its own it renders almost no styling. Then provide the icon sprite: `app.use(WayneUI, { sprite: '/assets/wayne-ui/icons.svg' })`. WsuDashboard.vue is a starting page; delete it once you have your own.",
+      "docs": "Import the stylesheet once in your entry: `import '@waynestate/wayne-ui-css'`. A publicly accessible page adds `import '@waynestate/wayne-ui-css/official'` after it, for the university masthead and footer. The official import is an addition and not a replacement: on its own it renders almost no styling. Then provide the icon sprite: `app.use(WayneUI, { sprite: '/assets/wayne-ui/icons.svg' })`. On Nuxt or Laravel, WsuDashboard.vue also installs as a starting page; delete it once you have your own. On a plain Vite project the CLI does not place page-type files, so it never arrives: build your own page instead. `nav` reaches both the app bar and the sidebar's narrow-viewport `primary-nav`, so navigation keeps working below the medium breakpoint with nothing further to wire up.",
       "files": [
         {
           "path": "src/wsu/WsuAppShell.vue",
@@ -429,7 +429,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "The `id` must match the app bar's `drawer` prop; that one string is what ties the menu button to the drawer it opens. Pass `:link-as=\"RouterLink\"` to keep client-side navigation.",
+      "docs": "The `id` must match the app bar's `drawer` prop; that one string is what ties the menu button to the drawer it opens. Pass `:link-as=\"RouterLink\"` to keep client-side navigation. Pass the same items the app bar's `nav` prop takes into the `primary-nav` slot too: the bar's own nav is hidden below the medium breakpoint, and this drawer is the only other place on the page at that width, so a page using WsuSidebar directly (rather than through wsu-app-shell, which does this for you) needs to repeat them here or navigation is simply gone below 768px.",
       "files": [
         {
           "path": "src/wsu/WsuSidebar.vue",
@@ -501,7 +501,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A publicly accessible application takes the official @waynestate footer instead. It carries the privacy and policy information the university is expected to publish.",
+      "docs": "A publicly accessible application takes the official @waynestate footer instead. It carries the privacy and policy information the university is expected to publish. Pass `#mark` for an inline SVG lockup instead of the `mark` prop's `<img>`, or `#meta` for richer meta content than a plain string; both are forwarded to the real Footer and fall back to the `mark`/`meta` props when you do not pass them.",
       "files": [
         {
           "path": "src/wsu/WsuFooter.vue",
@@ -549,7 +549,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to AppSearch in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to AppSearch in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/AppSearch.vue.",
       "files": [
         {
           "path": "src/wsu/generated/WsuAppSearch.vue",
@@ -573,7 +573,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to SidebarNav in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to SidebarNav in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/SidebarNav.vue.",
       "files": [
         {
           "path": "src/wsu/generated/WsuSidebarNav.vue",
@@ -597,7 +597,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to SkipLink in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to SkipLink in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuSkipLink.vue",
@@ -621,7 +621,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Masthead in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Masthead in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/Masthead.vue.",
       "files": [
         {
           "path": "src/wsu/generated/WsuMasthead.vue",
@@ -645,7 +645,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to OfficialHeader in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsuheader, the real masthead, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the masthead itself belongs to @waynestate/wsuheader, not to this item. See apps/docs/contributing.md, \"The official components\".",
+      "docs": "A one-file forward to OfficialHeader in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsuheader, the real masthead, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the masthead itself belongs to @waynestate/wsuheader, not to this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/OfficialHeader.vue.",
       "files": [
         {
           "path": "src/wsu/generated/WsuOfficialHeader.vue",
@@ -669,7 +669,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to OfficialFooter in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsufooter, the real footer, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the footer itself belongs to @waynestate/wsufooter, not to this item.",
+      "docs": "A one-file forward to OfficialFooter in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsufooter, the real footer, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the footer itself belongs to @waynestate/wsufooter, not to this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/OfficialFooter.vue.",
       "files": [
         {
           "path": "src/wsu/generated/WsuOfficialFooter.vue",
@@ -693,7 +693,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to UniversityFooter in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to UniversityFooter in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/UniversityFooter.vue.",
       "files": [
         {
           "path": "src/wsu/generated/WsuUniversityFooter.vue",
@@ -717,7 +717,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Icon in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Icon in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuIcon.vue",
@@ -741,7 +741,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Button in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Button in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuButton.vue",
@@ -765,7 +765,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Badge in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Badge in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuBadge.vue",
@@ -789,7 +789,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to StatusDot in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to StatusDot in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuStatusDot.vue",
@@ -813,7 +813,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Kbd in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Kbd in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuKbd.vue",
@@ -837,7 +837,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Loading in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Loading in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuLoading.vue",
@@ -861,7 +861,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Avatar in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Avatar in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuAvatar.vue",
@@ -885,7 +885,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Timeline in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Timeline in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuTimeline.vue",
@@ -909,7 +909,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Accordion in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Accordion in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuAccordion.vue",
@@ -933,7 +933,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Chat in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Chat in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuChat.vue",
@@ -957,7 +957,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to CodeBlock in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to CodeBlock in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. This component has no script of its own: its behavior comes from useChromeRuntime() in @waynestate/wayne-ui-vue, the same runtime AppShell wires up automatically. On a page with no AppShell, import useChromeRuntime and call it once yourself, or this renders once and never changes again.",
       "files": [
         {
           "path": "src/wsu/generated/WsuCodeBlock.vue",
@@ -981,7 +981,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Browser in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Browser in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuBrowser.vue",
@@ -1005,7 +1005,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Window in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Window in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuWindow.vue",
@@ -1029,7 +1029,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Phone in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Phone in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuPhone.vue",
@@ -1053,7 +1053,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Terminal in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Terminal in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuTerminal.vue",
@@ -1077,7 +1077,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Countdown in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Countdown in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. This component has no script of its own: its behavior comes from useChromeRuntime() in @waynestate/wayne-ui-vue, the same runtime AppShell wires up automatically. On a page with no AppShell, import useChromeRuntime and call it once yourself, or this renders once and never changes again.",
       "files": [
         {
           "path": "src/wsu/generated/WsuCountdown.vue",
@@ -1101,7 +1101,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to TextRotate in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to TextRotate in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. This component has no script of its own: its behavior comes from useChromeRuntime() in @waynestate/wayne-ui-vue, the same runtime AppShell wires up automatically. On a page with no AppShell, import useChromeRuntime and call it once yourself, or this renders once and never changes again.",
       "files": [
         {
           "path": "src/wsu/generated/WsuTextRotate.vue",
@@ -1125,7 +1125,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Divider in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Divider in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuDivider.vue",
@@ -1149,7 +1149,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Progress in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Progress in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuProgress.vue",
@@ -1173,7 +1173,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Card in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Card in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuCard.vue",
@@ -1197,7 +1197,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Stat in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Stat in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuStat.vue",
@@ -1221,7 +1221,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to DataTable in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to DataTable in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuDataTable.vue",
@@ -1245,7 +1245,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Pagination in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Pagination in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuPagination.vue",
@@ -1269,7 +1269,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Tabs in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Tabs in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuTabs.vue",
@@ -1293,7 +1293,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Carousel in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Carousel in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuCarousel.vue",
@@ -1317,7 +1317,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Input in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Input in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuInput.vue",
@@ -1341,7 +1341,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Select in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Select in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuSelect.vue",
@@ -1365,7 +1365,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Textarea in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Textarea in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/Textarea.vue.",
       "files": [
         {
           "path": "src/wsu/generated/WsuTextarea.vue",
@@ -1389,7 +1389,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Checkbox in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Checkbox in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuCheckbox.vue",
@@ -1413,7 +1413,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to RadioGroup in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to RadioGroup in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/RadioGroup.vue.",
       "files": [
         {
           "path": "src/wsu/generated/WsuRadioGroup.vue",
@@ -1437,7 +1437,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to ErrorSummary in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to ErrorSummary in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuErrorSummary.vue",
@@ -1461,7 +1461,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Alert in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Alert in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuAlert.vue",
@@ -1485,7 +1485,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Dialog in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Dialog in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuDialog.vue",
@@ -1509,7 +1509,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to EmptyState in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to EmptyState in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuEmptyState.vue",
@@ -1533,7 +1533,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Skeleton in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+      "docs": "A one-file forward to Skeleton in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/.",
       "files": [
         {
           "path": "src/wsu/generated/WsuSkeleton.vue",
@@ -1557,7 +1557,7 @@
       "registryDependencies": [
         "{{REGISTRY}}/wsu-theme.json"
       ],
-      "docs": "A one-file forward to Toast in @waynestate/wayne-ui-vue. A toast is raised with pushToast() from that package and displayed by mounting <Toasts /> once; this item forwards the single Toast component the queue renders, not the queue itself. Install wsu-toasts too, or add <Toasts /> by hand, for a working queue.",
+      "docs": "A one-file forward to Toast in @waynestate/wayne-ui-vue. A toast is raised with pushToast() from that package and displayed by mounting <Toasts /> once; this item forwards the single Toast component the queue renders, not the queue itself. There is no wsu-toasts registry item to install for that queue: import Toasts from @waynestate/wayne-ui-vue yourself and mount it once, anywhere on the page, for a working queue.",
       "files": [
         {
           "path": "src/wsu/generated/WsuToast.vue",

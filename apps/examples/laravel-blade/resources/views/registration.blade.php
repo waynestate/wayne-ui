@@ -188,19 +188,40 @@
     <form class="override" method="post" action="{{ route('registration.override') }}" novalidate>
         @csrf
 
-        {{-- autofocus rather than a script: the summary only renders when
-             something failed, so focusing it is always right when it exists,
-             and a server-rendered page should not need JavaScript to do it. --}}
-        <x-wsu::form.error-summary autofocus />
+        {{--
+            autofocus rather than a script: the summary only renders when
+            something failed, so focusing it is always right when it exists,
+            and a server-rendered page should not need JavaScript to do it.
+
+            data-wsu-error-summary="component" tells wayne-ui-theme.js's own
+            initErrorSummary() to leave this one alone, the same opt-out
+            ErrorSummary.vue sets on itself. Without it, on a JS-enabled
+            visit the runtime would call focus() on this element a second
+            time right after the browser's native autofocus already put it
+            there. Harmless today, since it is already focused, but this
+            page manages its own focus and should say so rather than rely on
+            calling an already-focused element's focus() twice being a
+            no-op forever.
+        --}}
+        <x-wsu::form.error-summary autofocus data-wsu-error-summary="component" />
 
         <x-wsu::card title="Request an override">
             <x-wsu::form.input name="course" label="Course number" required value="MAT 2010" autocomplete="off" />
 
+            {{--
+                The demo error text below is what a fresh, never-submitted load
+                shows, matching static HTML, raw PHP and vue-spa, all of which
+                hardcode this same field invalid at rest. `error` wins over the
+                real error bag (see FieldState::resolve), so it is only passed
+                while the bag is empty: once a real POST /override fails, the
+                bag is what decides, per-field, exactly as
+                CourseRegistrationController::store()'s own comment describes.
+            --}}
             <x-wsu::form.textarea
                 name="reason"
                 label="Reason"
                 required
-                hint="The registrar reads this, so say what a seat in the section would let you finish." />
+                :error="$errors->isEmpty() ? 'Tell us why you need this override.' : null" />
 
             <x-wsu::form.select name="term" label="Term" :options="$terms" value="winter-2027" />
 
@@ -259,4 +280,37 @@
             <x-wsu::button variant="outline" size="sm">Create a plan</x-wsu::button>
         </x-slot:action>
     </x-wsu::empty-state>
+
+    <h2 class="section">Notifications, loading and dialogs</h2>
+
+    {{--
+        The region is position: fixed, so it belongs empty here: a real toast
+        inside it would float over whatever this page happens to scroll
+        behind, which is exactly what a full-page contrast check caught the
+        first time this markup existed anywhere. The toast below is a plain,
+        in-flow swatch instead, not the region's real fixed position.
+    --}}
+    <x-wsu::toasts label="Notifications" />
+    <x-wsu::toast variant="success" title="Saved" class="section">Your override request was submitted.</x-wsu::toast>
+
+    <x-wsu::skeleton width="12rem" height="1rem" />
+
+    <p class="section">
+        <x-wsu::button variant="outline" id="demo-dialog-open">Drop a course</x-wsu::button>
+    </p>
+    <x-wsu::dialog id="demo-dialog" title="Drop this course?">
+        <p class="wsu-prose">You will lose your seat in CSC 2110 and may not be able to re-enroll before the deadline.</p>
+        <x-slot:footer>
+            <x-wsu::button variant="danger" id="demo-dialog-confirm">Drop course</x-wsu::button>
+            <x-wsu::button variant="ghost" id="demo-dialog-cancel">Cancel</x-wsu::button>
+        </x-slot:footer>
+    </x-wsu::dialog>
+    <script>
+        (function () {
+            var dialog = document.getElementById('demo-dialog')
+            document.getElementById('demo-dialog-open').addEventListener('click', function () { dialog.showModal() })
+            document.getElementById('demo-dialog-cancel').addEventListener('click', function () { dialog.close() })
+            document.getElementById('demo-dialog-confirm').addEventListener('click', function () { dialog.close() })
+        })()
+    </script>
 </x-wsu::app-shell>

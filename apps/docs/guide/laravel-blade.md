@@ -355,11 +355,129 @@ with a different `sprite`. That is existing plugin behavior, not a new
 defect, but it is only worth knowing now that the shell has an opinion to
 disagree with.
 
+### Content-Security-Policy has to name the CDN, and let the theme script run
+
 Your own Content-Security-Policy needs the CDN host on `style-src`,
-`script-src`, `font-src` and `connect-src`. `connect-src` is easy to miss:
-`wayne-ui-theme.js` fetches the sprite with `fetch()`, and a policy with no
-`connect-src` of its own falls back to `default-src`, which blocks that request
-even though the `<link>` and `<script>` tags load fine.
+`script-src`, `font-src`, `img-src` and `connect-src`. `connect-src` is easy to
+miss: `wayne-ui-theme.js` fetches the sprite with `fetch()`, and a policy with
+no `connect-src` of its own falls back to `default-src`, which blocks that
+request even though the `<link>` and `<script>` tags load fine.
+
+`img-src` is easy to miss too. `<x-wsu::app-shell>` renders the favicon, the
+shield mark in the app bar (`app-bar.blade.php`), and the compact footer's
+Warrior Strong mark (`footer.blade.php`) as real `<img>` tags, and the public
+template adds the wordmark in the official masthead and the university footer
+on top of those. A policy with no `img-src` of its own falls back to
+`default-src`, same as `connect-src`, and every one of those marks comes back
+broken with nothing louder than a console warning to explain why.
+
+The public template needs `img-src` to allow `data:` too, not only the CDN
+host. The official masthead's own search icon, styled by the third-party
+`@waynestate/wsuheader` stylesheet this package ships as
+`wayne-ui-official.css`, is a base64-encoded background image rather than a
+file the CDN host would cover, and `img-src` governs a CSS `background-image`
+exactly as it governs an `<img>` tag.
+
+That is not the whole policy, though. `<x-wsu::app-shell>` also writes an
+inline `<script>` into `<head>`, the pre-paint theme script that sets
+`data-theme` before the stylesheet can paint the wrong one. A `script-src`
+with no `'unsafe-inline'`, which is the point of sending a policy at all,
+blocks that script exactly as it blocks anyone else's: a
+`securitypolicyviolation` on every load, and the flash the script exists to
+prevent is back, because the DOM is only right once the rest of the page has
+already painted.
+
+Do not reach for `'unsafe-inline'` to fix that. It allows every inline script
+on the page, not just this one, which is the protection the policy exists to
+provide. A Laravel application already has a per-response nonce facility built
+for exactly this, `Illuminate\Support\Facades\Vite`, so this is not a value
+`<x-wsu::app-shell>` needs you to pass in: call `Vite::useCspNonce()` once,
+put the value it returns on the header, and the shell picks the same value
+back up on its own through `Vite::cspNonce()`, because both read the one nonce
+the facade is holding for the length of the request.
+
+```php
+// app/Http/Middleware/SetContentSecurityPolicy.php
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
+use Symfony\Component\HttpFoundation\Response;
+
+class SetContentSecurityPolicy
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        // One value per response. Vite::useCspNonce() mints it with
+        // Str::random(40) and holds it for the rest of the request; calling it
+        // more than once, or hardcoding a value, is not a nonce and protects
+        // nothing 'unsafe-inline' would not.
+        $nonce = Vite::useCspNonce();
+
+        $response = $next($request);
+
+        $response->headers->set('Content-Security-Policy',
+            "default-src 'self'; "
+            ."style-src 'self' https://wayneui.apps.wayne.edu; "
+            ."style-src-attr 'unsafe-inline'; "
+            ."style-src-elem 'self' 'unsafe-inline' https://wayneui.apps.wayne.edu; "
+            ."script-src 'self' 'nonce-{$nonce}' https://wayneui.apps.wayne.edu; "
+            ."font-src 'self' https://wayneui.apps.wayne.edu; "
+            ."img-src 'self' data: https://wayneui.apps.wayne.edu; "
+            ."connect-src 'self' https://wayneui.apps.wayne.edu;"
+        );
+
+        return $response;
+    }
+}
+```
+
+```php
+// bootstrap/app.php
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->append(\App\Http\Middleware\SetContentSecurityPolicy::class);
+})
+```
+
+Nothing else on the page needs the nonce. `@vite()` reads the same
+`Vite::cspNonce()` and puts it on every tag it generates on its own; the
+module script that loads `wayne-ui-theme.js` is matched by the CDN host
+already on `script-src`, the same way any other external, non-inline script
+is. A nonce only has to sit on a script with no `src`, because that is the one
+kind a host expression cannot cover, and `<x-wsu::app-shell>`'s inline theme
+script is the only one this package writes.
+
+Two things belong to `style-src` alone on this path, and neither is optional.
+`style-src-attr 'unsafe-inline'` covers an inline `style="..."` attribute,
+the pattern the reference application at
+`apps/examples/laravel-blade/resources/views/registration.blade.php` uses
+throughout for spacing between blocks. Without it, the browser accepts the
+attribute into the DOM and silently refuses to apply it: no broken image, no
+console error, only a margin that measures `0px` where the markup plainly
+says otherwise.
+
+`style-src-elem 'self' 'unsafe-inline'` covers something different: a page's
+own `<style>` block, written into `<x-slot:head>` to arrange that page's own
+layout against the semantic tokens, exactly the pattern
+`registration.blade.php` and `catalog.blade.php` both use for their `.summary`
+and `.controls` grids. A `<style>` element and a `style` attribute are governed
+by two separate directives, so permitting one does not permit the other, and
+either falls back to `style-src` itself when its own directive is absent,
+which is why the plain `style-src` line above carries no `'unsafe-inline'` of
+its own: broadening it would also allow an injected stylesheet from anywhere
+`style-src`'s host list reaches, which is not what either of these narrower
+allowances is for. `'self'` stays on `style-src-elem` too, alongside
+`'unsafe-inline'`, because declaring the directive at all replaces the
+fallback to `style-src` rather than adding to it, and the published stylesheet
+`<link>` is itself an element `style-src-elem` now governs.
+
+Running behind [Laravel Octane](https://laravel.com/docs/octane)? Add
+`Vite::class` to `flush` in `config/octane.php`. Its nonce is held in a
+container singleton for the length of one request under `php artisan serve`
+or PHP-FPM, but an Octane worker survives past the response, so a request that
+never called `Vite::useCspNonce()` would otherwise inherit the nonce, and the
+header, from whichever request ran on that worker before it.
 
 If you have Vite, `wayne-ui:install` turns on the Vite strategy instead:
 

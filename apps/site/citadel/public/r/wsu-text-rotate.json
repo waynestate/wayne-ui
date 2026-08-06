@@ -14,7 +14,7 @@
   "registryDependencies": [
     "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
   ],
-  "docs": "A one-file forward to TextRotate in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See packages/registry/README.md.",
+  "docs": "A one-file forward to TextRotate in @waynestate/wayne-ui-vue: every prop, attribute and slot passed through, nothing duplicated. See https://wayneui.apps.wayne.edu/docs/guide/vue/. This component has no script of its own: its behavior comes from useChromeRuntime() in @waynestate/wayne-ui-vue, the same runtime AppShell wires up automatically. On a page with no AppShell, import useChromeRuntime and call it once yourself, or this renders once and never changes again.",
   "files": [
     {
       "path": "src/wsu/generated/WsuTextRotate.vue",

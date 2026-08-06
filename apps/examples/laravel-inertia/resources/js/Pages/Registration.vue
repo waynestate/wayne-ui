@@ -40,6 +40,7 @@ import {
   Checkbox,
   Countdown,
   DataTable,
+  Dialog,
   Divider,
   EmptyState,
   EnvRibbon,
@@ -55,6 +56,7 @@ import {
   Select,
   Sidebar,
   SidebarNav,
+  Skeleton,
   SkipLink,
   Stat,
   StatusDot,
@@ -63,8 +65,11 @@ import {
   Textarea,
   TextRotate,
   Timeline,
+  Toast,
+  Toasts,
   Window,
   provideFormErrors,
+  pushToast,
 } from '@waynestate/wayne-ui-vue'
 
 import { toCrumbs, toGroups, toLinks } from '../chrome.js'
@@ -143,6 +148,13 @@ const form = useForm({
   term: 'winter-2027',
   advisor: false,
 })
+
+const dropping = ref(false)
+
+function confirmDrop() {
+  dropping.value = false
+  pushToast({ variant: 'success', title: 'Dropped', message: 'CSC 2110 was dropped from your schedule.' })
+}
 
 /**
  * Publish the server's error bag to every field below.
@@ -406,31 +418,45 @@ watch(() => props.flash.status, focusStatus)
       summary. The server validates either way, and this is what lets its answer
       be the one the user sees (WCAG 3.3.1, 3.3.3).
     -->
-    <form class="override" novalidate @submit.prevent="submit">
+    <div class="override">
       <ErrorSummary :errors="errors" title="There is a problem with this request" />
 
-      <Card title="Request an override">
-        <Input id="course" v-model="form.course" label="Course number" name="course" required autocomplete="off" />
+      <!--
+        title-id, and aria-labelledby on the real <form> below, name it: the
+        same pattern apps/examples/static-html/index.html documents, the form
+        landmark and the card title are the same fact rather than two names
+        for the same thing.
 
-        <Textarea
-          id="reason"
-          v-model="form.reason"
-          label="Reason"
-          name="reason"
-          required
-          hint="The registrar reads this, so say what a seat in the section would let you finish."
-        />
+        The form itself wraps only the fields, not the footer: Card's own
+        footer slot renders as a sibling <div>, outside whatever the default
+        slot is wrapped in, so a submit button that needs to reach this form
+        from there is associated by `form="override-form"` (HTML5's own
+        mechanism for a control outside its form) rather than by nesting.
+      -->
+      <Card title="Request an override" title-id="override-title">
+        <form id="override-form" aria-labelledby="override-title" novalidate @submit.prevent="submit">
+          <Input id="course" v-model="form.course" label="Course number" name="course" required autocomplete="off" />
 
-        <Select id="term" v-model="form.term" label="Term" name="term" :options="terms" />
+          <Textarea
+            id="reason"
+            v-model="form.reason"
+            label="Reason"
+            name="reason"
+            required
+            hint="The registrar reads this, so say what a seat in the section would let you finish."
+          />
 
-        <Checkbox id="advisor" v-model="form.advisor" name="advisor" label="I have spoken with my advisor" />
+          <Select id="term" v-model="form.term" label="Term" name="term" :options="terms" />
+
+          <Checkbox id="advisor" v-model="form.advisor" name="advisor" label="I have spoken with my advisor" />
+        </form>
 
         <template #footer>
-          <Button variant="primary" type="submit" :loading="form.processing">Submit request</Button>
+          <Button variant="primary" type="submit" form="override-form" :loading="form.processing">Submit request</Button>
           <Button variant="ghost">Cancel</Button>
         </template>
       </Card>
-    </form>
+    </div>
 
     <h2 class="section">Controls</h2>
     <div class="controls">
@@ -473,6 +499,28 @@ watch(() => props.flash.status, focusStatus)
         <Button variant="outline" size="sm">Create a plan</Button>
       </template>
     </EmptyState>
+
+    <h2 class="section">Notifications, loading and dialogs</h2>
+
+    <!-- The region is a landmark on its own, empty or not. Confirming the
+         dialog below pushes a real toast into it through the queue; this one
+         is a static illustration, the same swatch-of-examples pattern the
+         Controls section above already uses. -->
+    <Toasts label="Notifications" />
+    <Toast class="section" variant="success" title="Saved" message="Your override request was submitted." />
+
+    <div class="section">
+      <Skeleton width="12rem" height="1rem" />
+    </div>
+
+    <Button class="section" variant="outline" @click="dropping = true">Drop a course</Button>
+    <Dialog v-model:open="dropping" title="Drop this course?">
+      <p class="wsu-prose">You will lose your seat in CSC 2110 and may not be able to re-enroll before the deadline.</p>
+      <template #footer>
+        <Button variant="danger" @click="confirmDrop">Drop course</Button>
+        <Button variant="ghost" @click="dropping = false">Cancel</Button>
+      </template>
+    </Dialog>
   </AppShell>
 </template>
 

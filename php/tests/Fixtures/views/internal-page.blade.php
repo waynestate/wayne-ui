@@ -150,22 +150,43 @@
         <p class="wsu-prose">Next class: CSC 2110 at 10:30</p>
     </x-wsu::phone>
 
-    <x-wsu::card title="Request an override">
-        <x-wsu::form.input name="course" label="Course number" required value="MAT 2010" />
+    {{--
+        Passed explicitly rather than relying on the shared error bag, since
+        this fixture never actually posts. A real Blade form gets this by
+        adding the tag with no props at all; see the component's own comment.
 
-        <x-wsu::form.textarea
-            name="reason"
-            label="Reason"
-            required
-            error="Tell us why you need this override." />
+        data-wsu-error-summary="component" opts this instance out of
+        theme.js's auto-focus, appropriate here only because this fixture
+        always renders it rather than only after a real failed submission.
+    --}}
+    <x-wsu::form.error-summary
+        :errors="new \Illuminate\Support\MessageBag(['reason' => 'Tell us why you need this override.'])"
+        data-wsu-error-summary="component" />
 
-        <x-wsu::form.select name="term" label="Term" :options="[
-            'winter-2027' => 'Winter 2027',
-            'spring-2027' => 'Spring/Summer 2027',
-            'fall-2027' => 'Fall 2027',
-        ]" />
+    {{--
+        A real <form>, aria-labelledby pointing at the card's own title: the
+        same pattern apps/examples/static-html/index.html documents, the form
+        landmark and the card title are the same fact rather than two names
+        for the same thing.
+    --}}
+    <x-wsu::card title="Request an override" title-id="override-title">
+        <form aria-labelledby="override-title">
+            <x-wsu::form.input name="course" label="Course number" required value="MAT 2010" />
 
-        <x-wsu::form.checkbox name="advisor" label="I have spoken with my advisor" />
+            <x-wsu::form.textarea
+                name="reason"
+                label="Reason"
+                required
+                error="Tell us why you need this override." />
+
+            <x-wsu::form.select name="term" label="Term" :options="[
+                'winter-2027' => 'Winter 2027',
+                'spring-2027' => 'Spring/Summer 2027',
+                'fall-2027' => 'Fall 2027',
+            ]" />
+
+            <x-wsu::form.checkbox name="advisor" label="I have spoken with my advisor" />
+        </form>
 
         <x-slot:footer>
             <x-wsu::button variant="primary" type="submit">Submit request</x-wsu::button>
@@ -214,4 +235,37 @@
     <x-wsu::empty-state icon="book-open" message="No saved course plans yet.">
         <x-wsu::button variant="outline" size="sm">Create a plan</x-wsu::button>
     </x-wsu::empty-state>
+
+    <h2>Notifications, loading and dialogs</h2>
+
+    {{--
+        The region is position: fixed, so it belongs empty here: a real toast
+        inside it would float over whatever this page happens to scroll
+        behind, which is exactly what a full-page contrast check caught the
+        first time this markup existed anywhere. The toast below is a plain,
+        in-flow swatch instead, not the region's real fixed position.
+    --}}
+    <x-wsu::toasts label="Notifications" />
+    <x-wsu::toast variant="success" title="Saved">Your override request was submitted.</x-wsu::toast>
+
+    <x-wsu::skeleton width="12rem" height="1rem" />
+
+    <p>
+        <x-wsu::button variant="outline" id="demo-dialog-open">Drop a course</x-wsu::button>
+    </p>
+    <x-wsu::dialog id="demo-dialog" title="Drop this course?">
+        <p>You will lose your seat in CSC 2110 and may not be able to re-enroll before the deadline.</p>
+        <x-slot:footer>
+            <x-wsu::button variant="danger" id="demo-dialog-confirm">Drop course</x-wsu::button>
+            <x-wsu::button variant="ghost" id="demo-dialog-cancel">Cancel</x-wsu::button>
+        </x-slot:footer>
+    </x-wsu::dialog>
+    <script>
+        (function () {
+            var dialog = document.getElementById('demo-dialog')
+            document.getElementById('demo-dialog-open').addEventListener('click', function () { dialog.showModal() })
+            document.getElementById('demo-dialog-cancel').addEventListener('click', function () { dialog.close() })
+            document.getElementById('demo-dialog-confirm').addEventListener('click', function () { dialog.close() })
+        })()
+    </script>
 </x-wsu::app-shell>

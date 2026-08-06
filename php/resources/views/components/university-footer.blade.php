@@ -50,10 +50,13 @@
         <div class="wsu-university-footer__inner">
             <div class="wsu-university-footer__top">
                 <div>
-                    <div class="wsu-university-footer__mark">
+                    {{-- A real link home, matching UniversityFooter.vue: a wordmark
+                         this size reads as the site's own identity, worth the same
+                         click home the application bar's mark already gives. --}}
+                    <a class="wsu-university-footer__mark" href="{{ config('wayne-ui.university_url', 'https://wayne.edu/') }}">
                         <img src="{{ \WSU\WayneUi\Support\Asset::mark('wsu-wordmark-reverse.svg') }}"
                              alt="Wayne State University" width="605" height="65">
-                    </div>
+                    </a>
 
                     @if ($wsuAddress->isNotEmpty())
                         {{-- A real <address>, so assistive technology can find the
@@ -74,7 +77,7 @@
                         <p class="wsu-university-footer__heading" id="{{ $wsuColumnId }}">{{ $wsuColumn['heading'] ?? '' }}</p>
                         <ul class="wsu-university-footer__list" aria-labelledby="{{ $wsuColumnId }}">
                             @foreach (($wsuColumn['links'] ?? []) as $wsuLink)
-                                <li><a href="{{ $wsuLink['url'] ?? '#' }}">{{ $wsuLink['label'] ?? '' }}</a></li>
+                                <li><a href="{{ $wsuLink['href'] ?? $wsuLink['url'] ?? '#' }}">{{ $wsuLink['label'] ?? '' }}</a></li>
                             @endforeach
                         </ul>
                     </div>
@@ -85,7 +88,7 @@
                 @if ($wsuLegal->isNotEmpty())
                     <ul class="wsu-university-footer__legal">
                         @foreach ($wsuLegal as $wsuLink)
-                            <li><a href="{{ $wsuLink['url'] ?? '#' }}">{{ $wsuLink['label'] ?? '' }}</a></li>
+                            <li><a href="{{ $wsuLink['href'] ?? $wsuLink['url'] ?? '#' }}">{{ $wsuLink['label'] ?? '' }}</a></li>
                         @endforeach
                     </ul>
                 @endif

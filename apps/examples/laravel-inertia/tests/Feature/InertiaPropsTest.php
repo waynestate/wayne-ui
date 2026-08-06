@@ -219,8 +219,12 @@ final class InertiaPropsTest extends TestCase
             array_keys($props['wayneUi']['environment']),
         );
 
+        // `href` is what Breadcrumbs.vue actually binds. `Crumb` resolves it from
+        // `url` or a route name, the same way HandleWayneUi does for nav items,
+        // because the two halves disagreeing about this key is what rendered
+        // every crumb targetless until a696ea4.
         $this->assertSame(
-            ['label', 'url', 'icon', 'current'],
+            ['label', 'url', 'icon', 'current', 'route', 'href'],
             array_keys($props['wayneUi']['breadcrumbs'][0]),
         );
 

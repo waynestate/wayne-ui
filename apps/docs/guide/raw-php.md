@@ -47,22 +47,109 @@ this is the whole change and not one of several.
 
 If the machine has Composer, `composer require waynestate/wayne-ui` gives
 you the same file at `vendor/waynestate/wayne-ui/php/standalone/wayne-ui.php`,
-and from `v2.0.1` onwards it installs the PHP source and nothing else. The
-`v2.0.0` archive carried the whole repository, about 19 MB against the 724 kB
-that is actually PHP, because the `export-ignore` rules postdate that tag and
-Composer serves the archive built from the tag that exists. Composer is
-convenient here, not required.
+and from `v2.0.1` onwards it installs the PHP source, plus the same built
+assets step 1 has you curl from the CDN, under `php/resources/dist`: 724 kB
+of the roughly 1.3 MB is PHP, the rest is `wayne-ui.css`,
+`wayne-ui-theme.js`, the icon sprite, the marks, the fonts, and the three
+public-template files, already on disk if Composer got you here. That means
+you can point `assets` at
+`vendor/waynestate/wayne-ui/php/resources/dist` and skip the curl block
+below entirely, rather than fetching a second copy of files you already have.
+The `v2.0.0` archive carried the whole repository, about 19 MB against the
+724 kB that is actually PHP, because the `export-ignore` rules postdate that
+tag and Composer serves the archive built from the tag that exists. Composer
+is convenient here, not required.
 
-### Content-Security-Policy has to name the CDN
+### Content-Security-Policy has to name the CDN, and let the theme script run
 
 If the application sends a policy, it needs the CDN host on `style-src`,
-`script-src`, `font-src` and `connect-src`. `connect-src` is the one that gets
-missed: `wayne-ui-theme.js` fetches the icon sprite with `fetch()` rather than
-an ordinary tag load, because a cross-origin `<use>` never resolves, whatever
-the response headers say. A policy with no `connect-src` of its own falls back
-to `default-src`, which blocks that fetch while the stylesheet link and the
-script tag load without complaint, so icons go blank with nothing in the
-console to explain why.
+`script-src`, `font-src`, `img-src` and `connect-src`. `connect-src` is the one
+that gets missed: `wayne-ui-theme.js` fetches the icon sprite with `fetch()`
+rather than an ordinary tag load, because a cross-origin `<use>` never
+resolves, whatever the response headers say. A policy with no `connect-src` of
+its own falls back to `default-src`, which blocks that fetch while the
+stylesheet link and the script tag load without complaint, so icons go blank
+with nothing in the console to explain why.
+
+`img-src` is easy to miss too, and this path needs it in three places the
+static HTML guide's page does not: the favicon, which defaults to the
+university wordmark; the shield mark in the app bar, a real `<img>`; and the
+footer's Warrior Strong mark, which is a CSS background image rather than an
+`<img>` but is still governed by `img-src`, not `style-src`. A policy with no
+`img-src` of its own falls back to `default-src`, same as `connect-src`, and
+all three come back as broken images with nothing louder than a console
+warning to explain why.
+
+The public template needs `img-src` to allow `data:` too, not only the CDN
+host. The official masthead's own search icon, styled by the third-party
+`@waynestate/wsuheader` stylesheet this package ships as
+`wayne-ui-official.css`, is a base64-encoded background image rather than a
+file the CDN host would cover, and `img-src` governs a CSS `background-image`
+exactly as it governs an `<img>` tag.
+
+That is not the whole policy, though. `wsu_shell_start()` also writes an
+inline `<script>` into `<head>`, the pre-paint theme script that sets
+`data-theme` before the stylesheet can paint the wrong one. A `script-src`
+with no `'unsafe-inline'`, which is the point of sending a policy at all,
+blocks that script exactly as it blocks anyone else's: a
+`securitypolicyviolation` on every load, and the flash the script exists to
+prevent is back, because the DOM is only right once the rest of the page has
+already painted.
+
+Do not reach for `'unsafe-inline'` to fix that. It allows every inline script
+on the page, not just this one, which is the protection the policy exists to
+provide. Unlike the [static HTML path](/guide/static-html#_1-the-head), raw
+PHP has a server, so a nonce is the right tool here: mint a random value once
+per response, put the same value in the header and on the tag, and never
+reuse it.
+
+```php
+<?php
+require_once __DIR__.'/wayne-ui.php';
+
+// One value per response. base64 of 16 random bytes is what every worked CSP
+// nonce example uses; a nonce reused across requests, or hardcoded, is not a
+// nonce, and protects nothing that 'unsafe-inline' would not.
+$nonce = base64_encode(random_bytes(16));
+
+header("Content-Security-Policy: "
+    ."default-src 'self'; "
+    ."style-src 'self' https://wayneui.apps.wayne.edu; "
+    ."style-src-attr 'unsafe-inline'; "
+    ."script-src 'self' 'nonce-{$nonce}' https://wayneui.apps.wayne.edu; "
+    ."font-src 'self' https://wayneui.apps.wayne.edu; "
+    ."img-src 'self' data: https://wayneui.apps.wayne.edu; "
+    ."connect-src 'self' https://wayneui.apps.wayne.edu;");
+
+echo wsu_shell_start([
+    'app_name'  => 'Course Registration',
+    'assets'    => 'https://wayneui.apps.wayne.edu/v2',
+    'csp_nonce' => $nonce,
+]);
+```
+
+`csp_nonce` is the one option that puts that value on the tag: `wsu_shell_start()`
+passes it straight through to `wsu_theme_script()`, which writes
+`<script nonce="...">` instead of a bare `<script>` when it is set, and leaves
+the tag exactly as it was, byte for byte, when it is not. Nothing else on the
+page needs the nonce. The module script that loads `wayne-ui-theme.js` is
+matched by the CDN host already on `script-src`, the same way any other
+external, non-inline script is; a nonce only has to sit on a script with no
+`src`, because that is the one kind of script a host expression cannot cover.
+
+Calling `wsu_theme_script()` directly, because you own your own `<head>`,
+takes the same argument: `wsu_theme_script($nonce)`.
+
+`style-src-attr 'unsafe-inline'` is a separate allowance from `style-src`
+itself, and it belongs in the header above regardless of the nonce: an inline
+`style="..."` attribute, the pattern the reference applications at
+`apps/examples/raw-php/index.php` and `public.php` use throughout for spacing
+between blocks, is silently discarded without it. Nothing on screen explains
+this: no broken image, no console error, only a margin that measures `0px`
+where the markup plainly says otherwise. This is narrower than
+`'unsafe-inline'` on `style-src`, which stays off above: it permits only the
+`style` attribute, not a `<style>` block or an injected stylesheet, which
+`style-src` still governs.
 
 ### Or copy the assets too, for a machine with no network
 
@@ -361,7 +448,7 @@ Page structure:
 | `wsu_footer(array $opts)` | The compact footer |
 | `wsu_masthead()` / `wsu_university_footer()` | The official chrome, public template only |
 | `wsu_env_ribbon(array $opts)` | The non-production strip |
-| `wsu_theme_script()` | The pre-paint script, if you own your own `<head>` |
+| `wsu_theme_script(?string $nonce = null)` | The pre-paint script, if you own your own `<head>` |
 
 Components:
 

@@ -14,8 +14,12 @@
  * unavailable is one a keyboard user cannot find again to ask why.
  *
  * Icon-only buttons get their name from the `label` prop, rendered visually
- * hidden. There is no path through this component that produces an unnamed
- * control.
+ * hidden. `label` cannot be made a required prop without breaking every
+ * published caller that already omits it on a plain, labeled button, so an
+ * icon-only button with no label instead warns in development (Vue only runs
+ * a prop validator outside a production build) rather than silently shipping
+ * an unnamed control the way it used to. Blade's equivalent throws outright,
+ * because a fresh Blade template has no such published callers to break.
  *
  * `loading` marks the control busy without disabling it, for the same reason
  * an anchor keeps its focusability while disabled: a request that is still in
@@ -35,7 +39,18 @@ const props = defineProps({
   /** Square, icon-only. Requires `label`. */
   icon: { type: Boolean, default: false },
   /** Accessible name for icon-only buttons, or an override for any button. */
-  label: { type: String, default: '' },
+  label: {
+    type: String,
+    default: '',
+    validator(value, props) {
+      if (props.icon && !value) {
+        console.warn(
+          '[WayneUI] <Button icon> with no label renders an icon-only control with no accessible name. Pass a label.',
+        )
+      }
+      return true
+    },
+  },
   as: { type: String, default: 'button' },
   href: { type: String, default: '' },
   type: { type: String, default: 'button' },

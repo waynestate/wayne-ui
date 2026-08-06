@@ -14,7 +14,7 @@
   "registryDependencies": [
     "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
   ],
-  "docs": "A one-file forward to OfficialHeader in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsuheader, the real masthead, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the masthead itself belongs to @waynestate/wsuheader, not to this item. See apps/docs/contributing.md, \"The official components\".",
+  "docs": "A one-file forward to OfficialHeader in @waynestate/wayne-ui-vue, which is itself a thin wrapper around @waynestate/wsuheader, the real masthead, built and maintained outside WayneUI and outside this registry. Nothing here vendors a copy of it; a defect in the masthead itself belongs to @waynestate/wsuheader, not to this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components. There is no dedicated page for this one on the documentation site yet; its props and slots are documented in @waynestate/wayne-ui-vue's own source, published at src/components/OfficialHeader.vue.",
   "files": [
     {
       "path": "src/wsu/generated/WsuOfficialHeader.vue",

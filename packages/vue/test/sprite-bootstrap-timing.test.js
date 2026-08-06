@@ -156,4 +156,41 @@ describe('the module bootstrap that runs at import time', () => {
     expect(fetchSpy).toHaveBeenCalledWith('/real/icons.svg')
     expect(fetchSpy).toHaveBeenCalledTimes(1)
   })
+
+  /**
+   * The deferral above is a wait, not a guarantee: it only ever gave a
+   * plugin's correction a single scheduler turn's head start. A code-split
+   * Inertia page component resolves through a real dynamic import(), a
+   * network fetch for the chunk, not a handful of microtasks, and that fetch
+   * reliably outlasts a same-tick setTimeout(0). Measured against a real
+   * production build (npm run build, served, not the dev server), the guess
+   * fired and 404d on every single load, because data-wsu-sprite was still
+   * unset when the timer ran: resolvePageComponent()'s import() had not
+   * settled yet, so createInertiaApp()'s setup() had not run, so
+   * app.use(WayneUI, { sprite }) had not either.
+   *
+   * @waynestate/wayne-ui-vue's own production build (never vitest, see
+   * packages/vue/vite.config.js's `define`) replaces __WSU_VUE_BUNDLE__ with
+   * `true`, which this test stands in for directly: no scheduler turn, however
+   * many, makes this module fetch on its own guess once that flag is set,
+   * because the only fetch that consumer path is ever going to get is the
+   * one packages/vue/src/plugin.js's install() issues itself, with the real
+   * URL, synchronously, the moment it is known.
+   */
+  it('never fetches on its own guess when bundled for Vue, no matter how long the correction takes', async () => {
+    vi.stubGlobal('__WSU_VUE_BUNDLE__', true)
+    const fetchSpy = vi.fn(() =>
+      Promise.resolve({ ok: true, text: () => Promise.resolve('<svg></svg>') }),
+    )
+    vi.stubGlobal('fetch', fetchSpy)
+
+    await import('@waynestate/wayne-ui-css/theme')
+
+    // Every timer this module could have scheduled, run out, with
+    // data-wsu-sprite still unset: the code-split page component chunk that
+    // would eventually set it has not "arrived" in this test at all.
+    await vi.runAllTimersAsync()
+
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
 })

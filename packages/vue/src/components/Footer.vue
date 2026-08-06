@@ -12,10 +12,22 @@
  * the help desk and a copyright line. WayneUI 1.x shipped only the header half
  * of that idea and left the footer as a Warrior Strong image plus a credit link
  * to itself.
+ *
+ * The mark defaults to on, matching the Blade component's own default, so the
+ * documented usage (no `mark` prop at all) renders the same standard lockup
+ * every other path shows rather than nothing. `.wsu-footer__mark` already
+ * carries the themed background image (two SVG files, light and dark, in
+ * chrome.css) for that default case, the same element apps/examples/static-html
+ * gives `role="img" aria-label` for, so this does the same rather than
+ * inventing a second mechanism. A string instead supplies a caller's own unit
+ * lockup, which needs a real `<img>` and its own `alt`, since there is no fixed
+ * pair of theme-aware files to key a background image off for an arbitrary URL.
  */
-defineProps({
-  /** Warrior Strong or a unit lockup. */
-  mark: { type: String, default: '' },
+import { computed } from 'vue'
+
+const props = defineProps({
+  /** `true` (default) shows the Warrior Strong mark. `false` hides it. A URL overrides it with a unit lockup. */
+  mark: { type: [Boolean, String], default: true },
   markAlt: { type: String, default: 'Warrior Strong' },
   /** `[{ label, href }]`. */
   links: { type: Array, default: () => [] },
@@ -24,14 +36,20 @@ defineProps({
 })
 
 const year = new Date().getFullYear()
+const isCustomMark = computed(() => typeof props.mark === 'string' && props.mark.length > 0)
 </script>
 
 <template>
   <footer class="wsu-footer">
     <div class="wsu-footer__inner">
-      <div v-if="mark || $slots.mark" class="wsu-footer__mark">
+      <div
+        v-if="mark !== false || $slots.mark"
+        class="wsu-footer__mark"
+        :role="isCustomMark ? undefined : 'img'"
+        :aria-label="isCustomMark ? undefined : markAlt"
+      >
         <slot name="mark">
-          <img :src="mark" :alt="markAlt" />
+          <img v-if="isCustomMark" :src="mark" :alt="markAlt" />
         </slot>
       </div>
 

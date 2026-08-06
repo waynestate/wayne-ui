@@ -251,7 +251,10 @@ const CURATED_NAMES = new Set([
  *
  * toast needs a note for a different reason: the gallery sample pairs it with
  * the Toasts queue and pushToast(), and a forward of Toast alone, with nothing
- * said, would read as a working toast on its own.
+ * said, would read as a working toast on its own. There is no `wsu-toasts`
+ * registry item, because there is no `toasts` gallery entry to generate one
+ * from, so the note points at importing `Toasts` directly rather than at an
+ * item that would 404.
  */
 const DOCS_OVERRIDES = {
   'official-header':
@@ -259,21 +262,82 @@ const DOCS_OVERRIDES = {
     'a thin wrapper around @waynestate/wsuheader, the real masthead, built and ' +
     'maintained outside WayneUI and outside this registry. Nothing here vendors a copy ' +
     'of it; a defect in the masthead itself belongs to @waynestate/wsuheader, not to ' +
-    'this item. See apps/docs/contributing.md, "The official components".',
+    'this item. See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components.',
   'official-footer':
     'A one-file forward to OfficialFooter in @waynestate/wayne-ui-vue, which is itself ' +
     'a thin wrapper around @waynestate/wsufooter, the real footer, built and maintained ' +
     'outside WayneUI and outside this registry. Nothing here vendors a copy of it; a ' +
-    'defect in the footer itself belongs to @waynestate/wsufooter, not to this item.',
+    'defect in the footer itself belongs to @waynestate/wsufooter, not to this item. ' +
+    'See https://wayneui.apps.wayne.edu/docs/contributing/#the-official-components.',
   toast:
     'A one-file forward to Toast in @waynestate/wayne-ui-vue. A toast is raised with ' +
     "pushToast() from that package and displayed by mounting <Toasts /> once; this " +
     'item forwards the single Toast component the queue renders, not the queue itself. ' +
-    'Install wsu-toasts too, or add <Toasts /> by hand, for a working queue.',
+    'There is no wsu-toasts registry item to install for that queue: import Toasts from ' +
+    '@waynestate/wayne-ui-vue yourself and mount it once, anywhere on the page, for a ' +
+    'working queue.',
 }
+
+/**
+ * Some components carry no interactive script of their own by design: they
+ * render `data-wsu-*` attributes and rely on the shared runtime in
+ * `@waynestate/wayne-ui-css/theme`, wired up by calling `useChromeRuntime()`
+ * once on the page. `AppShell` does that call automatically; a generated
+ * item installed on a page with no `AppShell` does not get it for free, and
+ * until it does, the component renders once and then never changes again
+ * (a countdown frozen at zero, a rotation that never advances, a copy button
+ * that never flips to "copied").
+ *
+ * Rather than list the affected slugs by hand, and rather than let that list
+ * fall behind the components it describes, this reads each generated
+ * component's own source in @waynestate/wayne-ui-vue and asks it directly:
+ * a component that calls `useChromeRuntime()` in its own doc comment already
+ * says so once, for the person reading the source. A component added later
+ * with the same dependency picks up the same note here with no one having to
+ * remember to add it.
+ */
+const VUE_COMPONENTS_DIR = join(REPO, 'packages', 'vue', 'src', 'components')
+
+function needsChromeRuntime(name) {
+  const path = join(VUE_COMPONENTS_DIR, `${name}.vue`)
+  if (!existsSync(path)) return false
+  return readFileSync(path, 'utf8').includes('useChromeRuntime')
+}
+
+const CHROME_RUNTIME_NOTE =
+  ' This component has no script of its own: its behavior comes from ' +
+  'useChromeRuntime() in @waynestate/wayne-ui-vue, the same runtime AppShell wires up ' +
+  'automatically. On a page with no AppShell, import useChromeRuntime and call it once ' +
+  'yourself, or this renders once and never changes again.'
 
 const galleryUrl = pathToFileURL(join(REPO, 'apps', 'site', 'src', 'gallery', 'examples.mjs'))
 const { EXAMPLES } = await import(galleryUrl.href)
+
+/**
+ * Component names the documentation site actually has a page for.
+ *
+ * The gallery (50 entries) and the docs site's own component list (42 of
+ * those) are two different lists that happen to overlap almost completely.
+ * The 8 that do not are still real registry items, so their `docs` field
+ * cannot promise a page that is not there.
+ *
+ * Matched by `name` (the PascalCase component name) rather than `slug`:
+ * the two lists' slugs have already drifted apart once for a component both
+ * sides do cover (DataTable is `data-table` in the gallery and `table` in
+ * the docs data), and `name` is the one field a docs entry and a gallery
+ * entry for the same component cannot disagree about without one of them
+ * being about a different component entirely.
+ */
+const docsDataUrl = pathToFileURL(
+  join(REPO, 'apps', 'docs', '.vitepress', 'data', 'components.mjs'),
+)
+const { components: DOCUMENTED_COMPONENTS } = await import(docsDataUrl.href)
+const DOCUMENTED_NAMES = new Set(DOCUMENTED_COMPONENTS.map((component) => component.name))
+
+const NO_DOCS_PAGE_NOTE = (name) =>
+  ` There is no dedicated page for this one on the documentation site yet; its props ` +
+  `and slots are documented in @waynestate/wayne-ui-vue's own source, published at ` +
+  `src/components/${name}.vue.`
 
 const GENERATED_DIR = join(ROOT, 'src', 'wsu', 'generated')
 
@@ -328,6 +392,17 @@ for (const example of EXAMPLES) {
     writeFileSync(filePath, source)
   }
 
+  const baseDocs =
+    DOCS_OVERRIDES[example.slug] ??
+    `A one-file forward to ${example.name} in @waynestate/wayne-ui-vue: every prop, ` +
+      'attribute and slot passed through, nothing duplicated. See ' +
+      'https://wayneui.apps.wayne.edu/docs/guide/vue/.'
+
+  const docs =
+    baseDocs +
+    (needsChromeRuntime(example.name) ? CHROME_RUNTIME_NOTE : '') +
+    (DOCUMENTED_NAMES.has(example.name) ? '' : NO_DOCS_PAGE_NOTE(example.name))
+
   generatedItems.push({
     name: itemName,
     type: 'registry:component',
@@ -336,10 +411,7 @@ for (const example of EXAMPLES) {
     categories: [example.group, 'wayne-state'],
     dependencies: ['@waynestate/wayne-ui-vue'],
     registryDependencies: ['{{REGISTRY}}/wsu-theme.json'],
-    docs:
-      DOCS_OVERRIDES[example.slug] ??
-      `A one-file forward to ${example.name} in @waynestate/wayne-ui-vue: every prop, ` +
-        'attribute and slot passed through, nothing duplicated. See packages/registry/README.md.',
+    docs,
     files: [
       {
         path: `src/wsu/generated/${fileName}`,

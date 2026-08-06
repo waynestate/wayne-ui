@@ -40,7 +40,15 @@
     --}}
     {!! \WSU\WayneUi\Support\OfficialChrome::header() !!}
 @else
-    <div {{ $attributes->class('wsu-masthead') }}>
+    {{--
+        role="region" with a label, not <nav>: a wordmark linking home is not
+        itself a navigation menu, and the search field below already carries
+        its own search landmark nested inside without conflict. Without a
+        landmark here, the wordmark link and utility links sit outside every
+        landmark on the page, unreachable by anyone navigating by region. See
+        Masthead.vue's own comment, which reasons through the same choice.
+    --}}
+    <div {{ $attributes->merge(['class' => 'wsu-masthead', 'role' => 'region', 'aria-label' => 'University']) }}>
         <div class="wsu-masthead__inner">
             <a class="wsu-masthead__wordmark" href="{{ config('wayne-ui.university_url', 'https://wayne.edu/') }}">
                 <img src="{{ $wordmark ?? \WSU\WayneUi\Support\Asset::mark('wsu-wordmark-reverse.svg') }}"
@@ -49,7 +57,7 @@
 
             <div class="wsu-masthead__utility">
                 @foreach (($links ?? []) as $wsuLink)
-                    <a class="wsu-masthead__link" href="{{ $wsuLink['url'] ?? '#' }}">
+                    <a class="wsu-masthead__link" href="{{ $wsuLink['href'] ?? $wsuLink['url'] ?? '#' }}">
                         @isset($wsuLink['icon'])
                             <x-wsu::icon :name="$wsuLink['icon']" />
                         @endisset

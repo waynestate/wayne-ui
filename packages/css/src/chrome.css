@@ -1135,7 +1135,20 @@
 }
 
 @media (min-width: 48rem) {
-  /* The drawer's own [hidden] must not hide the docked sidebar. */
+  /**
+   * The drawer's own [hidden] must not hide the docked sidebar.
+   *
+   * This is a no-JavaScript fallback, not the mechanism the docked sidebar
+   * actually depends on: `theme.js`'s `initDrawers` removes `hidden` from the
+   * sidebar outright as soon as it runs, on every page that loads docked, and
+   * on every crossing into this breakpoint after that. It has to, because
+   * this rule alone loses to a consumer's own `[hidden] { display: none
+   * !important }` (Tailwind's preflight, in every Vite-based Laravel
+   * application) whenever that consumer's stylesheet loads before WayneUI's:
+   * see base.css for why neither specificity nor `!important` here can win
+   * that back. Where nothing else styles `[hidden]`, this rule is what shows
+   * the sidebar with no script at all.
+   */
   .wsu-sidebar[hidden] {
     display: block;
   }
@@ -1394,6 +1407,20 @@
   .wsu-university-footer__top {
     grid-template-columns: minmax(0, 1.4fr) repeat(auto-fit, minmax(9rem, 1fr));
   }
+}
+
+/**
+ * Matches .wsu-masthead__wordmark's own color: inherit. Without it the global
+ * `:where(a) { color: var(--wsu-brand) }` rule wins, because it is a direct
+ * declaration on the element rather than an inherited one, and direct beats
+ * inherited regardless of specificity. That painted the text fallback (no
+ * `mark` image given) brand green on the footer's dark green background, a
+ * 1.32:1 contrast axe caught the first time this fallback was ever exercised
+ * live: nothing had used UniversityFooter without an image mark before.
+ */
+.wsu-university-footer__mark {
+  color: inherit;
+  text-decoration: none;
 }
 
 .wsu-university-footer__mark :is(svg, img) {

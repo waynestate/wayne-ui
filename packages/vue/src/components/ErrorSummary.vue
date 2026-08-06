@@ -22,6 +22,17 @@
  * The links point at field ids, so give each field an explicit `id` matching
  * its `name` when you use this: the generated ids are stable within a render
  * but are not something a caller can predict.
+ *
+ * `data-wsu-error-summary="component"` opts this out of the shared runtime's
+ * own focus handling in `@waynestate/wayne-ui-css/theme`, the same mechanism
+ * `Carousel.vue`'s `data-wsu-carousel="component"` and `Toasts.vue`'s
+ * `data-wsu-toasts="component"` already use. That runtime is what focuses
+ * `.wsu-error-summary` on the three non-Vue paths, where every appearance is
+ * a full page load; here the resubmission case above needs Vue's own
+ * reactivity to detect, so this component keeps managing its own focus
+ * rather than sharing the job. Binding both would focus the element twice on
+ * every arrival, and on a resubmission race the runtime's focus against
+ * `remountKey` tearing the element down and recreating it.
  */
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { normalizeErrors } from '../composables/errors.js'
@@ -103,6 +114,7 @@ watch(() => [props.errors, signature.value], arrive)
     :key="remountKey"
     ref="root"
     class="wsu-error-summary"
+    data-wsu-error-summary="component"
     tabindex="-1"
     :role="!autofocus || repeated ? 'alert' : undefined"
   >

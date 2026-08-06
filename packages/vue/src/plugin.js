@@ -17,6 +17,7 @@
  */
 import * as components from './components/index.js'
 import { DEFAULT_SPRITE, spriteKey } from './composables/sprite.js'
+import { initSprite } from '@waynestate/wayne-ui-css/theme'
 
 export function install(app, options = {}) {
   const { prefix = 'Wsu', sprite = DEFAULT_SPRITE, components: only = null } = options
@@ -25,15 +26,30 @@ export function install(app, options = {}) {
   // once here so no component has to hardcode a guess. See composables/sprite.js.
   app.provide(spriteKey, sprite)
 
-  // Also published on <html>, in the same data-wsu-* vocabulary the rest of
-  // the runtime uses. @waynestate/wayne-ui-css/theme is what fetches and
-  // injects the sprite so a cross-origin <use> (a CDN deployment) can be
-  // rewritten to a same-document reference, and it has no other way to learn
-  // the URL every <Icon> was just given. Left alone if the document already
-  // carries the attribute, a Blade layout sharing the same page might have set
-  // it, so the two configuration paths cannot fight over it.
-  if (typeof document !== 'undefined' && !document.documentElement.hasAttribute('data-wsu-sprite')) {
-    document.documentElement.setAttribute('data-wsu-sprite', sprite)
+  /**
+   * Also published on <html>, in the same data-wsu-* vocabulary the rest of
+   * the runtime uses. @waynestate/wayne-ui-css/theme is what fetches and
+   * injects the sprite so a cross-origin <use> (a CDN deployment) can be
+   * rewritten to a same-document reference, and it has no other way to learn
+   * the URL every <Icon> was just given. Left alone if the document already
+   * carries the attribute, a Blade layout sharing the same page might have set
+   * it, so the two configuration paths cannot fight over it.
+   *
+   * initSprite() is then called here, immediately, rather than left to
+   * @waynestate/wayne-ui-css/theme's own module-load-time bootstrap: that
+   * bootstrap runs while this module's own dependency graph is still being
+   * evaluated, before install() is ever called, so it cannot see this
+   * attribute no matter how it is timed. install() is the first point in the
+   * whole sequence where the real URL is actually known, so this is the only
+   * place that can fetch it without guessing. See theme.js's own comment on
+   * BUNDLED_FOR_VUE for why its build skips the guess entirely rather than
+   * race this call.
+   */
+  if (typeof document !== 'undefined') {
+    if (!document.documentElement.hasAttribute('data-wsu-sprite')) {
+      document.documentElement.setAttribute('data-wsu-sprite', sprite)
+    }
+    initSprite(document)
   }
 
   for (const [name, component] of Object.entries(components)) {

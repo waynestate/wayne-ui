@@ -83,6 +83,18 @@ function onSubmit(event) {
 </script>
 
 <template>
+  <!--
+    <form> stays the first root node so a caller reading .element or .classes()
+    off this component still gets the search landmark, the way it did before
+    this had two roots.
+
+    The inline field's label is a sibling AFTER the form, outside it, matching
+    the static template and the Blade partial: nothing else names the field
+    while collapsed, so the label has to be reachable on its own. The
+    expandable variant nests it inside instead, after the trigger, because the
+    trigger carries the accessible name while collapsed and the label only
+    matters once the field exists.
+  -->
   <form
     class="wsu-app-bar__search"
     :class="{ 'wsu-app-bar__search--expandable': expandable }"
@@ -92,14 +104,15 @@ function onSubmit(event) {
     :data-wsu-search-expand="expandable ? '' : undefined"
     @submit="onSubmit"
   >
-    <!-- The trigger is the control while collapsed, so it carries the name. -->
-    <button v-if="expandable" class="wsu-app-bar__search-trigger" type="button">
-      <span class="wsu-sr-only">{{ label }}</span>
-      <Icon name="search" />
-    </button>
-
-    <label class="wsu-sr-only" :for="fieldId">{{ label }}</label>
-    <Icon v-if="!expandable" name="search" />
+    <template v-if="expandable">
+      <!-- The trigger is the control while collapsed, so it carries the name. -->
+      <button class="wsu-app-bar__search-trigger" type="button">
+        <span class="wsu-sr-only">{{ label }}</span>
+        <Icon name="search" />
+      </button>
+      <label class="wsu-sr-only" :for="fieldId">{{ label }}</label>
+    </template>
+    <Icon v-else name="search" />
 
     <input
       :id="fieldId"
@@ -116,4 +129,6 @@ function onSubmit(event) {
     <span v-if="hintText" :id="hintId" class="wsu-sr-only">{{ hintText }}</span>
     <kbd v-if="showGlyph" class="wsu-app-bar__search-hint" aria-hidden="true">&#8984;K</kbd>
   </form>
+
+  <label v-if="!expandable" class="wsu-sr-only" :for="fieldId">{{ label }}</label>
 </template>

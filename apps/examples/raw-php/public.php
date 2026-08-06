@@ -249,4 +249,58 @@ echo wsu_pagination([
 
 echo "</div>\n";
 
+/*
+| WayneUI's own university identity: the lightweight alternative to the
+| official wayne.edu chrome this page uses above. wsu_masthead() and
+| wsu_university_footer() only ever return the official fragment, there is no
+| "native" variant in this standalone library the way the Blade components
+| have one (variant="native"), so the native markup is written out here by
+| hand, matching that Blade output and Vue's own defaults, only so the markup
+| contract has something to check all three independent implementations
+| against; see qa/parity/contract-coverage-map.md.
+*/
+echo '<h2 style="margin-block:var(--wsu-space-6) var(--wsu-space-4)">WayneUI\'s own university identity</h2>';
+echo '<p class="wsu-prose" style="margin-block-end:var(--wsu-space-4)">An alternative to the official chrome above, for a page that wants the university lockup without the full official header and footer:</p>';
+
+echo '<div class="wsu-masthead" role="region" aria-label="University">'
+    .'<div class="wsu-masthead__inner">'
+    .'<a class="wsu-masthead__wordmark" href="https://wayne.edu/">'
+    .'<img src="assets/wayne-ui/marks/wsu-wordmark-reverse.svg" alt="Wayne State University" width="605" height="65">'
+    .'</a>'
+    .'<div class="wsu-masthead__utility">'
+    .'<a class="wsu-masthead__link" href="https://login.wayne.edu">Login</a>'
+    .'</div>'
+    .'</div>'
+    ."</div>\n";
+
+echo '<footer class="wsu-university-footer">'
+    .'<div class="wsu-university-footer__inner">'
+    .'<div class="wsu-university-footer__top">'
+    .'<div>'
+    .'<a class="wsu-university-footer__mark" href="https://wayne.edu/">'
+    .'<img src="assets/wayne-ui/marks/wsu-wordmark-reverse.svg" alt="Wayne State University" width="605" height="65">'
+    .'</a>'
+    .'<address class="wsu-university-footer__address">5057 Woodward Avenue<br>Detroit, MI 48202</address>'
+    .'</div>'
+    .'<div>'
+    .'<p class="wsu-university-footer__heading" id="uf-about">About</p>'
+    .'<ul class="wsu-university-footer__list" aria-labelledby="uf-about">'
+    .'<li><a href="https://wayne.edu/about/">About Wayne State</a></li>'
+    .'<li><a href="https://academica.aws.wayne.edu/">Academica</a></li>'
+    .'</ul>'
+    .'</div>'
+    .'</div>'
+    .'<div class="wsu-university-footer__bottom">'
+    // Accessibility only, not the full default legal row: the official
+    // footer below already carries "Privacy and University Policies" on
+    // this same page, and a second identical link right before it is
+    // confusing to tab through rather than merely redundant.
+    .'<ul class="wsu-university-footer__legal">'
+    .'<li><a href="https://wayne.edu/accessibility/">Accessibility</a></li>'
+    .'</ul>'
+    .'<p class="wsu-university-footer__copyright">&copy; 2026 Wayne State University</p>'
+    .'</div>'
+    .'</div>'
+    ."</footer>\n";
+
 echo wsu_shell_end();

@@ -88,10 +88,15 @@
         "wsu-countdown__status",
         "wsu-countdown__unit",
         "wsu-countdown__value",
+        "wsu-dialog",
+        "wsu-dialog__footer",
+        "wsu-dialog__header",
         "wsu-divider",
         "wsu-drawer-backdrop",
         "wsu-empty",
         "wsu-env-ribbon",
+        "wsu-error-summary",
+        "wsu-error-summary__list",
         "wsu-field",
         "wsu-field__error",
         "wsu-field__label",
@@ -102,6 +107,7 @@
         "wsu-footer__mark",
         "wsu-footer__meta",
         "wsu-icon",
+        "wsu-icon--lg",
         "wsu-input",
         "wsu-kbd",
         "wsu-loading",
@@ -135,6 +141,7 @@
         "wsu-sidebar__link",
         "wsu-sidebar__list",
         "wsu-sidebar__primary-nav",
+        "wsu-skeleton",
         "wsu-skip-link",
         "wsu-sr-only",
         "wsu-stack",
@@ -161,6 +168,8 @@
         "wsu-timeline__marker",
         "wsu-timeline__time",
         "wsu-timeline__title",
+        "wsu-toast",
+        "wsu-toasts",
         "wsu-window",
         "wsu-window__bar",
         "wsu-window__content",
@@ -187,6 +196,7 @@
         "data-wsu-drawer-backdrop",
         "data-wsu-drawer-close",
         "data-wsu-drawer-toggle",
+        "data-wsu-error-summary",
         "data-wsu-rotate",
         "data-wsu-rotate-active",
         "data-wsu-rotate-interval",
@@ -204,14 +214,37 @@
             "div"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "caption"
+              ]
+            }
+          }
         },
         "wsu-app-bar": {
           "tags": [
             "header"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "external": [
+                "https://wayne.edu/"
+              ],
+              "route": true
+            },
+            "src": {
+              "route": true
+            },
+            "for": {
+              "ref": [
+                "input"
+              ]
+            }
+          }
         },
         "wsu-app-bar__search": {
           "tags": [
@@ -227,7 +260,14 @@
             "hidden",
             "role"
           ],
-          "count": 7
+          "count": 7,
+          "links": {
+            "aria-describedby": {
+              "ref": [
+                "span"
+              ]
+            }
+          }
         },
         "wsu-env-ribbon": {
           "tags": [
@@ -247,7 +287,17 @@
             "hidden",
             "tabindex"
           ],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "route": true
+            },
+            "aria-labelledby": {
+              "ref": [
+                "p"
+              ]
+            }
+          }
         },
         "wsu-breadcrumbs": {
           "tags": [
@@ -256,7 +306,12 @@
           "a11y": [
             "aria-label"
           ],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "route": true
+            }
+          }
         },
         "wsu-page-header": {
           "tags": [
@@ -270,14 +325,31 @@
             "footer"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "external": [
+                "https://tech.wayne.edu/",
+                "https://wayne.edu/",
+                "https://wayne.edu/accessibility/",
+                "https://wayne.edu/policies"
+              ]
+            }
+          }
         },
         "wsu-skip-link": {
           "tags": [
             "a"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "ref": [
+                "main"
+              ]
+            }
+          }
         },
         "wsu-table": {
           "tags": [
@@ -296,7 +368,14 @@
             "div"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "h2"
+              ]
+            }
+          }
         },
         "wsu-alert": {
           "tags": [
@@ -305,7 +384,7 @@
           "a11y": [
             "role"
           ],
-          "count": 2
+          "count": 3
         },
         "wsu-badge": {
           "tags": [
@@ -364,6 +443,102 @@
             "role"
           ],
           "count": 3
+        },
+        "wsu-icon": {
+          "tags": [
+            "svg"
+          ],
+          "a11y": [
+            "aria-hidden",
+            "hidden"
+          ],
+          "count": 35,
+          "links": {
+            "href": {
+              "route": true
+            }
+          }
+        },
+        "wsu-btn": {
+          "tags": [
+            "button"
+          ],
+          "a11y": [],
+          "count": 24
+        },
+        "wsu-select": {
+          "tags": [
+            "select"
+          ],
+          "a11y": [],
+          "count": 1
+        },
+        "wsu-checkbox": {
+          "tags": [
+            "label"
+          ],
+          "a11y": [],
+          "count": 4
+        },
+        "wsu-dialog": {
+          "tags": [
+            "dialog"
+          ],
+          "a11y": [
+            "aria-labelledby"
+          ],
+          "count": 1,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "h2"
+              ]
+            }
+          }
+        },
+        "wsu-toasts": {
+          "tags": [
+            "div"
+          ],
+          "a11y": [
+            "aria-label",
+            "role"
+          ],
+          "count": 1
+        },
+        "wsu-toast": {
+          "tags": [
+            "div"
+          ],
+          "a11y": [
+            "role"
+          ],
+          "count": 1
+        },
+        "wsu-skeleton": {
+          "tags": [
+            "span"
+          ],
+          "a11y": [
+            "aria-hidden"
+          ],
+          "count": 1
+        },
+        "wsu-error-summary": {
+          "tags": [
+            "div"
+          ],
+          "a11y": [
+            "tabindex"
+          ],
+          "count": 1,
+          "links": {
+            "href": {
+              "ref": [
+                "textarea"
+              ]
+            }
+          }
         },
         "wsu-timeline": {
           "tags": [
@@ -560,7 +735,14 @@
             "role",
             "tabindex"
           ],
-          "count": 3
+          "count": 3,
+          "links": {
+            "aria-controls": {
+              "ref": [
+                "div"
+              ]
+            }
+          }
         },
         "wsu-tabs__panel": {
           "tags": [
@@ -572,14 +754,35 @@
             "role",
             "tabindex"
           ],
-          "count": 3
+          "count": 3,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "button"
+              ]
+            }
+          }
         },
         "wsu-field": {
           "tags": [
             "div"
           ],
           "a11y": [],
-          "count": 4
+          "count": 4,
+          "links": {
+            "for": {
+              "ref": [
+                "input",
+                "select",
+                "textarea"
+              ]
+            },
+            "aria-describedby": {
+              "ref": [
+                "p"
+              ]
+            }
+          }
         },
         "wsu-stat": {
           "tags": [
@@ -592,7 +795,9 @@
           "tags": [
             "div"
           ],
-          "a11y": [],
+          "a11y": [
+            "role"
+          ],
           "count": 1
         },
         "wsu-countdown": {
@@ -611,7 +816,14 @@
             "aria-live",
             "role"
           ],
-          "count": 1
+          "count": 1,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "p"
+              ]
+            }
+          }
         },
         "wsu-countdown__pause": {
           "tags": [
@@ -628,7 +840,14 @@
             "div"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "p"
+              ]
+            }
+          }
         },
         "wsu-rotator__item": {
           "tags": [
@@ -734,6 +953,11 @@
         "wsu-loading",
         "wsu-loading--brand",
         "wsu-loading__spinner",
+        "wsu-masthead",
+        "wsu-masthead__inner",
+        "wsu-masthead__link",
+        "wsu-masthead__utility",
+        "wsu-masthead__wordmark",
         "wsu-page-header",
         "wsu-page-header__actions",
         "wsu-page-header__subtitle",
@@ -783,6 +1007,16 @@
         "wsu-timeline__marker",
         "wsu-timeline__time",
         "wsu-timeline__title",
+        "wsu-university-footer",
+        "wsu-university-footer__address",
+        "wsu-university-footer__bottom",
+        "wsu-university-footer__copyright",
+        "wsu-university-footer__heading",
+        "wsu-university-footer__inner",
+        "wsu-university-footer__legal",
+        "wsu-university-footer__list",
+        "wsu-university-footer__mark",
+        "wsu-university-footer__top",
         "wsu-window",
         "wsu-window__bar",
         "wsu-window__content",
@@ -827,14 +1061,41 @@
             "div"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "external": [
+                "https://login.wayne.edu",
+                "https://wayne.edu",
+                "https://wayne.edu/policies",
+                "https://wayne.edu/search",
+                "https://wayne.edu/warriorstrong"
+              ]
+            },
+            "aria-labelledby": {
+              "ref": [
+                "caption",
+                "title"
+              ]
+            },
+            "for": {
+              "ref": [
+                "input"
+              ]
+            }
+          }
         },
         "wsu-app-bar": {
           "tags": [
             "header"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "route": true
+            }
+          }
         },
         "wsu-app-bar__search": {
           "tags": [
@@ -846,7 +1107,40 @@
             "aria-describedby",
             "role"
           ],
-          "count": 3
+          "count": 3,
+          "links": {
+            "for": {
+              "ref": [
+                "input"
+              ]
+            },
+            "aria-describedby": {
+              "ref": [
+                "span"
+              ]
+            }
+          }
+        },
+        "wsu-masthead": {
+          "tags": [
+            "div"
+          ],
+          "a11y": [
+            "aria-label",
+            "role"
+          ],
+          "count": 1,
+          "links": {
+            "href": {
+              "external": [
+                "https://login.wayne.edu",
+                "https://wayne.edu/"
+              ]
+            },
+            "src": {
+              "route": true
+            }
+          }
         },
         "wsu-sidebar": {
           "tags": [
@@ -857,7 +1151,17 @@
             "hidden",
             "tabindex"
           ],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "route": true
+            },
+            "aria-labelledby": {
+              "ref": [
+                "p"
+              ]
+            }
+          }
         },
         "wsu-breadcrumbs": {
           "tags": [
@@ -866,7 +1170,12 @@
           "a11y": [
             "aria-label"
           ],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "route": true
+            }
+          }
         },
         "wsu-page-header": {
           "tags": [
@@ -875,12 +1184,44 @@
           "a11y": [],
           "count": 1
         },
+        "wsu-university-footer": {
+          "tags": [
+            "footer"
+          ],
+          "a11y": [],
+          "count": 1,
+          "links": {
+            "href": {
+              "external": [
+                "https://academica.aws.wayne.edu/",
+                "https://wayne.edu/",
+                "https://wayne.edu/about/",
+                "https://wayne.edu/accessibility/"
+              ]
+            },
+            "src": {
+              "route": true
+            },
+            "aria-labelledby": {
+              "ref": [
+                "p"
+              ]
+            }
+          }
+        },
         "wsu-skip-link": {
           "tags": [
             "a"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "ref": [
+                "main"
+              ]
+            }
+          }
         },
         "wsu-table": {
           "tags": [
@@ -935,6 +1276,35 @@
             "role"
           ],
           "count": 1
+        },
+        "wsu-icon": {
+          "tags": [
+            "svg"
+          ],
+          "a11y": [
+            "aria-hidden",
+            "hidden"
+          ],
+          "count": 25,
+          "links": {
+            "href": {
+              "route": true
+            }
+          }
+        },
+        "wsu-btn": {
+          "tags": [
+            "button"
+          ],
+          "a11y": [],
+          "count": 8
+        },
+        "wsu-checkbox": {
+          "tags": [
+            "label"
+          ],
+          "a11y": [],
+          "count": 3
         },
         "wsu-timeline": {
           "tags": [
@@ -1107,7 +1477,14 @@
             "role",
             "tabindex"
           ],
-          "count": 3
+          "count": 3,
+          "links": {
+            "aria-controls": {
+              "ref": [
+                "div"
+              ]
+            }
+          }
         },
         "wsu-tabs__panel": {
           "tags": [
@@ -1119,7 +1496,14 @@
             "role",
             "tabindex"
           ],
-          "count": 3
+          "count": 3,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "button"
+              ]
+            }
+          }
         },
         "wsu-carousel": {
           "tags": [
@@ -1141,7 +1525,14 @@
             "role",
             "tabindex"
           ],
-          "count": 3
+          "count": 3,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "button"
+              ]
+            }
+          }
         },
         "wsu-carousel__dots": {
           "tags": [
@@ -1163,7 +1554,14 @@
             "role",
             "tabindex"
           ],
-          "count": 3
+          "count": 3,
+          "links": {
+            "aria-controls": {
+              "ref": [
+                "div"
+              ]
+            }
+          }
         },
         "wsu-carousel__prev": {
           "tags": [
@@ -1188,7 +1586,14 @@
             "div"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "for": {
+              "ref": [
+                "input"
+              ]
+            }
+          }
         },
         "wsu-pagination": {
           "tags": [
@@ -1197,7 +1602,12 @@
           "a11y": [
             "aria-label"
           ],
-          "count": 1
+          "count": 1,
+          "links": {
+            "href": {
+              "route": true
+            }
+          }
         },
         "wsu-countdown": {
           "tags": [
@@ -1215,7 +1625,14 @@
             "aria-live",
             "role"
           ],
-          "count": 1
+          "count": 1,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "p"
+              ]
+            }
+          }
         },
         "wsu-countdown__pause": {
           "tags": [
@@ -1232,7 +1649,14 @@
             "div"
           ],
           "a11y": [],
-          "count": 1
+          "count": 1,
+          "links": {
+            "aria-labelledby": {
+              "ref": [
+                "p"
+              ]
+            }
+          }
         },
         "wsu-rotator__item": {
           "tags": [

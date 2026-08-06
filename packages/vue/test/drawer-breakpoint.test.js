@@ -38,13 +38,19 @@ const SHELL = `
   </div>`
 
 const original = globalThis.matchMedia
-let widen
+let fire
+const widen = () => fire(true)
+const narrow = () => fire(false)
 
-function driveableMedia() {
+/**
+ * @param {boolean} initialMatches what the query reports before any crossing,
+ *   i.e. which side of the breakpoint the layout "loads" on for this test.
+ */
+function driveableMedia(initialMatches = false) {
   const listeners = []
   globalThis.matchMedia = (media) => ({
     media,
-    matches: false,
+    matches: initialMatches,
     onchange: null,
     addEventListener: (type, fn) => { if (type === 'change') listeners.push(fn) },
     removeEventListener: () => {},
@@ -53,7 +59,7 @@ function driveableMedia() {
     dispatchEvent: () => false,
   })
   globalThis.window.matchMedia = globalThis.matchMedia
-  return () => listeners.forEach((fn) => fn({ matches: true }))
+  return (matches) => listeners.forEach((fn) => fn({ matches }))
 }
 
 const toggle = () => document.querySelector('[data-wsu-drawer-toggle]')
@@ -64,7 +70,7 @@ const inertNodes = () => [...document.querySelectorAll('[inert]')].map((el) => e
 describe('an open drawer when the layout crosses the breakpoint', () => {
   beforeEach(() => {
     document.body.innerHTML = SHELL
-    widen = driveableMedia()
+    fire = driveableMedia()
     init(document)
   })
 
@@ -83,7 +89,7 @@ describe('an open drawer when the layout crosses the breakpoint', () => {
     expect(inertNodes()).toEqual(expect.arrayContaining(['DIV', 'HEADER', 'MAIN', 'FOOTER']))
   })
 
-  it('releases the page when the sidebar docks', () => {
+  it('releases the page when the sidebar docks, and leaves it visible rather than hidden', () => {
     toggle().click()
     expect(inertNodes().length).toBeGreaterThan(0)
 
@@ -92,7 +98,12 @@ describe('an open drawer when the layout crosses the breakpoint', () => {
     // This is the whole point. Nothing may be left inert, because above the
     // breakpoint there is no control left that could clear it.
     expect(inertNodes()).toEqual([])
-    expect(drawer().hidden).toBe(true)
+    // Docked means visible, not closed: `hidden` must come off rather than
+    // being left on for a stylesheet to override, which is exactly the
+    // attribute a consumer's own `[hidden] { display: none !important }`
+    // reset (Tailwind's preflight, present in every Vite-based Laravel
+    // application) can never lose to. See initDrawers.
+    expect(drawer().hidden).toBe(false)
     expect(backdrop().hidden).toBe(true)
     expect(toggle().getAttribute('aria-expanded')).toBe('false')
   })
@@ -151,7 +162,7 @@ describe('an open drawer when the layout crosses the breakpoint', () => {
     // What a client-side navigation does: the old markup goes, new markup
     // arrives, and the runtime wires the new page up.
     document.body.innerHTML = SHELL
-    widen = driveableMedia()
+    fire = driveableMedia()
     init(document)
 
     expect(document.documentElement.style.overflow).not.toBe('hidden')
@@ -168,12 +179,46 @@ describe('an open drawer when the layout crosses the breakpoint', () => {
     expect(toggle().getAttribute('aria-expanded')).toBe('true')
   })
 
-  it('does nothing when the drawer was already closed', () => {
+  it('docks the sidebar on a crossing where nothing was open, without disturbing anything else', () => {
     // The listener fires on every crossing, including ones where no drawer is
-    // open, and must not touch a page it did not change.
+    // open, and must not touch anything it did not open in the first place.
     widen()
     expect(inertNodes()).toEqual([])
     expect(document.documentElement.style.overflow).not.toBe('hidden')
     expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    // It does still have a job on this crossing: the sidebar loaded `hidden`,
+    // the closed-drawer state, and docking has to clear that whether or not
+    // anyone ever opened the overlay.
+    expect(drawer().hidden).toBe(false)
+  })
+
+  it('closes the sidebar again when the layout narrows back below the breakpoint', () => {
+    widen()
+    expect(drawer().hidden).toBe(false)
+
+    narrow()
+    expect(drawer().hidden).toBe(true)
+  })
+})
+
+describe('the sidebar when the layout already loads docked', () => {
+  beforeEach(() => {
+    document.body.innerHTML = SHELL
+  })
+
+  afterEach(() => {
+    globalThis.matchMedia = original
+    globalThis.window.matchMedia = original
+  })
+
+  it('removes `hidden` immediately, with no resize needed', () => {
+    // The server has no way to know the viewport, so the markup always
+    // starts `hidden`, the closed-drawer state. A page that loads straight
+    // into the docked width must not wait for a crossing event that will
+    // never come to correct that.
+    driveableMedia(true)
+    init(document)
+
+    expect(drawer().hidden).toBe(false)
   })
 })

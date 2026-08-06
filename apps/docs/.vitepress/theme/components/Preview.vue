@@ -1,5 +1,5 @@
 <script setup>
-/* eslint-disable no-useless-escape -- the two `<\/script>` tags below are
+/* eslint-disable no-useless-escape -- the three `<\/script>` tags below are
    inside a template literal that builds a whole HTML document. The backslash
    means nothing to JavaScript, which is why the rule objects, and everything
    to the HTML parser: without it the closing tag ends this script block
@@ -84,6 +84,51 @@ const srcdoc = computed(() => {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${props.title}, live preview</title>
+<script>
+  // Pin this frame's theme before wayne-ui-theme.js's own module script (below,
+  // deferred by "type=module" and so guaranteed to run after this one) reads
+  // resolveTheme(). That function's own rule, correctly, is that an explicit
+  // choice wins over the operating system: this frame's Light/Dark buttons ARE
+  // that explicit choice, and the honest way to tell the runtime is the same
+  // channel it already trusts for one, a stored preference, without touching
+  // the real one.
+  //
+  // A real one is exactly what is at stake: an "about:srcdoc" document shares
+  // localStorage with the page that wrote it, so without this shim, reading OR
+  // writing the "wsu-theme" key here would be reading or writing this
+  // documentation site's own site-wide dark mode preference. Reading it is why
+  // every preview on every page once rendered whatever the reader had last
+  // chosen for the site itself, regardless of which button was pressed here;
+  // writing it is what a preview's own theme toggle (see AppBar) would
+  // otherwise do back to the reader's real preference the moment it was
+  // clicked. This object is a plain in-memory stand-in, seeded with this
+  // frame's own pinned choice, that never reaches the real store in either
+  // direction: resolveTheme() finds an explicit value and never falls through
+  // to the OS, and a runtime write from inside the frame (toggling a preview's
+  // own control) lands here instead of on the reader's site.
+  (function () {
+    var KEY = 'wsu-theme'
+    var store = {}
+    store[KEY] = ${JSON.stringify(theme.value)}
+    var shim = {
+      getItem: function (key) {
+        return Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null
+      },
+      setItem: function (key, value) { store[key] = String(value) },
+      removeItem: function (key) { delete store[key] },
+      clear: function () { store = {} },
+      key: function (index) { return Object.keys(store)[index] || null },
+    }
+    Object.defineProperty(shim, 'length', { get: function () { return Object.keys(store).length } })
+    try {
+      Object.defineProperty(window, 'localStorage', { value: shim, configurable: true })
+    } catch (e) {
+      // A browser that refuses to let a frame shadow its own localStorage
+      // leaves resolveTheme() reading the real one, the pre-fix behavior,
+      // rather than throwing and breaking the preview outright.
+    }
+  })()
+<\/script>
 <link rel="stylesheet" href="${V2}wayne-ui.css">
 <style>
   html { background: var(--wsu-surface); }

@@ -48,7 +48,13 @@ section.
 @import "tailwindcss";
 @plugin "daisyui" { themes: wsu --default, wsu-dark --prefersdark; }
 @import "@waynestate/wayne-ui-css";
+@import "@waynestate/wayne-ui-css/daisy";
 ```
+
+The fourth line is the adapter itself. Without it the build still succeeds,
+with no warning, and every daisyUI color variable is left undefined: `btn-primary`
+resolves to a transparent background rather than either palette, because the
+`wsu` theme named on the second line is only defined inside this import.
 
 The adapter registers two daisyUI themes, `wsu` and `wsu-dark`, whose colors are
 aliases:
@@ -70,8 +76,8 @@ Two of those lines are not aliases and are worth knowing about:
 - `--color-secondary-content` is ink, never white. daisyUI's "secondary" is the
   second brand color, which for Wayne State is gold, and gold sits at 1.5:1
   against white.
-- `--size-field: 0.3125rem` lands daisyUI's default button on a 44px target
-  rather than its stock 40px, which is what WCAG 2.5.5 asks for.
+- `--size-field: 0.3125rem` lands daisyUI's default button at 50px, past the
+  44px WCAG 2.5.5 AAA target, rather than its stock 40px.
 
 The adapter also overrides daisyUI's focus ring. daisyUI draws it from
 `--color-base-content` at partial opacity, which is weaker than 2.4.13 requires

@@ -56,8 +56,8 @@
             <option value="" disabled @selected(collect($wsuSelected)->filter()->isEmpty())>{{ $placeholder }}</option>
         @endif
 
-        @foreach ($wsuOptions as $wsuValue => $wsuLabel)
-            <option value="{{ $wsuValue }}" @selected(in_array((string) $wsuValue, array_map('strval', array_filter($wsuSelected, 'is_scalar')), true))>{{ $wsuLabel }}</option>
+        @foreach ($wsuOptions as ['value' => $wsuValue, 'label' => $wsuLabel])
+            <option value="{{ $wsuValue }}" @selected(in_array($wsuValue, array_map('strval', array_filter($wsuSelected, 'is_scalar')), true))>{{ $wsuLabel }}</option>
         @endforeach
 
         {{ $slot }}

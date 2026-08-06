@@ -15,6 +15,7 @@
  *   @import "tailwindcss";
  *   @plugin "daisyui" { themes: wsu --default, wsu-dark --prefersdark; }
  *   @import "@waynestate/wayne-ui-css";
+ *   @import "@waynestate/wayne-ui-css/daisy";
  *
  * Requires Tailwind CSS v4 and daisyUI 5. Projects with no build step should
  * use the prebuilt dist/wayne-ui-daisy.css instead, which has this already
@@ -45,7 +46,7 @@
   --color-accent-content: var(--wsu-on-accent);
 
   --color-neutral: var(--wsu-surface-inverse);
-  --color-neutral-content: var(--wsu-on-inverse);
+  --color-neutral-content: var(--wsu-text-on-inverse);
 
   --color-info: var(--wsu-info);
   --color-info-content: var(--wsu-on-info);
@@ -61,7 +62,7 @@
   --radius-box: var(--wsu-radius-box);
 
   /* daisyUI sizes its controls from these. 0.3125rem lands its default button
-     on the 44px AAA target size rather than daisyUI's stock 40px. */
+     at 50px, past the 44px AAA target, rather than daisyUI's stock 40px. */
   --size-selector: 0.28125rem;
   --size-field: 0.3125rem;
 
@@ -97,7 +98,7 @@
   --color-accent: var(--wsu-accent);
   --color-accent-content: var(--wsu-on-accent);
   --color-neutral: var(--wsu-surface-inverse);
-  --color-neutral-content: var(--wsu-on-inverse);
+  --color-neutral-content: var(--wsu-text-on-inverse);
 
   --color-info: var(--wsu-info);
   --color-info-content: var(--wsu-on-info);

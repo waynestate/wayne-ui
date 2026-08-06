@@ -14,7 +14,7 @@
   "registryDependencies": [
     "https://wayneui.apps.wayne.edu/r/wsu-theme.json"
   ],
-  "docs": "A one-file forward to Toast in @waynestate/wayne-ui-vue. A toast is raised with pushToast() from that package and displayed by mounting <Toasts /> once; this item forwards the single Toast component the queue renders, not the queue itself. Install wsu-toasts too, or add <Toasts /> by hand, for a working queue.",
+  "docs": "A one-file forward to Toast in @waynestate/wayne-ui-vue. A toast is raised with pushToast() from that package and displayed by mounting <Toasts /> once; this item forwards the single Toast component the queue renders, not the queue itself. There is no wsu-toasts registry item to install for that queue: import Toasts from @waynestate/wayne-ui-vue yourself and mount it once, anywhere on the page, for a working queue.",
   "files": [
     {
       "path": "src/wsu/generated/WsuToast.vue",

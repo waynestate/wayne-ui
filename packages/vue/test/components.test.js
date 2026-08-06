@@ -5,7 +5,7 @@
  * roles and ARIA state, the keyboard contract, and the fact that every status
  * is carried in text as well as in color.
  */
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { auditComponent, flushTransitions, mountInPage } from './helpers.js'
@@ -55,6 +55,36 @@ describe('Button', () => {
     const button = mount(Button, { props: { icon: true, label: 'Add course' } })
     expect(button.classes()).toContain('wsu-btn--icon')
     expect(button.find('.wsu-sr-only').text()).toBe('Add course')
+  })
+
+  /**
+   * `label` cannot be made a required prop without a breaking change for
+   * every already-published caller that omits it on a plain, labeled button
+   * (label is also the override for those). An icon-only button with no
+   * label instead renders unnamed, same as before, but now warns in
+   * development, which Vue only ever runs the prop validator during. Blade's
+   * equivalent throws outright, a hard failure a fresh template has no
+   * published callers to break.
+   */
+  it('warns in development about an icon-only button with no label, but still renders it', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const button = mount(Button, { props: { icon: true } })
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('<Button icon> with no label'))
+    expect(button.find('.wsu-sr-only').text()).toBe('')
+
+    warn.mockRestore()
+  })
+
+  it('does not warn when an icon-only button has a label', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    mount(Button, { props: { icon: true, label: 'Settings' } })
+
+    expect(warn).not.toHaveBeenCalled()
+
+    warn.mockRestore()
   })
 
   it('disables an anchor with aria-disabled and no href, keeping it focusable', () => {
@@ -229,6 +259,32 @@ describe('Card', () => {
     expect(card.find('h3').classes()).toContain('wsu-card__title')
     expect(card.find('.wsu-card__footer').exists()).toBe(false)
   })
+
+  /**
+   * The card wrapper itself never carries aria-labelledby: a plain div has no
+   * implicit role, and confirmed against a real accessibility tree, ARIA
+   * ignores a labeling attribute on one entirely (no region, no name). The
+   * title instead carries a stable id, so a real landmark inside the card (a
+   * form, most often, the way apps/examples/static-html does it) can point at
+   * it with its own aria-labelledby.
+   */
+  it('gives the title an id rather than labeling the card wrapper', () => {
+    const card = mount(Card, { props: { title: 'Request an override' } })
+
+    expect(card.attributes('aria-labelledby')).toBeUndefined()
+    const title = card.find('.wsu-card__title')
+    expect(title.attributes('id')).toBeTruthy()
+  })
+
+  it('lets a caller override the generated title id', () => {
+    const card = mount(Card, { props: { title: 'Request an override', titleId: 'override-title' } })
+    expect(card.find('.wsu-card__title').attributes('id')).toBe('override-title')
+  })
+
+  it('gives no id to a title-less card', () => {
+    const card = mount(Card, {})
+    expect(card.find('.wsu-card__title').exists()).toBe(false)
+  })
 })
 
 describe('Stat / EmptyState / Skeleton', () => {
@@ -243,6 +299,21 @@ describe('Stat / EmptyState / Skeleton', () => {
     expect(empty.classes()).toContain('wsu-empty')
     expect(empty.text()).toContain('No saved plans yet.')
     expect(empty.find('svg').attributes('aria-hidden')).toBe('true')
+  })
+
+  /**
+   * role="status" used to default on for Blade only, so a filter or search
+   * that empties a list on the Vue path announced nothing at all. `live`
+   * now defaults to true here too, matching Blade's own default.
+   */
+  it('announces itself by default, matching Blade', () => {
+    const empty = mount(EmptyState, { props: { message: 'No results.' } })
+    expect(empty.attributes('role')).toBe('status')
+  })
+
+  it('stays silent when told the empty state was already there at first paint', () => {
+    const empty = mount(EmptyState, { props: { message: 'Nothing yet.', live: false } })
+    expect(empty.attributes('role')).toBeUndefined()
   })
 
   it('announces loading once and hides the placeholder shape', () => {

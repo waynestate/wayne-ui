@@ -141,7 +141,7 @@ export const components = [
     ],
     a11y: [
       'aria-current="page" on the current item, never a class (1.4.1, 4.1.2).',
-      'The menu button and theme toggle are icon-only and each carries a .wsu-sr-only name.',
+      'The menu button and the search toggle are icon-only and each carries a .wsu-sr-only name. The theme toggle is named by aria-label instead, since its text changes with the theme and wayne-ui-css/theme keeps one attribute in sync rather than swapping a text node; verified live that this is also what a screen reader gets on every path, including Blade, whose markup additionally carries a .wsu-sr-only span that the shared runtime\'s aria-label supersedes the moment it runs, since aria-label always wins the accessible name over element content (4.1.2).',
       'nav is labeled "Primary" so a screen reader\'s landmark list distinguishes it from the sidebar.',
     ],
     preview: `<header class="wsu-app-bar wsu-app-bar--compact">
@@ -160,6 +160,10 @@ export const components = [
       <a class="wsu-app-bar__item" href="#">Catalog</a>
     </nav>
     <div class="wsu-app-bar__end">
+      <button class="wsu-btn wsu-btn--icon wsu-app-bar__toggle" type="button" data-wsu-theme-toggle>
+        <svg class="wsu-icon" aria-hidden="true" data-wsu-theme-icon="light"><use href="/assets/wayne-ui/icons.svg#wsu-moon"/></svg>
+        <svg class="wsu-icon" aria-hidden="true" data-wsu-theme-icon="dark" hidden><use href="/assets/wayne-ui/icons.svg#wsu-sun"/></svg>
+      </button>
       <span class="wsu-app-bar__user">
         <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-user"/></svg>
         <span>ee6515</span>
@@ -432,7 +436,8 @@ Breadcrumbs::pushAsHeading('Select courses');
       'On the Blade path the heading defaults to whatever the breadcrumb trail already implies, so pushing Breadcrumbs::pushAsHeading(\'Select courses\') sets the last crumb and the h1 together and they cannot say different things.',
     ],
     a11y: [
-      'One h1, matching the page title (2.4.6).',
+      'One h1 per page, always (2.4.6).',
+      'The page title matching the h1 text is a page-authoring practice this component cannot enforce on its own, since <title> lives in the document head rather than in PageHeader: the Blade, raw-PHP and Vue examples all keep the two in sync, but the static-html example\'s own fixed <title> currently does not include the h1 text, confirmed live by reading document.title.',
       'Actions come after the heading in the DOM, in the order they are read.',
     ],
     preview: `<div class="wsu-page-header">
@@ -581,11 +586,11 @@ Breadcrumbs::pushAsHeading('Select courses');
     summary: 'The compact footer used by the internal template.',
     notes: [
       'Accessibility and privacy are in the default link list because the university is obliged to publish them. An application that quietly drops them is a compliance problem rather than a design choice.',
-      'The Warrior Strong mark is a masked element with role="img" and a name on it, so it takes the theme color rather than shipping two images.',
+      'The default Warrior Strong mark is an empty div carrying its own role="img" and aria-label, styled with a themed background image (a light and a dark SVG, swapped on the theme attribute) rather than an <img>, because a mask resolves by luminance and washes out a mark filled in a fixed brand color. A caller-supplied unit lockup is a real <img> with alt text instead, since there is no fixed light/dark pair to swap for an arbitrary URL.',
       'Public applications get the official university footer instead. That one is @waynestate/wsufooter, and WayneUI does not fork or restyle its identity. The one exception: its own stylesheet never sets a color on its bare copyright text, so in dark theme that text falls through to the surrounding page and fails contrast. The adapter pins it to the same green the footer already uses for its links, and nothing else about the footer changes.',
     ],
     a11y: [
-      'The mark carries role="img" and an accessible name (1.1.1).',
+      'The mark is always a named image: role="img" plus aria-label for the default themed lockup, or a real alt on an <img> when a path or caller supplies a custom image URL instead (1.1.1).',
       'contentinfo landmark from the footer element.',
     ],
     preview: `<footer class="wsu-footer">
@@ -628,7 +633,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       blade: [['links', "config('wayne-ui.footer.links')", 'Array of label and url.'], ['copyright', 'current year', 'Overrides the generated line.']],
       vue: [
         ['links', 'Array, []', '[{ label, href }].'],
-        ['mark / markAlt', "String, ''", 'Warrior Strong or a unit lockup.'],
+        ['mark / markAlt', "Boolean|String, true", 'true shows the Warrior Strong mark, false hides it, a URL overrides it with a unit lockup.'],
         ['meta', "String, ''", 'Falls back to a copyright line for the current year.'],
       ],
     },
@@ -691,12 +696,12 @@ Breadcrumbs::pushAsHeading('Select courses');
     notes: [
       'A control that navigates must be an a, and a control that acts must be a button. Styling one to look like the other is fine. Using one where the other belongs breaks middle-click, open-in-new-tab, the screen reader\'s list of links and the difference between Enter and Space. 1.x shipped <a class="btn" href="#" onclick=…> throughout.',
       'type="button" is the default. An unqualified button inside a form is a submit button, and every Cancel that silently submits the form it was meant to abandon is that defect.',
-      'An icon-only button without a label throws rather than rendering an unnamed control. Blade raises InvalidArgumentException at render time.',
+      'An icon-only button without a label is meant to carry a .wsu-sr-only name instead of rendering unnamed. Blade raises InvalidArgumentException at render time, a hard failure a fresh template has no published callers to break. Vue cannot make label required without breaking every already-published caller that omits it on a plain, labeled button, so it instead warns in development when icon is set with no label; unlike Blade, an unnamed control still renders if the warning goes unread.',
       'Buttons take a 1px press on :active, at --wsu-duration-fast.',
     ],
     a11y: [
       'Minimum 44px target from --wsu-size-tap-min (2.5.5).',
-      'Icon-only buttons carry a .wsu-sr-only name (4.1.2).',
+      'Icon-only buttons are meant to carry a .wsu-sr-only name (4.1.2); Blade enforces this at render time, Vue only warns about it in development.',
       'A disabled link is not a thing in HTML, so the href is dropped and aria-disabled is set instead.',
     ],
     preview: `<div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
@@ -775,6 +780,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     name: 'Badge',
     title: 'Badge',
     group: 'content',
+    contract: 'wsu-badge',
     summary: 'A small status pill. The text is not optional.',
     notes: [
       'A badge is usually the only thing in its table cell, and its color is usually the only thing separating Open from Closed. A badge with no label is a colored dot, which is information carried by color alone.',
@@ -877,12 +883,16 @@ Breadcrumbs::pushAsHeading('Select courses');
     name: 'Card',
     title: 'Card',
     group: 'content',
+    contract: 'wsu-card',
     summary: 'A bounded region of content, with an optional real heading and a footer.',
     notes: [
       'The title renders as a heading element rather than a styled paragraph, so the card contributes to the document outline and a screen reader user can move between cards with heading navigation.',
       'level exists because a card\'s correct heading level depends on where the page puts it. Guessing h2 every time produces outlines that skip levels.',
     ],
-    a11y: ['A real heading, not a styled p (1.3.1).', 'aria-labelledby points the card region at its own title.'],
+    a11y: [
+      'A real heading, not a styled p (1.3.1).',
+      'The card itself carries no aria-labelledby: a plain div has no implicit role, and ARIA ignores a labelling attribute on one, so it would name nothing (confirmed against a real accessibility tree). The heading carries a stable id instead, for a real landmark inside the card (a form, most often) to point at with its own aria-labelledby.',
+    ],
     preview: `<div class="wsu-card" style="max-inline-size:28rem">
   <h2 class="wsu-card__title" id="c-title">Request an override</h2>
   <p class="wsu-prose">Ask the department to let you into a closed section.</p>
@@ -892,15 +902,20 @@ Breadcrumbs::pushAsHeading('Select courses');
   </div>
 </div>`,
     code: {
-      html: `<div class="wsu-card" aria-labelledby="override-title">
-  <h2 class="wsu-card__title" id="override-title">Request an override</h2>
+      html: `<div class="wsu-card">
+  <!-- A real landmark inside the card, here a form, names itself after the
+       heading. aria-labelledby on the card's own outer div would do nothing:
+       a plain div has no implicit role for ARIA to attach a name to. -->
+  <form aria-labelledby="override-title">
+    <h2 class="wsu-card__title" id="override-title">Request an override</h2>
 
-  <p>Ask the department to let you into a closed section.</p>
+    <p>Ask the department to let you into a closed section.</p>
 
-  <div class="wsu-card__footer">
-    <button class="wsu-btn wsu-btn--primary" type="submit">Submit request</button>
-    <button class="wsu-btn wsu-btn--ghost" type="button">Cancel</button>
-  </div>
+    <div class="wsu-card__footer">
+      <button class="wsu-btn wsu-btn--primary" type="submit">Submit request</button>
+      <button class="wsu-btn wsu-btn--ghost" type="button">Cancel</button>
+    </div>
+  </form>
 </div>`,
       blade: `<x-wsu::card title="Request an override" :level="2">
     <p>Ask the department to let you into a closed section.</p>
@@ -921,7 +936,11 @@ Breadcrumbs::pushAsHeading('Select courses');
     },
     props: {
       blade: [['title', 'null', 'Rendered as a heading.'], ['level', '2', 'Heading level, 1 through 6.'], ['titleId', 'slug of the title', 'Used by aria-labelledby.']],
-      vue: [['title', "String, ''", 'Or use the title slot.'], ['titleLevel', 'Number, 2', 'Validated to 1 through 6.']],
+      vue: [
+        ['title', "String, ''", 'Or use the title slot.'],
+        ['titleLevel', 'Number, 2', 'Validated to 1 through 6.'],
+        ['titleId', 'generated', 'Overrides the generated heading id a landmark inside the card can point at.'],
+      ],
     },
   },
 
@@ -930,6 +949,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     name: 'Stat',
     title: 'Stat',
     group: 'content',
+    contract: 'wsu-stat',
     summary: 'A single figure with its label.',
     notes: [
       'Label first in the DOM, value second, so a screen reader reads "Credits enrolled, 12" rather than "12" followed by a guess. The visual order is the same. The CSS does not reverse them, because a reading order that disagrees with the visual order is a 1.3.2 failure.',
@@ -1130,6 +1150,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     name: 'Tabs',
     title: 'Tabs',
     group: 'content',
+    contract: 'wsu-tabs',
     summary: 'A tablist with roving tabindex, arrow-key movement and a focusable panel.',
     notes: [
       'The panel carries tabindex="0" so a keyboard user can reach content that has no focusable child of its own. Without it the panel is unreachable and unscrollable by keyboard.',
@@ -2098,8 +2119,7 @@ Breadcrumbs::pushAsHeading('Select courses');
     code: {
       html: `<div class="wsu-divider" role="separator">Saved plans</div>
 
-<!-- No label: draws the same rule an <hr> would -->
-<div class="wsu-divider" role="separator"></div>`,
+<div class="wsu-divider wsu-divider--vertical" role="separator" aria-orientation="vertical">Saved plans</div>`,
       blade: `<x-wsu::divider>Saved plans</x-wsu::divider>
 
 <x-wsu::divider vertical>Saved plans</x-wsu::divider>`,
@@ -2381,7 +2401,11 @@ Breadcrumbs::pushAsHeading('Select courses');
     },
     props: {
       blade: [['icon', 'null', 'Rendered at display size.'], ['message', 'null', 'Or use the default slot.'], ['live', 'true', 'role="status". Turn off for a state that is present on first paint.']],
-      vue: [['icon', "String, ''", 'Rendered at display size.'], ['message', "String, ''", 'Or use the default slot.']],
+      vue: [
+        ['icon', "String, ''", 'Rendered at display size.'],
+        ['message', "String, ''", 'Or use the default slot.'],
+        ['live', 'Boolean, true', 'role="status". Set false for a state that is present on first paint.'],
+      ],
     },
   },
 
@@ -2468,17 +2492,19 @@ Breadcrumbs::pushAsHeading('Select courses');
       'Timers pause on hover and focus (2.2.1).',
       'Dismiss is a real button with a name (4.1.2).',
     ],
-    preview: `<div class="wsu-toast wsu-alert--success" role="status" style="position:static;max-inline-size:26rem">
-  <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-circle-check"/></svg>
-  <div class="wsu-alert__body">
-    <span class="wsu-sr-only">Success:</span>
-    <p class="wsu-alert__title">Course added</p>
-    CSC 2110 is on your schedule.
+    preview: `<div class="wsu-toasts" role="region" aria-label="Notifications" style="position:static;max-inline-size:26rem">
+  <div class="wsu-toast wsu-alert--success" role="status">
+    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-circle-check"/></svg>
+    <div class="wsu-alert__body">
+      <span class="wsu-sr-only">Success:</span>
+      <p class="wsu-alert__title">Course added</p>
+      CSC 2110 is on your schedule.
+    </div>
+    <button class="wsu-btn wsu-btn--icon wsu-btn--ghost wsu-btn--sm" type="button">
+      <span class="wsu-sr-only">Dismiss notification</span>
+      <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-x"/></svg>
+    </button>
   </div>
-  <button class="wsu-btn wsu-btn--icon wsu-btn--ghost wsu-btn--sm" type="button">
-    <span class="wsu-sr-only">Dismiss notification</span>
-    <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-x"/></svg>
-  </button>
 </div>`,
     code: {
       html: `<div class="wsu-toasts" role="region" aria-label="Notifications">

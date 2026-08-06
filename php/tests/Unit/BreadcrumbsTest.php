@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Route;
 use WSU\WayneUi\Breadcrumbs;
 use WSU\WayneUi\Crumb;
 use WSU\WayneUi\Facades\Breadcrumbs as BreadcrumbsFacade;
@@ -73,9 +74,85 @@ it('exposes the trail as arrays for Inertia', function () {
     $this->breadcrumbs->push('Home', '/', 'home')->push('Registration', '/registration');
 
     expect($this->breadcrumbs->toArray())->toBe([
-        ['label' => 'Home', 'url' => '/', 'icon' => 'home', 'current' => false],
-        ['label' => 'Registration', 'url' => '/registration', 'icon' => null, 'current' => true],
+        ['label' => 'Home', 'url' => '/', 'icon' => 'home', 'current' => false, 'route' => null, 'href' => '/'],
+        ['label' => 'Registration', 'url' => '/registration', 'icon' => null, 'current' => true, 'route' => null, 'href' => '/registration'],
     ]);
+});
+
+/* ---------------------------------------- 2.x DEFECT: url vs href parity */
+
+it('resolves a real href for a url crumb and a route crumb, not the route name', function () {
+    // Breadcrumbs.vue renders `item.href`; Crumb::toArray() used to carry
+    // only `url`, exactly the defect bd739e2 fixed for the primary nav and
+    // the sidebar (php/src/Http/Middleware/HandleWayneUi.php::resolveHref()).
+    // This is the same mismatch, one file over.
+    //
+    // Dispatched through a real request, like HandleWayneUiTest's matching
+    // nav test: a route's name is not in Laravel's own lookup table until
+    // something matches against the collection, so resolving it any earlier
+    // is not a fair test.
+    Route::get('/advising', function () {
+        app(Breadcrumbs::class)
+            ->push('Home', '/')
+            ->add(Crumb::make('Advising', route: 'advising.show'));
+
+        return response()->json(app(Breadcrumbs::class)->toArray());
+    })->name('advising.show');
+
+    $response = $this->getJson('/advising');
+
+    $response->assertJsonPath('0.href', '/')
+        ->assertJsonPath('1.route', 'advising.show')
+        ->assertJsonPath('1.href', 'http://localhost/advising');
+
+    expect($response->json('1.href'))->not->toBe('advising.show');
+});
+
+it('resolves an unregistered route to a null href rather than the bare name', function () {
+    $crumb = Crumb::make('Nowhere', route: 'nowhere.at.all');
+
+    expect($crumb->href())->toBeNull();
+});
+
+it('renders a real href for a route crumb through the Blade view too, not just the Inertia payload', function () {
+    // breadcrumbs.blade.php used to read $crumb->url directly. A route-only
+    // crumb has no url, so it would render as plain text on the Blade path
+    // while resolving to a real link through the Inertia payload: the same
+    // four-paths-disagree shape as the nav defect, just for this file.
+    Route::get('/advising-blade', function () {
+        app(Breadcrumbs::class)
+            ->push('Home', '/')
+            ->add(Crumb::make('Advising', route: 'advising-blade.show'))
+            ->pushAsHeading('Select courses');
+
+        return (string) app(Breadcrumbs::class)->render();
+    })->name('advising-blade.show');
+
+    $html = $this->getJson('/advising-blade')->getContent();
+
+    expect($html)
+        ->toContain('class="wsu-breadcrumbs__link" href="http://localhost/advising-blade"')
+        ->not->toContain('href="advising-blade.show"');
+});
+
+it('gives the current page no href even when it carries a url', function () {
+    // A link to here is a link that does nothing; the last crumb is text,
+    // marked with aria-current, never an <a>. Confirmed again at the
+    // Crumb level, in addition to the render-level assertion below.
+    $this->breadcrumbs->push('Home', '/')->push('Select courses', '/courses');
+
+    $crumbs = $this->breadcrumbs->all();
+
+    expect($crumbs[0]->href())->toBe('/')
+        ->and($crumbs[0]->current)->toBeFalse()
+        ->and($crumbs[1]->href())->toBe('/courses')
+        ->and($crumbs[1]->current)->toBeTrue();
+
+    $html = (string) $this->breadcrumbs->render();
+
+    expect($html)->toContain('href="/"')
+        ->and($html)->not->toContain('href="/courses"')
+        ->and($html)->toContain('aria-current="page"');
 });
 
 /* ----------------------------------------------------- 1.x DEFECT: title */
@@ -239,7 +316,8 @@ it('clears everything', function () {
 it('builds crumbs from objects, arrays and bare strings', function () {
     expect(Crumb::from('Home')->label)->toBe('Home')
         ->and(Crumb::from(['label' => 'Home', 'url' => '/'])->url)->toBe('/')
-        ->and(Crumb::from(['name' => 'Home'])->label)->toBe('Home');
+        ->and(Crumb::from(['name' => 'Home'])->label)->toBe('Home')
+        ->and(Crumb::from(['label' => 'Advising', 'route' => 'advising.show'])->route)->toBe('advising.show');
 
     $crumb = new Crumb('Home', '/');
 

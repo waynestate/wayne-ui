@@ -132,6 +132,23 @@ describe('AppBar', () => {
     expect(toggle.attributes('aria-pressed')).toMatch(/true|false/)
   })
 
+  /**
+   * The theme toggle is named by aria-label, not by a .wsu-sr-only span like
+   * the menu button and the search toggle. This was documented as a
+   * .wsu-sr-only name on every icon-only control in the bar, which does not
+   * hold for this one control on any path: even Blade's markup, which does
+   * carry a .wsu-sr-only span here, has it superseded by aria-label the
+   * moment wayne-ui-css/theme runs, confirmed against a real accessibility
+   * tree. Locking in the mechanism this component actually uses, so the
+   * corrected claim in components.mjs cannot silently drift again.
+   */
+  it('names the theme toggle by aria-label rather than a .wsu-sr-only span', () => {
+    const bar = mountInPage(AppBar, { props })
+    const toggle = bar.find('[data-wsu-theme-toggle]')
+
+    expect(toggle.find('.wsu-sr-only').exists()).toBe(false)
+  })
+
   it('rests search as an expanding field beneath a masthead', () => {
     const bar = mountInPage(AppBar, {
       props: {
@@ -197,7 +214,10 @@ describe('AppSearch', () => {
       props: { expandable: true, hotkey: true, label: 'Search the course catalog' },
     })
 
-    expect(search.classes()).toContain('wsu-app-bar__search--expandable')
+    // AppSearch has two root siblings now (the field, and its label outside
+    // the form for the inline variant), so .classes() on the wrapper itself
+    // would read the mount point rather than the form.
+    expect(search.find('form').classes()).toContain('wsu-app-bar__search--expandable')
     // The trigger is the control while collapsed, so it carries the name too.
     expect(search.find('.wsu-app-bar__search-trigger').text()).toBe('Search the course catalog')
     // No glyph hint: there is nowhere to put it while the field is an icon.
@@ -325,6 +345,63 @@ describe('SidebarNav', () => {
     expect(nav.find('.wsu-sidebar__sublist').exists()).toBe(true)
   })
 
+  it('renders the href a real link needs', () => {
+    const nav = mountInPage(SidebarNav, { props: { heading: 'Registration', items } })
+    const links = nav.findAll('.wsu-sidebar__link')
+
+    expect(links[0].attributes('href')).toBe('/courses')
+    expect(nav.find('.wsu-sidebar__sublist .wsu-sidebar__link').attributes('href')).toBe(
+      '/schedule/w27',
+    )
+  })
+
+  it('renders a whole grouped sidebar from one items prop, the shape HandleWayneUi emits', () => {
+    // wayneUi.nav.sidebar arrives as exactly this shape: a list of groups, each
+    // with its own 'heading' and 'items', nested entries under 'items' rather
+    // than 'children'. The Inertia guide's own layout renders it through one
+    // <SidebarNav :items="wsu.nav.sidebar" />, not a loop, so the component has
+    // to recognize the grouped shape on its own.
+    const grouped = [
+      {
+        heading: 'Registration',
+        items: [
+          { label: 'Select courses', href: '/register', current: false },
+          {
+            label: 'My schedule',
+            href: '/schedule',
+            current: true,
+            items: [{ label: 'Winter 2027', href: '/schedule/w27', current: false }],
+          },
+        ],
+      },
+      {
+        heading: 'Records',
+        items: [{ label: 'Transcripts', href: '/records/transcripts', current: false }],
+      },
+    ]
+
+    const nav = mountInPage(SidebarNav, { props: { items: grouped } })
+    const headings = nav.findAll('.wsu-sidebar__heading')
+    const lists = nav.findAll('.wsu-sidebar__list')
+
+    expect(headings.map((heading) => heading.text())).toEqual(['Registration', 'Records'])
+    expect(lists).toHaveLength(2)
+    expect(lists[0].attributes('aria-labelledby')).toBe(headings[0].attributes('id'))
+    expect(lists[1].attributes('aria-labelledby')).toBe(headings[1].attributes('id'))
+
+    const links = nav.findAll('.wsu-sidebar__link')
+    expect(links.map((link) => link.attributes('href'))).toEqual([
+      '/register',
+      '/schedule',
+      '/schedule/w27',
+      '/records/transcripts',
+    ])
+
+    // A group's child can be current without the whole grouped shape collapsing
+    // to one blank, wrongly targeted link, the defect this component shipped.
+    expect(links[1].attributes('aria-current')).toBe('page')
+  })
+
   it('has no accessibility violations', async () => {
     expect(
       await auditComponent(SidebarNav, { props: { heading: 'Registration', items }, host: 'nav' }),
@@ -396,8 +473,32 @@ describe('Footer', () => {
     expect(footer.classes()).toContain('wsu-footer')
     expect(footer.find('.wsu-footer__inner').exists()).toBe(true)
     expect(footer.find('.wsu-footer__mark img').exists()).toBe(true)
+    expect(footer.find('.wsu-footer__mark').attributes('role')).toBeUndefined()
     expect(footer.find('.wsu-footer__links a').text()).toBe('wayne.edu')
     expect(footer.find('.wsu-footer__meta').text()).toContain('Wayne State University')
+  })
+
+  /**
+   * The documented Vue usage (`<Footer :links="links" />`, no `mark` prop) used
+   * to render no mark element at all, so the accessible-name claim in
+   * components.mjs was false under the component's own sample. `mark` now
+   * defaults to true and this is the same role="img" + aria-label mechanism
+   * apps/examples/static-html gives the mark, not a second one, confirmed
+   * against a real accessibility tree (no separate `<img>`, one named element).
+   */
+  it('shows the standard mark by default, named the same way static-html names it', () => {
+    const footer = mountInPage(Footer, { props: { links: [] } })
+    const mark = footer.find('.wsu-footer__mark')
+
+    expect(mark.exists()).toBe(true)
+    expect(mark.attributes('role')).toBe('img')
+    expect(mark.attributes('aria-label')).toBe('Warrior Strong')
+    expect(mark.find('img').exists()).toBe(false)
+  })
+
+  it('hides the mark entirely when told to', () => {
+    const footer = mountInPage(Footer, { props: { mark: false, links: [] } })
+    expect(footer.find('.wsu-footer__mark').exists()).toBe(false)
   })
 })
 

@@ -40,15 +40,18 @@ import CodeBlock from '../src/components/CodeBlock.vue'
 import Checkbox from '../src/components/Checkbox.vue'
 import Countdown from '../src/components/Countdown.vue'
 import DataTable from '../src/components/DataTable.vue'
+import Dialog from '../src/components/Dialog.vue'
 import Divider from '../src/components/Divider.vue'
 import Phone from '../src/components/Phone.vue'
 import Progress from '../src/components/Progress.vue'
 import EmptyState from '../src/components/EmptyState.vue'
 import EnvRibbon from '../src/components/EnvRibbon.vue'
+import ErrorSummary from '../src/components/ErrorSummary.vue'
 import Footer from '../src/components/Footer.vue'
 import Input from '../src/components/Input.vue'
 import Kbd from '../src/components/Kbd.vue'
 import Loading from '../src/components/Loading.vue'
+import Masthead from '../src/components/Masthead.vue'
 import OfficialFooter from '../src/components/OfficialFooter.vue'
 import OfficialHeader from '../src/components/OfficialHeader.vue'
 import PageHeader from '../src/components/PageHeader.vue'
@@ -56,6 +59,7 @@ import Pagination from '../src/components/Pagination.vue'
 import Select from '../src/components/Select.vue'
 import Sidebar from '../src/components/Sidebar.vue'
 import SidebarNav from '../src/components/SidebarNav.vue'
+import Skeleton from '../src/components/Skeleton.vue'
 import SkipLink from '../src/components/SkipLink.vue'
 import Stat from '../src/components/Stat.vue'
 import StatusDot from '../src/components/StatusDot.vue'
@@ -64,6 +68,9 @@ import Terminal from '../src/components/Terminal.vue'
 import Textarea from '../src/components/Textarea.vue'
 import TextRotate from '../src/components/TextRotate.vue'
 import Timeline from '../src/components/Timeline.vue'
+import Toast from '../src/components/Toast.vue'
+import Toasts from '../src/components/Toasts.vue'
+import UniversityFooter from '../src/components/UniversityFooter.vue'
 import Window from '../src/components/Window.vue'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -143,6 +150,86 @@ const A11Y = [
   'hidden',
   'autofocus',
 ]
+
+/**
+ * Attributes whose entire purpose is to point at something. Mirrors
+ * `POINTING_ATTRS`/`classifyPointer`/`extractLinks` in
+ * scripts/extract-contract.mjs; see that file's comment for the rule this
+ * applies (external URLs compared exactly, id references compared by the
+ * kind of element they resolve to, everything else only for presence).
+ */
+const POINTING_ATTRS = ['href', 'src', 'for', 'aria-controls', 'aria-describedby', 'aria-labelledby', 'headers']
+const ID_REF_ATTRS = new Set(['for', 'aria-controls', 'aria-describedby', 'aria-labelledby', 'headers'])
+
+function classifyPointer(attr, rawValue) {
+  const value = rawValue.trim()
+  if (!value) return null
+  if (ID_REF_ATTRS.has(attr)) return { kind: 'ref', ids: value.split(/\s+/).filter(Boolean) }
+  if (value.startsWith('#')) {
+    if (value.length === 1) return { kind: 'route' }
+    return { kind: 'ref', ids: [value.slice(1)] }
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return { kind: 'external', value }
+  return { kind: 'route' }
+}
+
+/**
+ * The pointing-attribute facts for every component class, attributed to the
+ * nearest enclosing element carrying one of the contract's classes,
+ * including itself. Mirrors extractLinks() in scripts/extract-contract.mjs;
+ * a real DOM makes the walk and the id lookup direct instead of a hand-rolled
+ * tag scanner.
+ */
+function computeLinks(root, componentClasses) {
+  const componentSet = new Set(componentClasses)
+  const links = {}
+
+  const record = (owner, attr, rawValue) => {
+    if (!owner) return
+    const c = classifyPointer(attr, rawValue)
+    if (!c) return
+    links[owner] ??= {}
+    links[owner][attr] ??= { external: new Set(), route: false, ref: new Set(), refBroken: false }
+    const entry = links[owner][attr]
+    if (c.kind === 'external') entry.external.add(c.value)
+    else if (c.kind === 'route') entry.route = true
+    else {
+      for (const id of c.ids) {
+        const target = root.querySelector(`[id="${id}"]`)
+        if (target) entry.ref.add(target.tagName.toLowerCase())
+        else entry.refBroken = true
+      }
+    }
+  }
+
+  const walk = (node, inheritedOwner) => {
+    const className = node.getAttribute?.('class') ?? ''
+    const selfOwner = className.split(/\s+/).find((c) => componentSet.has(c)) ?? null
+    const owner = selfOwner ?? inheritedOwner
+
+    for (const attr of POINTING_ATTRS) {
+      if (node.hasAttribute?.(attr)) record(owner, attr, node.getAttribute(attr))
+    }
+
+    for (const child of node.children ?? []) walk(child, owner)
+  }
+
+  walk(root, null)
+
+  const out = {}
+  for (const [owner, attrs] of Object.entries(links)) {
+    out[owner] = {}
+    for (const [attr, entry] of Object.entries(attrs)) {
+      const rec = {}
+      if (entry.external.size) rec.external = [...entry.external].sort()
+      if (entry.route) rec.route = true
+      if (entry.ref.size) rec.ref = [...entry.ref].sort()
+      if (entry.refBroken) rec.refBroken = true
+      out[owner][attr] = rec
+    }
+  }
+  return out
+}
 
 function componentShape(root, componentClass) {
   const boundary = new RegExp(`\\b${componentClass}\\b`)
@@ -371,7 +458,9 @@ const InternalApp = defineComponent({
               mark: '/assets/wayne-ui/marks/warrior-strong.svg',
               links: [
                 { label: 'wayne.edu', href: 'https://wayne.edu/' },
+                { label: 'Help Desk', href: 'https://tech.wayne.edu/' },
                 { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },
+                { label: 'Privacy and University Policies', href: 'https://wayne.edu/policies' },
               ],
             }),
           default: () => [
@@ -440,21 +529,35 @@ const InternalApp = defineComponent({
             ]),
             h(Phone, {}, () => h('p', { class: 'wsu-prose' }, 'Next class: CSC 2110 at 10:30')),
 
+            h(ErrorSummary, {
+              errors: { reason: 'Tell us why you need this override.' },
+              title: 'There is a problem',
+            }),
+
             h(
               Card,
-              { title: 'Request an override' },
+              { title: 'Request an override', titleId: 'override-title' },
               {
-                default: () => [
-                  h(Input, { label: 'Course number', name: 'course', required: true }),
-                  h(Textarea, {
-                    label: 'Reason',
-                    name: 'reason',
-                    required: true,
-                    error: 'Tell us why you need this override.',
-                  }),
-                  h(Select, { label: 'Term', name: 'term', options: ['Winter 2027'] }),
-                  h(Checkbox, { label: 'I have spoken with my advisor' }),
-                ],
+                // A real <form>, aria-labelledby pointing at the card's own
+                // title, the same pattern the static template's own comment
+                // documents: the form landmark and the card title are the
+                // same fact rather than two names for the same thing.
+                default: () =>
+                  h('form', { 'aria-labelledby': 'override-title' }, [
+                    h(Input, { id: 'course', label: 'Course number', name: 'course', required: true }),
+                    h(Textarea, {
+                      // ErrorSummary's own links a field by id: the field's
+                      // id has to match the errors key below, `reason`, or
+                      // the link it renders resolves to nothing.
+                      id: 'reason',
+                      label: 'Reason',
+                      name: 'reason',
+                      required: true,
+                      error: 'Tell us why you need this override.',
+                    }),
+                    h(Select, { id: 'term', label: 'Term', name: 'term', options: ['Winter 2027'] }),
+                    h(Checkbox, { label: 'I have spoken with my advisor' }),
+                  ]),
                 footer: () => [
                   h(Button, { variant: 'primary', type: 'submit' }, () => 'Submit request'),
                   h(Button, { variant: 'ghost' }, () => 'Cancel'),
@@ -484,6 +587,30 @@ const InternalApp = defineComponent({
               EmptyState,
               { icon: 'book-open', message: 'No saved course plans yet.' },
               { action: () => h(Button, { variant: 'outline', size: 'sm' }, () => 'Create a plan') },
+            ),
+
+            // Notifications, a loading placeholder and a dialog. Toasts is
+            // rendered empty (its landmark div renders regardless) beside a
+            // standalone Toast rather than through the queue, so the fixture
+            // stays synchronous; Toasts/toast-skeleton.md's real page pushes a
+            // toast through the composable instead.
+            h(Toasts, { label: 'Notifications' }),
+            h(Toast, {
+              variant: 'success',
+              title: 'Saved',
+              message: 'Your override request was submitted.',
+            }),
+            h(Skeleton, { width: '12rem', height: '1rem' }),
+            h(
+              Dialog,
+              { title: 'Drop this course?' },
+              {
+                default: () => h('p', { class: 'wsu-prose' }, 'You will lose your seat in CSC 2110.'),
+                footer: () => [
+                  h(Button, { variant: 'danger' }, () => 'Drop course'),
+                  h(Button, { variant: 'ghost' }, () => 'Cancel'),
+                ],
+              },
             ),
           ],
         },
@@ -584,6 +711,32 @@ const PublicApp = defineComponent({
             h(Phone, {}, () => h('p', { class: 'wsu-prose' }, 'CSC 2110 meets next on Wednesday at 10:30.')),
             h(Accordion, { items: catalogFaq }, catalogFaqSlots),
             h(Pagination, { current: 1, total: 3, href: (page) => `?page=${page}` }),
+
+            // WayneUI's own university identity: the lightweight alternative
+            // to the official chrome this page uses above, shown here only so
+            // the markup contract has something to check Masthead and
+            // UniversityFooter's independent Vue and Blade implementations
+            // against.
+            h(Masthead, {
+              wordmark: '/assets/wayne-ui/marks/wsu-wordmark-reverse.svg',
+              links: [{ label: 'Login', href: 'https://login.wayne.edu' }],
+            }),
+            // Accessibility only, not the component's default legal row: the
+            // OfficialFooter above already carries "Privacy and University
+            // Policies" on this same page, and a second identical link is
+            // confusing to tab through rather than merely redundant.
+            h(UniversityFooter, {
+              mark: '/assets/wayne-ui/marks/wsu-wordmark-reverse.svg',
+              address: ['5057 Woodward Avenue', 'Detroit, MI 48202'],
+              columns: [{
+                heading: 'About',
+                links: [
+                  { label: 'About Wayne State', href: 'https://wayne.edu/about/' },
+                  { label: 'Academica', href: 'https://academica.aws.wayne.edu/' },
+                ],
+              }],
+              legal: [{ label: 'Accessibility', href: 'https://wayne.edu/accessibility/' }],
+            }),
           ],
         },
       ),
@@ -641,6 +794,76 @@ describe.each(Object.entries(contract.templates))('%s template', (name, spec) =>
 
       const missing = expected.a11y.filter((attribute) => !actual.a11y.includes(attribute))
       expect({ [componentClass]: missing }).toEqual({ [componentClass]: [] })
+    }
+  })
+
+  it('points every href, src, for and ARIA reference at the same target the template does', () => {
+    const root = render()
+    const actualLinks = computeLinks(root, Object.keys(spec.components))
+
+    for (const [componentClass, expected] of Object.entries(spec.components)) {
+      const expectedLinks = expected.links ?? {}
+      const actual = actualLinks[componentClass] ?? {}
+
+      for (const [attr, rule] of Object.entries(expectedLinks)) {
+        const actualRule = actual[attr] ?? {}
+
+        // An href or src with a URI scheme is a destination in its own
+        // right: the value is the whole point, so every one the template
+        // uses has to appear here too. A page may contain more than the
+        // template does (this fixture's error summary links a second field
+        // the static demo does not), so extra targets are not flagged, the
+        // same "subset, never fewer" rule the class and a11y checks already
+        // use.
+        if (rule.external) {
+          const actualExternal = actualRule.external ?? []
+          const missing = rule.external.filter((value) => !actualExternal.includes(value))
+          expect({ [componentClass]: { [attr]: missing } }).toEqual({
+            [componentClass]: { [attr]: [] },
+          })
+        }
+
+        // An in-app route, a relative asset path, or this project's "#"
+        // placeholder link is allowed to differ between the static template
+        // and a real application, so only presence is compared here: this is
+        // exactly the check that would have caught HandleWayneUi emitting
+        // `url` where the Vue chrome reads `href` and rendering an anchor
+        // with the attribute missing or empty.
+        if (rule.route) {
+          const hasSomething = Boolean(
+            actualRule.route || actualRule.external?.length || actualRule.ref?.length,
+          )
+          expect({ [componentClass]: { [attr]: hasSomething } }).toEqual({
+            [componentClass]: { [attr]: true },
+          })
+        }
+
+        // for, aria-controls, aria-describedby, aria-labelledby, headers, and
+        // a fragment href like "#main", point at an id. The id string itself
+        // is allowed to differ per render, generated ids are not stable
+        // across implementations, so what has to match is the kind of
+        // element every reference the template makes resolves to, and again
+        // as a subset: this fixture's error summary also links a checkbox's
+        // input, a second kind of target the static template never shows.
+        if (rule.ref) {
+          const actualRef = actualRule.ref ?? []
+          const missing = rule.ref.filter((tag) => !actualRef.includes(tag))
+          expect({ [componentClass]: { [attr]: missing } }).toEqual({
+            [componentClass]: { [attr]: [] },
+          })
+        }
+      }
+    }
+
+    // A reference that resolves to nothing is a defect regardless of what the
+    // template does, checked for every component this page renders, not only
+    // the ones the contract records a rule for.
+    for (const [componentClass, attrs] of Object.entries(actualLinks)) {
+      for (const [attr, rule] of Object.entries(attrs)) {
+        expect({ [componentClass]: { [attr]: rule.refBroken ?? false } }).toEqual({
+          [componentClass]: { [attr]: false },
+        })
+      }
     }
   })
 

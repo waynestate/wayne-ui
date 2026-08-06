@@ -6,12 +6,15 @@
  * reuses this same module rather than reimplementing the behavior, so a drawer
  * behaves identically in a Blade page and an Inertia page.
  *
- * Three responsibilities:
+ * Four responsibilities, plus smaller per-component behavior (tables, tabs,
+ * carousels, code blocks, countdowns, rotators, toasts) below:
  *   1. Theme switching, driving both the [data-theme] attribute daisyUI reads
  *      and the .dark class Tailwind and shadcn-vue read.
  *   2. The mobile navigation drawer, with the focus management that makes an
  *      overlay menu usable by keyboard and screen reader.
- *   3. Fetching and injecting the icon sprite, so a <use> that points across an
+ *   3. Moving focus to the error summary after a failed submit, on the three
+ *      non-Vue paths; ErrorSummary.vue does the equivalent itself.
+ *   4. Fetching and injecting the icon sprite, so a <use> that points across an
  *      origin (a CDN deployment, where this script and the stylesheet work
  *      cross-origin but an SVG <use> never does, whatever the response headers
  *      say) can be rewritten to a same-document reference that does.
@@ -274,7 +277,7 @@ function rewriteUses(root, url) {
  * app.use(WayneUI, { sprite }) has corrected an attribute this module's own
  * first pass could only guess at.
  */
-function initSprite(root = document) {
+export function initSprite(root = document) {
   const url = resolveSpriteUrl()
   injectSprite().then((ready) => {
     if (ready) rewriteUses(root, url)
@@ -300,6 +303,22 @@ const FOCUSABLE = [
  * reliable way to keep focus inside an overlay. The Esc key closes, and focus
  * returns to the control that opened it, so a keyboard user is never dropped at
  * the top of the document.
+ *
+ * `inert` alone does not make Tab wrap: it only narrows which elements are
+ * reachable, and once the last one is reached, what happens next is left to
+ * the browser's own sequential focus navigation, which is not reliable here.
+ * Measured directly, pressing Tab per keystroke rather than checking only
+ * where focus lands after many presses: headless Chromium sends focus to
+ * `document.body` on every single cycle; a real, windowed Chromium does the
+ * same thing intermittently rather than every cycle, roughly one press in
+ * ten across repeated runs, in both directions. Nothing is ever stuck, since
+ * the very next Tab always re-enters at the drawer's first focusable
+ * element, so this is not a keyboard trap under WCAG 2.1.2; it is a focus
+ * order gap under 2.4.3, self-correcting one press later but real, and real
+ * in a windowed browser, not only in the harness. The `keydown` handler below
+ * computes the drawer's first and last focusable elements on every Tab press
+ * and moves focus explicitly at the boundary, so wraparound no longer
+ * depends on a browser behavior that has now been measured not to hold.
  */
 function openDrawer(drawer, trigger, backdrop) {
   const opener = trigger ?? document.activeElement
@@ -366,6 +385,33 @@ function openDrawer(drawer, trigger, backdrop) {
     if (event.key === 'Escape') {
       event.preventDefault()
       close()
+      return
+    }
+
+    /**
+     * Force wraparound explicitly at the boundary rather than trust the
+     * browser to produce it from `inert` alone. See openDrawer's own doc
+     * comment for what was actually measured.
+     *
+     * Recomputed on every press rather than once at open: a drawer with an
+     * accordion or a form inside it can gain or lose focusable elements
+     * while it stays open, and a first/last captured at open time would
+     * wrap to a target that may no longer be there, or miss one that is.
+     */
+    if (event.key === 'Tab') {
+      const focusable = [...drawer.querySelectorAll(FOCUSABLE)]
+      if (focusable.length === 0) return
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
   }
 
@@ -399,12 +445,6 @@ function openDrawer(drawer, trigger, backdrop) {
 }
 
 /**
- * Wire up [data-wsu-drawer-toggle="id"] triggers.
- *
- * Above the drawer breakpoint the sidebar is docked rather than overlaid, so the
- * trigger is hidden and this does nothing.
- */
-/**
  * Let go of a scroll lock whose drawer no longer exists.
  *
  * The lock is released by the drawer's own close, which is reached from the
@@ -430,6 +470,28 @@ function releaseStaleLock() {
   delete page.dataset.wsuScrollLocked
 }
 
+/**
+ * Wire up [data-wsu-drawer-toggle="id"] triggers, and keep the sidebar's
+ * `hidden` attribute in step with which side of the drawer breakpoint the
+ * layout is actually on, including on arrival.
+ *
+ * The server has no way to know the viewport, so every path always renders
+ * the sidebar `hidden`, the closed-drawer state, and leaves `chrome.css`'s
+ * `@media (min-width: 48rem) { .wsu-sidebar[hidden] { display: block } }` to
+ * re-show it with no JavaScript at all where nothing else is fighting that
+ * rule. That CSS-only path is a fallback now, not the only path: a
+ * consumer's own reset can carry `[hidden] { display: none !important }`
+ * (Tailwind's preflight does, and every Vite-based Laravel application ships
+ * it by default), and inside cascade layers an import that lands before
+ * WayneUI's keeps that important declaration ahead of anything WayneUI can
+ * write in reply, at any specificity and whether or not it is important too;
+ * see base.css for why `!important` cannot win that from here either. The
+ * one override nothing can out-rank is not being there to match, so this
+ * removes the attribute outright wherever the layout is docked, which is
+ * also the fix for the SSR case: the attribute is simply wrong for a page
+ * that loaded straight into the docked width, and this corrects it as soon
+ * as the runtime runs rather than only reacting to a later resize.
+ */
 function initDrawers(root = document) {
   releaseStaleLock()
 
@@ -469,27 +531,81 @@ function initDrawers(root = document) {
     })
 
     /**
-     * Close the overlay when the layout crosses to the docked sidebar.
+     * Dock or undock as the layout crosses the breakpoint, and once up front
+     * for the width the page actually loaded at.
      *
-     * An open drawer inerts everything that is not the drawer. Above the
-     * breakpoint the sidebar docks and the trigger becomes display:none, so if
-     * the drawer is still open at that moment nothing on the page can close it
-     * and every inert attribute stays where it was put. The application then
-     * renders completely normally while answering neither pointer nor keyboard,
-     * and it is absent from the accessibility tree, which is the worst shape a
-     * failure can take: there is nothing on screen to suggest anything is wrong.
+     * Docking while the drawer is open needs the overlay torn down first,
+     * focus restored, the rest of the page un-inerted, the scroll lock
+     * released, exactly what a manual close does, which is why this calls
+     * that same close() rather than only touching `hidden`. An open drawer
+     * inerts everything that is not the drawer, so leaving that in place
+     * once the layout has docked would answer neither pointer nor keyboard
+     * while looking completely normal, the worst shape a failure can take.
+     * Undocking needs none of that cleanup: nothing can be open above the
+     * breakpoint, since the trigger that would have opened it is
+     * display:none there.
      *
-     * A viewport crosses this line by being resized, by a device rotating, and
-     * by zooming back out from 400%, so it is not an unusual thing to do.
-     *
-     * The search row already does this for the same reason.
+     * A viewport crosses this line by being resized, by a device rotating,
+     * and by zooming back out from 400%, so it is not an unusual thing to
+     * do. The search row already does this for the same reason.
      */
-    matchMedia('(min-width: 48rem)').addEventListener('change', (event) => {
-      if (!event.matches || drawer.hidden) return
-      close?.({ restoreFocus: false })
-      close = null
-    })
+    const dockQuery = matchMedia('(min-width: 48rem)')
+    const sync = (docked) => {
+      if (docked) {
+        if (!drawer.hidden) {
+          close?.({ restoreFocus: false })
+          close = null
+        }
+        drawer.hidden = false
+      } else {
+        drawer.hidden = true
+      }
+    }
+    sync(dockQuery.matches)
+    dockQuery.addEventListener('change', (event) => sync(event.matches))
   })
+}
+
+/* ------------------------------------------------------ error summary */
+
+/**
+ * Move focus to the error summary when the server rendered one.
+ *
+ * The three non-Vue paths (`form/error-summary.blade.php`, the raw-PHP
+ * equivalent, and the static-html example) render `.wsu-error-summary` only
+ * when a submission actually failed, already carrying `role="alert"` and
+ * `tabindex="-1"`; see that component's own doc comment, which has said "the
+ * controller focuses it" since it was written. Nothing ever did: this is
+ * that focus call.
+ *
+ * Unlike ErrorSummary.vue, there is no "was this a resubmission with the
+ * exact same errors as last time" to track here, because every appearance on
+ * these three paths is a full page load. A resubmission that fails with the
+ * same fields wrong is not a re-render of an element already sitting in the
+ * DOM, it is a brand new document with a brand new `.wsu-error-summary` in
+ * it, `role="alert"` and all, so it is announced on arrival exactly the way
+ * the first failure was, with nothing extra to build for the repeat case
+ * Vue has to handle explicitly.
+ *
+ * Guarded so calling init() again on the same document, the way a Vue island
+ * mounting into an already-wired page does, does not pull focus back to the
+ * summary from wherever the person using the page has since moved it.
+ *
+ * `data-wsu-error-summary="component"` opts an element out entirely, the same
+ * mechanism `Carousel.vue`'s `data-wsu-carousel="component"` and `Toasts.vue`'s
+ * `data-wsu-toasts="component"` already use. `ErrorSummary.vue` sets it,
+ * because it manages its own focus, including the resubmission case where the
+ * same errors come back and a plain focus() a second time is not guaranteed
+ * to be re-announced, which needs Vue's reactivity to detect and has no
+ * equivalent here. Binding both would focus the element twice on every
+ * arrival and, on that resubmission case, race Vue's own remount.
+ */
+function initErrorSummary(root = document) {
+  const summary = root.querySelector('.wsu-error-summary')
+  if (!summary || summary.dataset.wsuErrorSummary === 'component') return
+  if (summary.dataset.wsuErrorSummaryFocused) return
+  summary.dataset.wsuErrorSummaryFocused = 'true'
+  summary.focus({ preventScroll: false })
 }
 
 /* ------------------------------------------------------ app search */
@@ -1433,6 +1549,7 @@ function trackAppBarHeight() {
 function initBehaviour(root) {
   initThemeToggles(root)
   initDrawers(root)
+  initErrorSummary(root)
   initSearch(root)
   initTables(root)
   initTabs(root)
@@ -1450,6 +1567,23 @@ export function init(root = document) {
   initBehaviour(root)
   initSprite(root)
 }
+
+/**
+ * Whether this file is the copy `@waynestate/wayne-ui-vue`'s own production
+ * build bundles in, rather than the standalone file the other three consumer
+ * paths load directly.
+ *
+ * Replaced with the literal `true` by `packages/vue/vite.config.js`'s
+ * `define`, and only for `vite build`, never for `vitest`: the generic sprite
+ * tests in `packages/vue/test` import this exact module to exercise behavior
+ * every consumer path shares, and must keep seeing the untouched fallback
+ * below. Left as a free identifier everywhere else, which `typeof` reads as
+ * `'undefined'` rather than throwing, so the plain `cpSync` copy this build
+ * produces for `dist/wayne-ui-theme.js` (see packages/css/build.mjs, no
+ * bundler pass at all) runs this file completely unmodified.
+ */
+// eslint-disable-next-line no-undef -- deliberately a free identifier; see the comment above.
+const BUNDLED_FOR_VUE = typeof __WSU_VUE_BUNDLE__ !== 'undefined' && __WSU_VUE_BUNDLE__
 
 // Apply the theme as early as possible. The inline snippet in <head> normally
 // beats us to it; this is the fallback when a page only includes the module.
@@ -1469,30 +1603,51 @@ if (typeof document !== 'undefined') {
     // never fires for it.
     initBehaviour(document)
 
-    // The sprite is the one piece deferred, and only on this first, automatic
-    // pass. A bundler that imports this module as a dependency, which is what
-    // @waynestate/wayne-ui-vue does, finishes evaluating it before the
-    // importing script's own top-level code runs, because that is how ES
-    // modules evaluate a dependency graph: every import is fully evaluated
-    // before the code that imports it. The Vue plugin's
-    // `app.use(WayneUI, { sprite })`, which sets `data-wsu-sprite` on <html>
-    // for exactly this module to read, lives in that later code. Resolving the
-    // sprite URL here synchronously reads the attribute before the plugin has
-    // had the chance to set it, so it falls back to a guess based on this
-    // module's own bundled location, a Vite chunk with no icons.svg anywhere
-    // near it, and fetches a URL that 404s.
-    //
-    // A single microtask is not a long enough wait: Inertia's own
-    // createInertiaApp() is async and resolves the page component, then the
-    // plugin, then the mount, across several of its own microtask hops, all
-    // of which were queued after this one and so run after it, not before. A
-    // macrotask runs only once the microtask queue is fully drained, which is
-    // after every one of those hops has settled, so this always lands after
-    // `app.use(WayneUI, { sprite })` however many ticks that took to reach.
-    // useChromeRuntime() also calls init() again once a Vue subtree has
-    // mounted, by which point the attribute is already correct, so that call
-    // re-fetches nothing: injectSprite() only ever fetches once, successfully.
-    setTimeout(() => initSprite(document), 0)
+    /**
+     * The sprite is the one piece deferred, and only on this first, automatic
+     * pass, and only for the three consumer paths that load this file
+     * directly (static HTML, raw PHP, Blade).
+     *
+     * A bundler that imports this module as a dependency, which is what
+     * @waynestate/wayne-ui-vue does, finishes evaluating it before the
+     * importing script's own top-level code runs, because that is how ES
+     * modules evaluate a dependency graph: every import is fully evaluated
+     * before the code that imports it. The Vue plugin's
+     * `app.use(WayneUI, { sprite })`, which sets `data-wsu-sprite` on <html>
+     * for exactly this module to read, lives in that later code. Resolving
+     * the sprite URL here synchronously reads the attribute before the
+     * plugin has had the chance to set it, so it falls back to a guess based
+     * on this module's own bundled location, a Vite chunk with no icons.svg
+     * anywhere near it, and fetches a URL that 404s.
+     *
+     * A single macrotask used to be treated as a long enough wait, on the
+     * reasoning that Inertia's own createInertiaApp() is async and resolves
+     * the page component, then the plugin, then the mount, across several of
+     * its own microtask hops, all queued ahead of this one. That is correct
+     * exactly when resolving the page component costs only microtasks: an
+     * eager `import.meta.glob(..., { eager: true })`, or a page already
+     * sitting in the module cache. It stops being correct the moment the
+     * page component is code-split, which is what every guide's own
+     * `import.meta.glob('./Pages/**\/*.vue')` (lazy by default) produces:
+     * resolving it is then a real dynamic `import()`, a network fetch for the
+     * chunk, not a microtask, and that fetch reliably outlasts a same-tick
+     * `setTimeout(0)`. Measured against a real production build, the guess
+     * fired and 404d on every single load, not intermittently.
+     *
+     * So this path only ever fetches on its own guess for the three consumer
+     * paths where that guess is also the final answer, because nothing else
+     * is ever going to correct it: `@waynestate/wayne-ui-vue`'s own
+     * production build skips this block entirely (BUNDLED_FOR_VUE is true)
+     * and instead has its plugin's install() call initSprite() itself,
+     * synchronously, immediately after data-wsu-sprite is set, which is the
+     * only place that attribute's final value is actually known. See
+     * packages/vue/src/plugin.js. useChromeRuntime() also calls init() again
+     * once a Vue subtree has mounted, which re-fetches nothing either way:
+     * injectSprite() only ever fetches once, successfully.
+     */
+    if (!BUNDLED_FOR_VUE) {
+      setTimeout(() => initSprite(document), 0)
+    }
   }
 }
 

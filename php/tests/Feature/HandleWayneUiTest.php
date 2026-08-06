@@ -103,6 +103,45 @@ it('resolves the current nav item on the server', function () {
         ->assertJsonPath('primary.1.current', false);
 });
 
+it('resolves a real href for a url item and a route item, not the route name', function () {
+    // AppBar, SidebarNav and Breadcrumbs all render `item.href`; config and the
+    // Blade guide document 'url' and 'route'. Nothing else in this payload
+    // translates one into the other, so this is the one place it must happen.
+    // Dispatched through a real request, like the other tests here: a route's
+    // name is not in Laravel's own lookup table until something matches
+    // against the collection, so resolving it any earlier is not a fair test.
+    Config::set('wayne-ui.nav', [
+        ['label' => 'Catalog', 'url' => '/catalog'],
+        ['label' => 'Advising', 'route' => 'advising.index'],
+        // A wildcard route pattern is for matching 'current', not a real
+        // route; route() cannot resolve it, so 'url' has to carry the link.
+        ['label' => 'Registration', 'url' => '/register', 'route' => 'register.*'],
+    ]);
+
+    Route::get('/advising/index', fn () => response()->json(
+        wayneUiMiddleware()->navProps()
+    ))->name('advising.index');
+
+    $this->getJson('/advising/index')
+        ->assertJsonPath('primary.0.href', '/catalog')
+        ->assertJsonPath('primary.1.href', 'http://localhost/advising/index')
+        ->assertJsonPath('primary.2.href', '/register');
+});
+
+it('gives a heading-only sidebar group no href of its own', function () {
+    Config::set('wayne-ui.sidebar.items', [[
+        'heading' => 'Registration',
+        'items' => [
+            ['label' => 'Select courses', 'url' => '/register'],
+        ],
+    ]]);
+
+    $props = wayneUiMiddleware()->navProps();
+
+    expect($props['sidebar'][0]['href'])->toBeNull()
+        ->and($props['sidebar'][0]['items'][0]['href'])->toBe('/register');
+});
+
 it('marks a sidebar group as current when one of its children is', function () {
     Config::set('wayne-ui.sidebar.items', [[
         'label' => 'Records',

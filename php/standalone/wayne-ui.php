@@ -124,6 +124,13 @@ if (! function_exists('wsu_e')) {
             'head_html' => null,        // RAW: extra <head> content, yours to trust
             'main' => 'main',           // id of <main>, and the skip link target
             'skip_link' => true,
+            // A per-response value to allow the pre-paint theme script under a
+            // Content-Security-Policy that has no 'unsafe-inline'. Null means no
+            // nonce attribute at all, so a page with no policy of its own is
+            // unaffected. Mint a fresh one per request and put the same value on
+            // the response header's script-src; see the raw PHP guide's
+            // Content-Security-Policy section.
+            'csp_nonce' => null,
 
             // ----------------------------------------------------------- identity
             'app_name' => 'Application',
@@ -611,9 +618,13 @@ if (! function_exists('wsu_e')) {
         $options = $opts ?? wsu_options();
         $public = ($options['template'] ?? 'internal') === 'public';
 
-        return $public
-            ? wsu_asset_key('assets_css_public', 'wayne-ui-official.css', $options)
-            : wsu_asset_key('assets_css', 'wayne-ui.css', $options);
+        if ($public) {
+            wsu_require_official_css($options);
+
+            return wsu_asset_key('assets_css_public', 'wayne-ui-official.css', $options);
+        }
+
+        return wsu_asset_key('assets_css', 'wayne-ui.css', $options);
     }
 
     /** The favicon for a template: the shield in public, the wordmark internally. */
@@ -750,13 +761,21 @@ if (! function_exists('wsu_e')) {
      * theme they did not pick, but discarding it falls through to the OS preference,
      * not straight to light.
      *
-     * Byte for byte the snippet from apps/examples/static-html/*.html. It contains
-     * no interpolated values, so there is nothing here to escape.
+     * Byte for byte the snippet from apps/examples/static-html/*.html when no
+     * nonce is given, so there is nothing to escape beyond the nonce itself.
+     *
+     * A raw PHP page has a server, so a per-response nonce is the right way to
+     * let a Content-Security-Policy allow this one inline script without
+     * `'unsafe-inline'`. Pass the same value you put on the response header's
+     * `script-src`, freshly generated on every request; a value baked in once
+     * and reused is not a nonce and protects nothing.
      */
-    function wsu_theme_script(): string
+    function wsu_theme_script(?string $nonce = null): string
     {
+        $nonceAttr = ($nonce !== null && $nonce !== '') ? ' nonce="'.wsu_e($nonce).'"' : '';
+
         ob_start(); ?>
-<script>
+<script<?= $nonceAttr ?>>
   (function () {
     try {
       var stored = localStorage.getItem('wsu-theme')
@@ -885,26 +904,7 @@ if (! function_exists('wsu_e')) {
         static $cache = [];
 
         $options = $opts ?? wsu_options();
-
-        $candidates = [];
-
-        // 1. Wherever the application says its published assets live on disk.
-        if (is_string($options['dist_path'] ?? null) && $options['dist_path'] !== '') {
-            $candidates[] = rtrim($options['dist_path'], '/').'/'.$filename;
-        }
-
-        // 2. The asset base resolved against the document root. This is the normal
-        //    case for an application that copied packages/css/dist into its web root.
-        $root = $_SERVER['DOCUMENT_ROOT'] ?? '';
-        $base = (string) ($options['assets'] ?? '');
-
-        if ($root !== '' && $base !== '' && ! preg_match('#^(https?:)?//#i', $base)) {
-            $candidates[] = rtrim($root, '/').'/'.trim($base, '/').'/'.$filename;
-        }
-
-        // 3. The monorepo's own build output, for this repository and for anyone
-        //    who installed from source without publishing anything yet.
-        $candidates[] = __DIR__.'/../../packages/css/dist/'.$filename;
+        $candidates = wsu_official_asset_candidates($filename, $options);
 
         foreach ($candidates as $path) {
             if (isset($cache[$path])) {
@@ -919,13 +919,101 @@ if (! function_exists('wsu_e')) {
         // Rendering nothing would silently ship a public application with no
         // university identity, which is exactly the thing the public template exists
         // to guarantee. Fail loudly, and say how to fix it.
-        throw new RuntimeException(
+        throw wsu_official_asset_missing($filename, $candidates);
+    }
+
+    /**
+     * Where wsu_masthead(), wsu_university_footer() and wsu_require_official_css()
+     * all look for an official-chrome file, in order:
+     *
+     *   1. an explicit 'dist_path' option;
+     *   2. the document root plus the configured 'assets' base, the normal case
+     *      for an application that copied packages/css/dist into its web root;
+     *   3. this repository's own build output, for the monorepo itself and for
+     *      anyone who installed from source without publishing anything yet.
+     *
+     * One list, shared by every caller, so a change to the search order only
+     * has to be made once.
+     *
+     * @param  array<string, mixed>  $options
+     * @return array<int, string>
+     */
+    function wsu_official_asset_candidates(string $filename, array $options): array
+    {
+        $candidates = [];
+
+        if (is_string($options['dist_path'] ?? null) && $options['dist_path'] !== '') {
+            $candidates[] = rtrim($options['dist_path'], '/').'/'.$filename;
+        }
+
+        $root = $_SERVER['DOCUMENT_ROOT'] ?? '';
+        $base = (string) ($options['assets'] ?? '');
+
+        if ($root !== '' && $base !== '' && ! preg_match('#^(https?:)?//#i', $base)) {
+            $candidates[] = rtrim($root, '/').'/'.trim($base, '/').'/'.$filename;
+        }
+
+        $candidates[] = __DIR__.'/../../packages/css/dist/'.$filename;
+
+        return $candidates;
+    }
+
+    /**
+     * The one message every missing official-chrome file fails with, so the
+     * header, the footer and the stylesheet are indistinguishable in how loudly
+     * they fail, not only in that they do.
+     *
+     * @param  array<int, string>  $candidates
+     */
+    function wsu_official_asset_missing(string $filename, array $candidates): RuntimeException
+    {
+        return new RuntimeException(
             "WayneUI: the official Wayne State chrome ({$filename}) was not found.\n".
             "It ships with @waynestate/wsuheader and @waynestate/wsufooter and is copied into\n".
             "packages/css/dist by the CSS build. Copy that directory next to your application\n".
             "and point the 'assets' option at it, or set 'dist_path' to where it lives.\n\n".
             'Looked in: '.implode(', ', $candidates)
         );
+    }
+
+    /**
+     * Fail the way wsu_masthead() and wsu_university_footer() do when their file
+     * is missing, before wsu_stylesheet() ever writes the <link> that points at
+     * it.
+     *
+     * wayne-ui-official.css is not read server-side; it is only ever a
+     * `<link href>` the browser requests on its own, so unlike the two HTML
+     * fragments PHP has no reason to open the file at all. Left unchecked, that
+     * meant a missing copy rendered `HTTP 200` with an unstyled, identity-free
+     * public page instead of the loud failure the other two files give: the
+     * worse outcome, because a thrown exception is a developer noticing in ten
+     * seconds and a silent 200 is a public page with no university identity on
+     * it that nobody notices until somebody outside does. Checked here, on disk,
+     * the same way, so all three files the public template depends on fail
+     * alike.
+     *
+     * An absolute 'assets_css_public' override (a CDN URL) is exempt: there is
+     * nothing on this server to check, the same reason wsu_asset() passes an
+     * absolute path through untouched everywhere else.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    function wsu_require_official_css(array $options): void
+    {
+        $filename = 'wayne-ui-official.css';
+        $override = $options['assets_css_public'] ?? null;
+
+        if (is_string($override) && $override !== '' && wsu_is_absolute_url($override)) {
+            return;
+        }
+
+        foreach (wsu_official_asset_candidates($filename, $options) as $path) {
+            if (is_file($path) && is_readable($path)) {
+                return;
+            }
+        }
+
+        throw wsu_official_asset_missing($filename, wsu_official_asset_candidates($filename, $options));
     }
 
     /**
@@ -1608,7 +1696,7 @@ if ($title !== null && $title !== '') { ?>
 <link rel="icon" href="<?= wsu_e(wsu_favicon($o)) ?>">
 <link rel="stylesheet" href="<?= wsu_e(wsu_stylesheet($o)) ?>">
 
-<?= wsu_theme_script() ?>
+<?= wsu_theme_script($o['csp_nonce'] ?? null) ?>
 <script type="module" src="<?= wsu_e(wsu_asset_key('assets_theme_js', 'wayne-ui-theme.js', $o)) ?>"></script>
 <?= $o['head_html'] ?? '' ?>
 </head>
@@ -3032,7 +3120,7 @@ if ($errorId !== null) { ?>
      * caller, field id (the same id wsu_field() gave that field) to message.
      *
      * @param  array<string, string>  $errors  field id => message
-     * @param  array<string, mixed>  $opts  id, title
+     * @param  array<string, mixed>  $opts  id, title, attrs
      */
     function wsu_error_summary(array $errors = [], array $opts = []): string
     {
@@ -3047,14 +3135,16 @@ if ($errorId !== null) { ?>
             ? 'There is a problem with one answer.'
             : 'There are problems with '.$count.' answers.');
 
+        // `attrs` is how a caller opts a specific instance out of theme.js's
+        // auto-focus, with data-wsu-error-summary="component", the same
+        // mechanism ErrorSummary.vue uses to manage its own focus instead.
+        // Never reached for a real form: a real failed submission is exactly
+        // the case that auto-focus exists for.
+        $attrs = wsu_attrs($opts['attrs'] ?? []);
+
         ob_start(); ?>
-<div class="wsu-error-summary" id="<?= wsu_e($id) ?>" role="alert" tabindex="-1">
-  <p class="wsu-alert__title">
-    <?= wsu_icon('circle-alert') ?>
-
-    <?= wsu_e($title) ?>
-
-  </p>
+<div class="wsu-error-summary" id="<?= wsu_e($id) ?>" role="alert" tabindex="-1"<?= $attrs ?>>
+  <h2><?= wsu_e($title) ?></h2>
 
   <ul class="wsu-error-summary__list">
 <?php foreach ($errors as $fieldId => $message) { ?>

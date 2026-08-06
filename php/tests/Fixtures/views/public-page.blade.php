@@ -154,4 +154,30 @@
         ['url' => '#', 'label' => '3', 'active' => false],
         ['url' => '#', 'label' => 'Next &raquo;', 'active' => false],
     ]" />
+
+    {{--
+        WayneUI's own university identity: the lightweight alternative to the
+        official chrome this page uses above, shown here only so the markup
+        contract has something to check Masthead and UniversityFooter's
+        independent Vue and Blade implementations against.
+    --}}
+    <h2>WayneUI's own university identity</h2>
+    <p class="wsu-prose">An alternative to the official chrome above, for a page that wants the university lockup without the full official header and footer:</p>
+
+    <x-wsu::masthead variant="native" :links="[['label' => 'Login', 'href' => 'https://login.wayne.edu']]" />
+
+    {{--
+        Accessibility only, not the component's config-driven default legal
+        row: the official footer above already carries "Privacy and
+        University Policies" on this same page, and a second identical link
+        is confusing to tab through rather than merely redundant.
+    --}}
+    <x-wsu::university-footer
+        variant="native"
+        :address="['5057 Woodward Avenue', 'Detroit, MI 48202']"
+        :columns="[['heading' => 'About', 'links' => [
+            ['label' => 'About Wayne State', 'href' => 'https://wayne.edu/about/'],
+            ['label' => 'Academica', 'href' => 'https://academica.aws.wayne.edu/'],
+        ]]]"
+        :legal="[['label' => 'Accessibility', 'href' => 'https://wayne.edu/accessibility/']]" />
 </x-wsu::app-shell>

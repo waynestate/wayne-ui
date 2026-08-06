@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\ViewException;
@@ -77,6 +79,57 @@ it('applies the stored theme before first paint', function () {
     expect($this->raw('<x-wsu::app-shell />'))
         ->toContain("localStorage.getItem('wsu-theme')")
         ->toContain("root.setAttribute('data-theme', dark ? 'wsu-dark' : 'wsu')");
+});
+
+it('adds no nonce attribute to the theme script when the application never asked Vite for one', function () {
+    // The identical byte-for-byte concern the standalone path pins: a Blade
+    // application with no Content-Security-Policy of its own, and therefore no
+    // reason to have called Vite::useCspNonce(), must see the same bare
+    // <script> tag this shell always emitted.
+    expect($this->raw('<x-wsu::app-shell />'))->toContain('<script>');
+});
+
+it('carries the nonce Vite::useCspNonce() minted onto the theme script, escaped', function () {
+    // Laravel's own per-response nonce facility, not a prop threaded onto
+    // every <x-wsu::app-shell> by hand: an application calls this once,
+    // typically in the middleware that also sets the response header, and
+    // every inline tag on the page agrees on the value without being told.
+    Vite::useCspNonce('R4nd0m+Value/==');
+
+    $html = $this->raw('<x-wsu::app-shell />');
+
+    expect($html)->toContain('<script nonce="R4nd0m+Value/==">')
+        ->and(substr_count($html, '<script nonce='))->toBe(1);
+});
+
+it('escapes a Vite nonce before writing it onto the theme script', function () {
+    // Vite::useCspNonce() accepts any string; nothing about the facade
+    // guarantees it never carries something an attacker chose. This is the
+    // same escaping the standalone path's wsu_theme_script() applies, so a
+    // Blade page and a raw PHP page fail the same way, not two different ones.
+    Vite::useCspNonce('"><script>alert(1)</script>');
+
+    $html = $this->raw('<x-wsu::app-shell />');
+
+    expect($html)
+        ->not->toContain('"><script>alert(1)</script>')
+        ->toContain('&quot;&gt;&lt;script&gt;');
+});
+
+it('threads the same Vite nonce through the shell and nowhere else on the page', function () {
+    // The module script that loads wayne-ui-theme.js is matched by the CDN
+    // host or the application's own origin already on script-src, the same
+    // way any other non-inline script is; a nonce only has to sit on a
+    // script with no src, because that is the one kind a host expression
+    // cannot cover.
+    Vite::useCspNonce('abc123');
+
+    $html = $this->raw('<x-wsu::app-shell />');
+
+    expect($html)
+        ->toContain('<script nonce="abc123">')
+        ->and($html)->not->toContain('wayne-ui-theme.js" nonce=')
+        ->and(substr_count($html, 'nonce="abc123"'))->toBe(1);
 });
 
 it('loads the theme runtime whether or not the Vite asset strategy is enabled', function () {
@@ -178,6 +231,57 @@ it('uses the internal bundle, favicon and compact footer by default', function (
         ->toContain('wsu-wordmark.svg')
         ->toContain('class="wsu-footer"')
         ->not->toContain('wsuheader');
+});
+
+it('gives every default footer link a real href, the config key Footer.vue actually reads', function () {
+    // config('wayne-ui.footer.links') used to carry 'url'; Footer.vue binds
+    // link.href, the same mismatch bd739e2 fixed for the primary nav and
+    // a696ea4 fixed for breadcrumbs. Confirmed by mounting Footer.vue with
+    // this exact config shape: every anchor rendered with no href at all.
+    $html = $this->render('<x-wsu::footer />');
+
+    expect($html)
+        ->toContain('href="https://wayne.edu/"')
+        ->toContain('href="https://tech.wayne.edu/"')
+        ->toContain('href="https://wayne.edu/accessibility/"')
+        ->toContain('href="https://wayne.edu/policies"');
+});
+
+it('still resolves a footer link published under the old url key', function () {
+    // An application that published wayne-ui.php before the config moved from
+    // 'url' to 'href' must not go dark on upgrade.
+    $html = $this->render('<x-wsu::footer :links="$links" />', [
+        'links' => [['label' => 'Legacy', 'url' => 'https://example.wayne.edu/legacy']],
+    ]);
+
+    expect($html)->toContain('href="https://example.wayne.edu/legacy"');
+});
+
+it('gives every university footer column and legal link a real href', function () {
+    // config('wayne-ui.university_footer.columns'/'legal') used to carry
+    // 'url'; UniversityFooter.vue binds link.href on both. Confirmed by
+    // mounting with this exact config shape: every column and legal anchor
+    // rendered with no href.
+    $html = $this->render('<x-wsu::university-footer variant="native" />');
+
+    expect($html)
+        ->toContain('href="https://wayne.edu/about/"')
+        ->toContain('href="https://academica.aws.wayne.edu/"')
+        ->toContain('href="https://wayne.edu/accessibility/"')
+        ->toContain('href="https://wayne.edu/policies"');
+});
+
+it('gives every masthead utility link a real href', function () {
+    // Masthead links are page-authored, not config-driven, but the shape a
+    // page hands both Blade and Masthead.vue has to agree the same way.
+    // Masthead.vue binds link.href; the native Blade variant used to read
+    // 'url'. Confirmed by mounting Masthead.vue with a {label, url} array:
+    // the utility links rendered with no href.
+    $html = $this->render('<x-wsu::masthead variant="native" :links="$links" />', [
+        'links' => [['label' => 'My WSU', 'href' => 'https://my.wayne.edu/']],
+    ]);
+
+    expect($html)->toContain('href="https://my.wayne.edu/"');
 });
 
 it('emits the drawer attributes theme.js drives', function () {
@@ -923,6 +1027,32 @@ it('selects a list-shaped option by the value it actually submits, not by its ar
         ->toContain('<option value="Fall">Fall</option>')
         ->toContain('<option value="Winter" selected>Winter</option>')
         ->toContain('<option value="Spring">Spring</option>');
+});
+
+it('submits the identifier a select renders, not the label, all the way to the server', function () {
+    // Options::map() used to return a value => label map. json_encode()d and
+    // handed to RadioGroup.vue or Select.vue the way a controller sharing one
+    // options array to both an Inertia prop and this Blade select naturally
+    // would, Vue 3's v-for over a plain object yields its values, and every
+    // option rendered with its label as the value: the identifier never
+    // reached the server at all. This does not mount Vue; it proves the
+    // other half, that the value a browser actually submits for this Blade
+    // select is the real identifier, by extracting it from rendered markup
+    // and posting it through a real request, the same way a browser would.
+    Route::post('/register-term', fn (Request $request) => response()->json([
+        'term' => $request->input('term'),
+    ]));
+
+    $html = $this->render('<x-wsu::form.select name="term" :options="$options" value="fall" />', [
+        'options' => ['fall' => 'Fall 2027', 'winter' => 'Winter 2027'],
+    ]);
+
+    preg_match('/<option value="([^"]+)" selected>/', $html, $selected);
+
+    expect($selected[1] ?? null)->toBe('fall');
+
+    $this->postJson('/register-term', ['term' => $selected[1]])
+        ->assertJsonPath('term', 'fall');
 });
 
 it('pairs a checkbox with a hidden false value so unchecking is submitted', function () {

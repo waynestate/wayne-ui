@@ -49,6 +49,15 @@ const COMPONENTS = [
   'wsu-progress',
   'wsu-loading',
   'wsu-avatar',
+  'wsu-icon',
+  'wsu-btn',
+  'wsu-select',
+  'wsu-checkbox',
+  'wsu-dialog',
+  'wsu-toasts',
+  'wsu-toast',
+  'wsu-skeleton',
+  'wsu-error-summary',
   'wsu-timeline',
   'wsu-timeline__item',
   'wsu-timeline__time',
@@ -116,6 +125,140 @@ const REQUIRED_A11Y = [
   'autofocus',
 ]
 
+/**
+ * Attributes whose entire purpose is to point at something, and the rule for
+ * comparing each one across paths.
+ *
+ * href and src point at three different kinds of thing, and each kind gets a
+ * different comparison:
+ *   - an in-document fragment ("#main"): the reference must resolve, and to
+ *     an element of the same tag, but the id string itself is allowed to
+ *     differ between renders, so only the resolved tag is compared, never
+ *     the literal id;
+ *   - a value with a URI scheme (an absolute URL, mailto:, tel:): the whole
+ *     point of the value is the destination, so it is compared exactly;
+ *   - anything else, an in-app route, a relative asset path, a query
+ *     string, or the bare "#" this project's fixtures use as a placeholder
+ *     link: the target is legitimately different per application, so only
+ *     presence of a non-empty value is compared, not the string itself.
+ *
+ * for, aria-controls, aria-describedby, aria-labelledby and headers are
+ * always references to an id in the same document, HTML defines all five as
+ * ID or IDREFS, so they are always compared the first way.
+ *
+ * This is what closes the defect six components shipped with in one day:
+ * `HandleWayneUi` emitting `url` where the Vue chrome read `href` produced an
+ * anchor with the attribute missing or empty, which the contract's existing
+ * tag-and-ARIA-name check could not see because it never looked at a value.
+ */
+const POINTING_ATTRS = ['href', 'src', 'for', 'aria-controls', 'aria-describedby', 'aria-labelledby', 'headers']
+const ID_REF_ATTRS = new Set(['for', 'aria-controls', 'aria-describedby', 'aria-labelledby', 'headers'])
+const VOID_ELEMENTS = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
+])
+
+function attrValue(attrs, name) {
+  const m = attrs.match(new RegExp(`\\b${name}="([^"]*)"`))
+  return m ? m[1].trim() : null
+}
+
+/** Classifies one pointing-attribute value per the rule above. `null` for an empty value: present-but-empty is the defect, not a fact to compare. */
+function classifyPointer(attr, value) {
+  if (!value) return null
+  if (ID_REF_ATTRS.has(attr)) return { kind: 'ref', ids: value.split(/\s+/).filter(Boolean) }
+  if (value.startsWith('#')) {
+    if (value.length === 1) return { kind: 'route' }
+    return { kind: 'ref', ids: [value.slice(1)] }
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return { kind: 'external', value }
+  return { kind: 'route' }
+}
+
+/** Every id in the document, mapped to the tag name that declares it. */
+function idTagsIn(html) {
+  const map = new Map()
+  for (const m of html.matchAll(/<([a-z0-9]+)\b[^>]*\bid="([^"]+)"/gi)) {
+    map.set(m[2], m[1].toLowerCase())
+  }
+  return map
+}
+
+/**
+ * The pointing-attribute facts for every component class, attributed to the
+ * nearest enclosing element that carries one of COMPONENTS' classes,
+ * including itself.
+ *
+ * A plain footer link (`<a href="https://wayne.edu/">`, no class of its own)
+ * belongs to `wsu-footer` because that is its nearest classed ancestor. A
+ * `wsu-tabs__tab` belongs to itself, not to the `wsu-tabs` around it, because
+ * it carries a COMPONENTS class directly. That "nearest, including self" rule
+ * is what lets `wsu-shell`, which wraps the entire application, come out with
+ * none of its own: every pointing attribute inside it belongs to something
+ * more specific than the shell.
+ */
+function extractLinks(html) {
+  const idTags = idTagsIn(html)
+  const componentSet = new Set(COMPONENTS)
+  const tagRe = /<(\/?)([a-zA-Z][\w-]*)((?:\s[^<>]*)?)\/?>/g
+  const stack = [null]
+  const links = {}
+
+  const record = (owner, attr, rawValue) => {
+    if (!owner) return
+    const c = classifyPointer(attr, rawValue)
+    if (!c) return
+    links[owner] ??= {}
+    links[owner][attr] ??= { external: new Set(), route: false, ref: new Set(), refBroken: false }
+    const entry = links[owner][attr]
+    if (c.kind === 'external') entry.external.add(c.value)
+    else if (c.kind === 'route') entry.route = true
+    else {
+      for (const id of c.ids) {
+        const tag = idTags.get(id)
+        if (tag) entry.ref.add(tag)
+        else entry.refBroken = true
+      }
+    }
+  }
+
+  let match
+  while ((match = tagRe.exec(html))) {
+    const [full, closing, tagRaw, attrs] = match
+    const tag = tagRaw.toLowerCase()
+
+    if (closing) {
+      if (stack.length > 1) stack.pop()
+      continue
+    }
+
+    const classAttr = attrValue(attrs, 'class') ?? ''
+    const selfOwner = classAttr.split(/\s+/).find((c) => componentSet.has(c)) ?? null
+    const owner = selfOwner ?? stack[stack.length - 1]
+
+    for (const attr of POINTING_ATTRS) {
+      const value = attrValue(attrs, attr)
+      if (value !== null) record(owner, attr, value)
+    }
+
+    const selfClosing = full.endsWith('/>') || VOID_ELEMENTS.has(tag)
+    if (!selfClosing) stack.push(owner)
+  }
+
+  const out = {}
+  for (const [owner, attrs] of Object.entries(links)) {
+    out[owner] = {}
+    for (const [attr, entry] of Object.entries(attrs)) {
+      const rec = {}
+      if (entry.external.size) rec.external = [...entry.external].sort()
+      if (entry.route) rec.route = true
+      if (entry.ref.size) rec.ref = [...entry.ref].sort()
+      if (entry.refBroken) rec.refBroken = true
+      out[owner][attr] = rec
+    }
+  }
+  return out
+}
+
 const classesIn = (html) =>
   [...html.matchAll(/class="([^"]*)"/g)]
     .flatMap((m) => m[1].split(/\s+/))
@@ -157,6 +300,11 @@ for (const [name, path] of Object.entries(TEMPLATES)) {
       a11y: [...new Set(els.flatMap((e) => e.a11y))].sort(),
       count: els.length,
     }
+  }
+
+  const links = extractLinks(html)
+  for (const [owner, data] of Object.entries(links)) {
+    if (components[owner]) components[owner].links = data
   }
 
   contract.templates[name] = {

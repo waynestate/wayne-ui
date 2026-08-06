@@ -22,16 +22,20 @@
 <footer {{ $attributes->class('wsu-footer') }}>
     <div class="wsu-footer__inner">
         @if ($mark)
-            <div class="wsu-footer__mark">
-                <img src="{{ \WSU\WayneUi\Support\Asset::mark('warrior-strong.svg') }}"
-                     alt="Warrior Strong" width="380" height="30">
-            </div>
+            {{--
+                Masked in CSS, so the mark takes the theme color instead of
+                being a fixed-color image that goes dark-on-dark. The
+                accessible name lives on the element, which is why this is a
+                div with role="img" rather than an <img> with an alt, matching
+                Footer.vue's default and apps/examples/static-html.
+            --}}
+            <div class="wsu-footer__mark" role="img" aria-label="Warrior Strong"></div>
         @endif
 
         @if ($wsuLinks->isNotEmpty())
             <ul class="wsu-footer__links">
                 @foreach ($wsuLinks as $wsuLink)
-                    <li><a href="{{ $wsuLink['url'] ?? '#' }}">{{ $wsuLink['label'] ?? '' }}</a></li>
+                    <li><a href="{{ $wsuLink['href'] ?? $wsuLink['url'] ?? '#' }}">{{ $wsuLink['label'] ?? '' }}</a></li>
                 @endforeach
             </ul>
         @endif
