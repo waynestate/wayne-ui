@@ -7,7 +7,7 @@
  * shapes Laravel hands a front end are understood, because a form that
  * understands only one shows nothing at all for the other two.
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { auditComponent, mountInPage } from './helpers.js'
@@ -250,6 +250,12 @@ describe('RadioGroup', () => {
 
     target.focus()
     expect(document.activeElement).toBe(target)
+
+    // Unmounted explicitly, not left for setup.js's global afterEach: that
+    // one only clears document.body.innerHTML and never fires onUnmounted,
+    // so the ErrorSummary mounted above would keep its module-scope focus
+    // claim forever and demote every summary the rest of this file mounts.
+    page.unmount()
   })
 
   it('has no accessibility violations', async () => {
@@ -265,8 +271,27 @@ describe('ErrorSummary', () => {
     term: 'Choose a term.',
   }
 
+  // ErrorSummary.vue coordinates its instances through module-scope state
+  // (see its own header comment), which setup.js's global afterEach never
+  // clears: that afterEach only wipes document.body.innerHTML, and never
+  // calls a component's onUnmounted. Unmounting every summary made in this
+  // describe block, here, is what releases its claim between tests, the same
+  // release path a real page relies on when a summary goes away.
+  let wrappers = []
+
+  function mountSummary(options = {}) {
+    const wrapper = mountInPage(ErrorSummary, options)
+    wrappers.push(wrapper)
+    return wrapper
+  }
+
+  afterEach(() => {
+    wrappers.forEach((wrapper) => wrapper.unmount())
+    wrappers = []
+  })
+
   it('lists every failure as a link to its field', () => {
-    const summary = mountInPage(ErrorSummary, { props: { errors } })
+    const summary = mountSummary({ props: { errors } })
 
     expect(summary.classes()).toContain('wsu-error-summary')
     const links = summary.findAll('.wsu-error-summary__list a')
@@ -275,7 +300,7 @@ describe('ErrorSummary', () => {
   })
 
   it('takes focus on appearance rather than shouting from a live region', async () => {
-    const summary = mountInPage(ErrorSummary, { props: { errors } })
+    const summary = mountSummary({ props: { errors } })
     await nextTick()
 
     expect(summary.attributes('tabindex')).toBe('-1')
@@ -284,12 +309,12 @@ describe('ErrorSummary', () => {
   })
 
   it('becomes a live region when it is told not to steal focus', () => {
-    const summary = mountInPage(ErrorSummary, { props: { errors, autofocus: false } })
+    const summary = mountSummary({ props: { errors, autofocus: false } })
     expect(summary.attributes('role')).toBe('alert')
   })
 
   it('refocuses and announces a resubmission that fails with the exact same errors', async () => {
-    const summary = mountInPage(ErrorSummary, { props: { errors } })
+    const summary = mountSummary({ props: { errors } })
     await nextTick()
     expect(document.activeElement).toBe(summary.element)
 
@@ -308,7 +333,7 @@ describe('ErrorSummary', () => {
   })
 
   it('does not add a live region for a fresh, different set of errors', async () => {
-    const summary = mountInPage(ErrorSummary, { props: { errors } })
+    const summary = mountSummary({ props: { errors } })
     await nextTick()
 
     await summary.setProps({ errors: { term: 'Choose a term.' } })
@@ -323,7 +348,7 @@ describe('ErrorSummary', () => {
   })
 
   it('maps field names to ids when they differ', () => {
-    const summary = mountInPage(ErrorSummary, {
+    const summary = mountSummary({
       props: { errors, idFor: (name) => `form-${name}` },
     })
     expect(summary.find('a').attributes('href')).toBe('#form-reason')
@@ -346,7 +371,7 @@ describe('ErrorSummary', () => {
    * of the runtime's equivalent handling.
    */
   it('opts out of the shared runtime, so both never focus it', async () => {
-    const summary = mountInPage(ErrorSummary, { props: { errors } })
+    const summary = mountSummary({ props: { errors } })
     expect(summary.attributes('data-wsu-error-summary')).toBe('component')
 
     await nextTick()

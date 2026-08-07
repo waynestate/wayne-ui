@@ -249,11 +249,27 @@ it('imports the official adapter when the public template is installed under vit
     }
 });
 
-it('leaves the official adapter out of an internal install', function () {
-    // The other half of the same defect. An internal application that imported
-    // the official adapter would pull styles for chrome it never renders, and
-    // the import is what decides, so it has to be wrong in both directions to
-    // be right in either.
+it('imports the official adapter on an internal install too, because the template is a runtime decision', function () {
+    // THE DEFECT (live acceptance testing of 2.0.6, real Packagist install,
+    // driven in Chromium): this import used to be conditional on
+    // --template=public at install time. But the template is not an
+    // install-time-only decision. config/wayne-ui.php reads it from
+    // env('WAYNE_UI_TEMPLATE', ...), <x-wsu::app-shell template="public">
+    // documents a per-page override, and the Inertia path documents a
+    // per-request override via the wayneUi.app.template prop. An application
+    // installed with the default internal template that later opts a page
+    // into the public template shipped a completely unstyled official
+    // masthead: raw black text, an oversized shield SVG, no failed request,
+    // no console error, because nothing was missing as far as the browser
+    // was concerned. This was reproduced independently on both a clean Blade
+    // scaffold (per-page override) and an Inertia scaffold (per-request
+    // override), and adding this one import fixed it pixel for pixel.
+    //
+    // So the import is now unconditional: every install that wires the
+    // stylesheet gets it, public and internal alike. The cost is 10.2 kB of
+    // CSS that is inert unless official-chrome markup is on the page; the
+    // benefit is that the stylesheet is ready for a decision it does not get
+    // the last word on.
     $vite = base_path('vite.config.js');
     $css = base_path('resources/css/app.css');
     $files = app(Filesystem::class);
@@ -268,7 +284,7 @@ it('leaves the official adapter out of an internal install', function () {
 
         expect((string) $files->get($css))
             ->toContain('@import "@waynestate/wayne-ui-css";')
-            ->not->toContain('official');
+            ->toContain('@import "@waynestate/wayne-ui-css/official";');
     } finally {
         @unlink($vite);
         @unlink($css);
@@ -367,7 +383,13 @@ it('does not duplicate the import on a second run', function () {
             ->expectsOutputToContain('resources/css/app.css already imports WayneUI')
             ->assertSuccessful();
 
-        expect(substr_count(file_get_contents($css), '@import "@waynestate/wayne-ui-css";'))->toBe(1);
+        $written = (string) file_get_contents($css);
+
+        expect(substr_count($written, '@import "@waynestate/wayne-ui-css";'))->toBe(1)
+            // The official import is unconditional now, so it goes through the
+            // same idempotency check as every other import: present once after
+            // two runs, not once per run.
+            ->and(substr_count($written, '@import "@waynestate/wayne-ui-css/official";'))->toBe(1);
     } finally {
         @unlink($vite);
         @unlink($css);

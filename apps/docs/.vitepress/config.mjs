@@ -227,6 +227,30 @@ export default defineConfig({
     lineNumbers: false,
 
     /**
+     * Make code highlighting deterministic under load.
+     *
+     * Shiki abandons fine grained tokenization for a line that exceeds a 500 ms
+     * budget, wall clock, and VitePress offers no way to change that number. On
+     * a busy machine one line of one fence can blow the budget in one build and
+     * not the next, so two builds of identical source disagree by a few token
+     * spans, every content hash downstream of that fence changes, and
+     * check-artefact-fresh reads the noise as the committed site being behind
+     * its source. The 2.0.7 bump lost two rebuild cycles to exactly that, one
+     * flake in the Inertia guide and one in the accessibility page, under a
+     * load average the gates had just produced. Shiki reads the budget from the
+     * options object each transformer may mutate in preprocess, which is the
+     * one seam VitePress leaves open.
+     */
+    codeTransformers: [
+      {
+        name: 'wsu:deterministic-tokenization',
+        preprocess(code, options) {
+          options.tokenizeTimeLimit = 30000
+        },
+      },
+    ],
+
+    /**
      * Wrap every table in its own scroller.
      *
      * VitePress's own answer to a wide table is `display: block` on the table

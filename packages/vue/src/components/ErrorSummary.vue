@@ -1,3 +1,20 @@
+<script>
+/**
+ * The one summary allowed to hold focus right now, shared by every mounted
+ * `ErrorSummary`.
+ *
+ * This lives in a plain `<script>` block rather than inside `<script setup>`
+ * on purpose: `<script setup>` compiles into the body of each instance's own
+ * `setup()`, so anything declared there is per-instance, not shared. A plain
+ * `<script>` block in the same file is hoisted to module scope instead, which
+ * is the one place every mounted copy of this component can all see.
+ * `null` means no instance currently holds the claim, so the next arrival is
+ * free to take it. Nothing here touches `document` or `window`, so this
+ * stays safe to evaluate during server rendering.
+ */
+let claimant = null
+</script>
+
 <script setup>
 /**
  * The list of everything that failed validation, at the top of the form.
@@ -33,8 +50,20 @@
  * rather than sharing the job. Binding both would focus the element twice on
  * every arrival, and on a resubmission race the runtime's focus against
  * `remountKey` tearing the element down and recreating it.
+ *
+ * Opting out of the runtime means a page with more than one `ErrorSummary`,
+ * a form embedded inside another, or two independent forms, gets no
+ * coordination from it either, so this component reproduces the runtime's own
+ * rule itself: only one instance ever takes focus at a time, and every other
+ * instance currently showing errors is demoted to `role="alert"` instead, so
+ * it is announced rather than silently skipped. The claim lives in the plain
+ * `<script>` block above, outside any one instance's `setup()`, because that
+ * is the only place shared by every mounted copy of this component. An
+ * instance gives its claim back when its errors clear or it unmounts, at
+ * which point the next arrival is free to take it, the same as the first
+ * ever did.
  */
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { normalizeErrors } from '../composables/errors.js'
 
 const props = defineProps({
@@ -67,28 +96,75 @@ const repeated = ref(false)
 const remountKey = ref(0)
 let lastSignature = null
 
+/**
+ * This instance's own key into the module-scope `claimant` above. A `Symbol`
+ * rather than the component's `uid` or similar, because nothing about it
+ * needs to mean anything beyond being unique to this mounted copy.
+ */
+const token = Symbol('error-summary')
+
+/**
+ * True once another instance has already claimed focus, so this one carries
+ * `role="alert"` instead of taking focus, the same demotion the shared
+ * runtime gives a second summary present at init.
+ */
+const demoted = ref(false)
+
+function claimFocus() {
+  // A passive instance takes no part in coordination: `autofocus: false`
+  // already renders `role="alert"` and never focuses, which is the whole of
+  // what it owes. Claiming anyway would spend the one focus slot on an
+  // instance that will never use it, demoting the summary that actually
+  // wanted focus, and it is also what the shared runtime's contract says:
+  // opting out opts out of all of this, on every path.
+  if (!props.autofocus) return
+  if (claimant === null) {
+    claimant = token
+    demoted.value = false
+  } else if (claimant !== token) {
+    demoted.value = true
+  }
+}
+
+function releaseFocus() {
+  if (claimant === token) claimant = null
+  demoted.value = false
+}
+
 async function focusSummary() {
-  if (!props.autofocus || !items.value.length) return
+  if (!props.autofocus || !items.value.length || demoted.value) return
   await nextTick()
   root.value?.focus({ preventScroll: false })
 }
 
 function arrive() {
   if (!items.value.length) {
+    if (lastSignature !== null) releaseFocus()
     lastSignature = null
     repeated.value = false
     return
   }
-  const isRepeat = lastSignature !== null && signature.value === lastSignature
+  const isNewArrival = lastSignature === null
+  const isRepeat = !isNewArrival && signature.value === lastSignature
   repeated.value = isRepeat
   lastSignature = signature.value
   if (isRepeat) remountKey.value += 1
+  if (isNewArrival) claimFocus()
   focusSummary()
 }
 
 onMounted(() => {
-  lastSignature = items.value.length ? signature.value : null
+  if (items.value.length) {
+    lastSignature = signature.value
+    claimFocus()
+  } else {
+    lastSignature = null
+  }
   focusSummary()
+})
+
+onUnmounted(() => {
+  releaseFocus()
 })
 
 /**
@@ -116,7 +192,7 @@ watch(() => [props.errors, signature.value], arrive)
     class="wsu-error-summary"
     data-wsu-error-summary="component"
     tabindex="-1"
-    :role="!autofocus || repeated ? 'alert' : undefined"
+    :role="!autofocus || repeated || demoted ? 'alert' : undefined"
   >
     <component :is="`h${titleLevel}`">{{ title }}</component>
     <ul class="wsu-error-summary__list">

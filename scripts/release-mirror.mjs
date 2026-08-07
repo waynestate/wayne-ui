@@ -41,7 +41,7 @@
  * effect of a sync.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -241,6 +241,70 @@ if (!checkOnly) {
   // Safe here: --cached only touches the index, and the working tree copy this
   // would supposedly destroy does not exist.
   git(MIRROR, 'rm', '-r', '-q', '-f', '--cached', '--ignore-unmatch', ...BUILT, ...PRIVATE)
+
+  /**
+   * Delete any on-disk path whose CASE disagrees with the index before
+   * checkout-index writes, or a case-only rename silently un-happens.
+   *
+   * Found when it happened, at the first release after a Pages to pages
+   * rename. This filesystem is case insensitive, so checkout-index writing
+   * `pages/Catalog.vue` landed the file inside the still-existing `Pages`
+   * directory, the sweep below then compared the on-disk spelling against the
+   * index, found `Pages/Catalog.vue` in no index, and deleted the file it had
+   * just written. The blob verification refused the release, which is the
+   * right failure, and this is the fix: anything on disk that matches an index
+   * path case insensitively but not exactly is the OLD spelling, and removing
+   * it first lets checkout-index create the directory fresh with the casing
+   * the index records.
+   */
+  const indexPaths = new Set(git(MIRROR, 'ls-files').split('\n').filter(Boolean))
+  const indexLower = new Map([...indexPaths].map((path) => [path.toLowerCase(), path]))
+  const stale = []
+  const findStale = (dir) => {
+    for (const entry of readdirSync(join(MIRROR, dir || '.'), { withFileTypes: true })) {
+      if (!dir && entry.name === '.git') continue
+      const path = dir ? `${dir}/${entry.name}` : entry.name
+      if (entry.isDirectory()) {
+        findStale(path)
+        continue
+      }
+      const canonical = indexLower.get(path.toLowerCase())
+      if (canonical && canonical !== path && !indexPaths.has(path)) stale.push(path)
+    }
+  }
+  findStale('')
+  for (const path of stale) rmSync(join(MIRROR, path))
+
+  /**
+   * And prune the directories those deletions emptied, walking upward. The
+   * first version of this fix deleted the files and left the empty `Pages`
+   * directory standing, and checkout-index, asked to create `pages/`, reused
+   * the case insensitive match rather than making a new directory, which put
+   * every file straight back on the old spelling. A directory entry's case is
+   * as load bearing as a file's.
+   */
+  const emptied = [...new Set(stale.map((path) => path.split('/').slice(0, -1).join('/')))]
+  for (let dir of emptied) {
+    while (dir) {
+      // rmdirSync, not rmSync: rmSync without `recursive` THROWS on a
+      // directory, and the first version of this loop wrapped that throw in a
+      // catch that treated it as "done", so the prune silently never pruned
+      // and the stale-cased directory survived to be reused. A catch that
+      // converts a failure into a success is the exact defect half this
+      // repository's postmortems describe, and it got written here anyway,
+      // inside a fix, on the same day. The catch now only covers the one
+      // thing it means: a directory that is not empty or already gone ends
+      // the upward walk.
+      try {
+        if (readdirSync(join(MIRROR, dir)).length > 0) break
+        rmdirSync(join(MIRROR, dir))
+      } catch {
+        break
+      }
+      dir = dir.split('/').slice(0, -1).join('/')
+    }
+  }
+
   git(MIRROR, 'checkout-index', '-a', '-f')
 
   // The filtered files are written over the checked-out copies and staged from

@@ -1,6 +1,6 @@
 {
   "name": "@waynestate/wayne-ui-tokens",
-  "version": "2.0.6",
+  "version": "2.0.7",
   "description": "Wayne State University design tokens. Brand color, type, spacing and motion, with WCAG contrast requirements declared alongside the values.",
   "license": "MIT",
   "homepage": "https://wayneui.apps.wayne.edu",

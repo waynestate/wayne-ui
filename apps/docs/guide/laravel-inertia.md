@@ -112,7 +112,15 @@ and the stylesheet in `resources/css/app.css`:
 ```css
 @import "tailwindcss";
 @import "@waynestate/wayne-ui-css";
+@import "@waynestate/wayne-ui-css/official";
 ```
+
+`/official` layers the wayne.edu masthead and footer styling on top of the
+base stylesheet, 10.2 kB and inert unless official-chrome markup is on the
+page. It is included even if this application never shows the public template
+today, because `wayneUi.app.template` is a runtime decision: [the layout
+below](#_5-a-layout) can switch a page to it without a new build, and the
+stylesheet needs to already be there when it does.
 
 ### Pointing the sprite at the CDN
 
@@ -425,6 +433,12 @@ the chrome per page, which is what `apps/examples/laravel-inertia`'s own
 `Catalog.vue` and `Registration.vue` do today, each independently choosing the
 masthead, the `AppBar` variant and the footer, with nothing to notice if the
 two pages drift apart.
+
+An application installed under 2.0.6 or earlier without `--template=public`
+needs `@import "@waynestate/wayne-ui-css/official";` added to
+`resources/css/app.css` by hand before `isPublic` switching a page to
+`public` here renders styled, rather than as raw black text and an oversized
+shield.
 
 ```vue
 <!-- resources/js/layouts/WsuLayout.vue -->

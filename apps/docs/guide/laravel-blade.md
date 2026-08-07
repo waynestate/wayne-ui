@@ -321,6 +321,12 @@ official wayne.edu masthead above your bar and the university footer below it,
 read at render time from the HTML fragments in `public/vendor/wayne-ui`. They are
 never copied into a Blade view.
 
+An application on the Vite strategy installed under 2.0.6 or earlier without
+`--template=public` needs `@import "@waynestate/wayne-ui-css/official";` added
+to `resources/css/app.css` by hand before either switch above renders styled,
+rather than as raw black text and an oversized shield. The default no-build
+strategy is not affected: it picks the official stylesheet at render time.
+
 ## 7. Assets
 
 By default the shell links `public/vendor/wayne-ui/wayne-ui.css` and the theme
@@ -501,7 +507,15 @@ and adds the import to `resources/css/app.css`:
 @import "tailwindcss";
 @plugin "daisyui" { themes: wsu --default, wsu-dark --prefersdark; }
 @import "@waynestate/wayne-ui-css";
+@import "@waynestate/wayne-ui-css/official";
 ```
+
+`/official` layers the wayne.edu masthead and footer styling on top of the
+base stylesheet, 10.2 kB and inert unless official-chrome markup is on the
+page. `wayne-ui:install` writes this import unconditionally as of 2.0.7,
+because the template is a runtime decision: [the public template
+section](#_6-the-public-template) below can turn it on per page without a
+rebuild, and the stylesheet needs to already be there when it does.
 
 Then the stylesheet is fingerprinted and hot module reload works. See
 [Theming](/theming) for what the daisyUI and shadcn-vue lines actually do.

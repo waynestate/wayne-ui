@@ -604,6 +604,47 @@
 }
 
 /**
+ * Inline code inside every custom block, colour-contrast corrected.
+ *
+ * The default theme paints this code with the block's own accent colour
+ * (var(--vp-c-tip-1), var(--vp-c-danger-1), and so on) on the block's own soft
+ * background colour used twice: once for the block itself and a second time
+ * for the code chip on top of it. Two low-alpha layers of the same tint stack
+ * lighter than either measures alone, which is what a `::: tip` block with
+ * inline code caught on /docs/guide/vue: #9ebbb6 on the doubled tint #3d514d
+ * read 4.12:1 in dark mode, short of the 4.5:1 this site holds everything to.
+ * `::: danger` and `::: caution` share the same construction with red instead
+ * of green and measured 4.4:1 in light and 4.12:1 in dark; info, note,
+ * important and warning were not failing today but are the identical
+ * construction with a different hue, so all eight get the fix rather than
+ * only the two a page happened to use.
+ *
+ * The fix gives the code chip a solid background, --vp-c-bg-soft, instead of
+ * a second helping of the block's own tint, so there is one layer between the
+ * accent colour and the page rather than two. Re-measured after the change,
+ * on --vp-c-bg-soft (#fafafa light, #1f322e dark):
+ *   light   info/note/tip   #0c5449 on #fafafa   8.45:1 (was already clear)
+ *   light   important       #6f42c1 on #fafafa   6.24:1 (was already clear)
+ *   light   warning         #915930 on #fafafa   5.47:1 (was already clear)
+ *   light   danger/caution  #b8272c on #fafafa   5.98:1 (was 4.4:1)
+ *   dark    info/note/tip   #9ebbb6 on #1f322e   6.59:1 (was 4.12:1)
+ *   dark    important       #c8abfa on #1f322e   6.86:1 (was already clear)
+ *   dark    warning         #f9b44e on #1f322e   7.51:1 (was already clear)
+ *   dark    danger/caution  #f66f81 on #1f322e   4.83:1 (was 4.12:1)
+ * Every pairing clears 4.5:1, dark danger and caution by the smallest margin.
+ */
+.vp-doc .custom-block.info code,
+.vp-doc .custom-block.note code,
+.vp-doc .custom-block.tip code,
+.vp-doc .custom-block.important code,
+.vp-doc .custom-block.warning code,
+.vp-doc .custom-block.danger code,
+.vp-doc .custom-block.caution code,
+.vp-doc .custom-block.details code {
+  background-color: var(--vp-c-bg-soft);
+}
+
+/**
  * Headings in the display face, at the weight and tracking base.css sets.
  *
  * Values rather than the --wsu-* custom properties, for the reason given at the

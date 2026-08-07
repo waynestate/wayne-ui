@@ -302,22 +302,29 @@ class InstallCommand extends Command
 
         $imports = ['@import "@waynestate/wayne-ui-css";'];
 
-        // The public template renders the official wayne.edu masthead and
-        // footer, and the styles that sit them next to WayneUI layout live in a
-        // separate import. Without it the official chrome renders as raw
-        // unstyled markup, with no console error and no failed request, because
-        // nothing is missing as far as the browser is concerned.
+        // The official wayne.edu masthead and footer render through the
+        // /official adapter, and the styles that sit them next to WayneUI
+        // layout live in that separate import. Without it the official chrome
+        // renders as raw unstyled markup: no console error, no failed request,
+        // because nothing is missing as far as the browser is concerned.
         //
-        // WHY this is keyed off the template and not the stack: on the non-Vite
-        // path `Asset::stylesheet()` already picks `wayne-ui-official.css` for a
-        // public application, so that path was always correct. Under Vite the
-        // shell emits `@vite(...)` and nothing else, and the entry list is the
-        // same whichever template is chosen, so this import is the only thing
-        // that can carry it. A public application installed the way the guide
-        // says to install it got the official chrome with none of its styles.
-        if ($template === 'public') {
-            $imports[] = '@import "@waynestate/wayne-ui-css/official";';
-        }
+        // This import used to be conditional on --template=public at install
+        // time. Live acceptance testing of 2.0.6 found that the template is not
+        // an install-time-only decision: config/wayne-ui.php reads it from
+        // env('WAYNE_UI_TEMPLATE', ...), the Blade guide documents a per-page
+        // override with <x-wsu::app-shell template="public">, and the Inertia
+        // guide documents a per-request override through the
+        // wayneUi.app.template prop. Both overrides broke silently on an
+        // application installed with the internal template: the official
+        // masthead rendered with raw black text and an oversized shield SVG,
+        // and nothing anywhere said why. Because the template is read from env
+        // and can be overridden per page, the stylesheet has to be ready for it
+        // at any point, not only when the installer happened to be told
+        // "public". So the import is unconditional now: every install that
+        // wires the stylesheet gets it, public and internal alike. The cost is
+        // 10.2 kB of CSS that is inert unless official-chrome markup is on the
+        // page.
+        $imports[] = '@import "@waynestate/wayne-ui-css/official";';
 
         // The adapters are separate imports and are NOT pulled in by the main
         // stylesheet: importing a daisyUI theme registration into a project
