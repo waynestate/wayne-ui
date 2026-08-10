@@ -13,6 +13,8 @@ import { useData, useRoute } from 'vitepress'
 
 import { nameScrollableCodeBlocks } from './code-blocks'
 import { containMobileNav } from './mobile-nav'
+import { hideSearchShortcutHint } from './search-hint'
+import { demoteSidebarGroupHeadings } from './sidebar-headings'
 import CodeTabs from './components/CodeTabs.vue'
 import ComponentDoc from './components/ComponentDoc.vue'
 import ComponentIndex from './components/ComponentIndex.vue'
@@ -112,13 +114,19 @@ export default {
     onMounted(() => {
       release = containMobileNav()
       requestAnimationFrame(nameScrollableCodeBlocks)
+      requestAnimationFrame(hideSearchShortcutHint)
+      demoteSidebarGroupHeadings()
     })
 
     onUnmounted(() => release())
 
     watch(
       () => route.path,
-      () => nextTick(() => requestAnimationFrame(nameScrollableCodeBlocks)),
+      () =>
+        nextTick(() => {
+          requestAnimationFrame(nameScrollableCodeBlocks)
+          demoteSidebarGroupHeadings()
+        }),
     )
   },
 

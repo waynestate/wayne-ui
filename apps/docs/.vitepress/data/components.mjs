@@ -1804,6 +1804,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       'aria-roledescription="carousel" and "slide" announce this as a carousel rather than a generic tab set, without changing the underlying role or its keyboard contract.',
       'Roving tabindex on the dots, so Tab enters and leaves the set rather than walking every dot (2.1.1).',
       'Nothing here moves without being asked, so WCAG 2.2.2 does not apply and there is no pause control to omit by mistake.',
+      'A hidden role="status" paragraph announces the slide Previous or Next just moved to (4.1.3). Those two buttons keep focus on themselves rather than a dot, so without it a screen reader user who presses one hears nothing change. It is filled in only on a press, never turned into the live region itself, which would announce on every autoplay tick if this carousel grew one.',
     ],
     preview: `<div class="wsu-carousel" data-wsu-carousel role="region" aria-roledescription="carousel" aria-label="Campus highlights">
   <div class="wsu-carousel__slides">
@@ -1814,6 +1815,7 @@ Breadcrumbs::pushAsHeading('Select courses');
       <p class="wsu-prose"><strong>Extended advising hours.</strong> Advising is open until 7 PM on Tuesdays this month.</p>
     </div>
   </div>
+  <p class="wsu-carousel__status wsu-sr-only" role="status" data-wsu-carousel-status></p>
   <div class="wsu-carousel__controls">
     <button type="button" class="wsu-carousel__prev" aria-label="Previous slide">
       <svg class="wsu-icon" aria-hidden="true"><use href="/assets/wayne-ui/icons.svg#wsu-chevron-left"/></svg>
@@ -1843,6 +1845,10 @@ Breadcrumbs::pushAsHeading('Select courses');
       …
     </div>
   </div>
+
+  <!-- Filled by packages/css/src/theme.js with the slide Previous or Next
+       just moved to. Starts empty; never the region itself. -->
+  <p class="wsu-carousel__status wsu-sr-only" role="status" data-wsu-carousel-status></p>
 
   <div class="wsu-carousel__controls">
     <button type="button" class="wsu-carousel__prev" aria-label="Previous slide">…</button>

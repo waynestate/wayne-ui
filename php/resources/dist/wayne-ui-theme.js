@@ -1122,6 +1122,18 @@ function initTabs(root = document) {
  * There is no autoplay and therefore nothing to pause. See the comment beside
  * `.wsu-carousel__slide` in components.css for why that is a decision rather
  * than an omission.
+ *
+ * `selectTab()` itself stays untouched, because `Tabs` shares it and does not
+ * need this: moving focus onto a newly selected tab already gets it announced.
+ * Previous and Next keep focus on themselves rather than moving it to a dot,
+ * so nothing else on the page tells a screen reader user the slide changed.
+ * Reported externally against the deployed 2.0.7 showcase: pressing either
+ * button announced nothing. `choose()` below wraps `selectTab()` for every
+ * carousel entry point, click, arrow key or Previous/Next, and writes the
+ * newly selected dot's own name into `[data-wsu-carousel-status]`, a hidden
+ * `role="status"` paragraph that starts empty in the markup and is never the
+ * carousel region itself: a live region on the whole track would announce on
+ * every autoplay tick if this carousel ever grew one.
  */
 function activeCarouselIndex(tabs) {
   return Math.max(tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true'), 0)
@@ -1136,14 +1148,21 @@ function initCarousels(root = document) {
     if (!tabs.length) return
     wrapper.dataset.wsuCarouselBound = 'true'
 
+    const status = wrapper.querySelector('[data-wsu-carousel-status]')
+
+    function choose(tab) {
+      selectTab(tabs, tab)
+      if (status) status.textContent = tab.textContent.trim()
+    }
+
     function focusTab(index) {
       const tab = tabs[(index + tabs.length) % tabs.length]
       tab.focus()
-      selectTab(tabs, tab)
+      choose(tab)
     }
 
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => selectTab(tabs, tab))
+      tab.addEventListener('click', () => choose(tab))
 
       tab.addEventListener('keydown', (event) => {
         const keys = {
@@ -1160,7 +1179,7 @@ function initCarousels(root = document) {
       })
     })
 
-    const step = (delta) => selectTab(tabs, tabs[(activeCarouselIndex(tabs) + delta + tabs.length) % tabs.length])
+    const step = (delta) => choose(tabs[(activeCarouselIndex(tabs) + delta + tabs.length) % tabs.length])
 
     wrapper.querySelector('.wsu-carousel__prev')?.addEventListener('click', () => step(-1))
     wrapper.querySelector('.wsu-carousel__next')?.addEventListener('click', () => step(1))

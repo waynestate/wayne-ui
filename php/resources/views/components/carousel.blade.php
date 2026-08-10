@@ -15,6 +15,14 @@
     no pause button to go with one. <x-wsu::text-rotate> is the component for
     content that should rotate unattended, and it carries the pause control
     that decision requires.
+
+    `wsu-carousel__status` is where that same script announces the slide
+    Previous and Next just moved to: those two buttons keep focus on
+    themselves rather than moving it to a dot, so without this a screen
+    reader user who presses one hears nothing change. It renders empty and is
+    filled only once a control here is used, never turned into the live
+    region itself, which would announce on every autoplay tick if this
+    carousel ever grew one.
 --}}
 @props([
     'slides' => [],
@@ -45,6 +53,8 @@
                  @unless ($wsuIndex === $wsuSelectedIndex) hidden @endunless>{{ $__laravel_slots[$wsuId] ?? '' }}</div>
         @endforeach
     </div>
+
+    <p class="wsu-carousel__status wsu-sr-only" role="status" data-wsu-carousel-status></p>
 
     <div class="wsu-carousel__controls">
         <button type="button" class="wsu-carousel__prev" aria-label="Previous slide">

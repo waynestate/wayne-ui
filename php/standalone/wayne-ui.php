@@ -89,7 +89,7 @@ declare(strict_types=1);
 
 if (! defined('WSU_WAYNE_UI')) {
     /** The WayneUI release this file belongs to. */
-    define('WSU_WAYNE_UI', '2.0.0');
+    define('WSU_WAYNE_UI', '2.0.8');
 }
 
 if (! function_exists('wsu_e')) {
@@ -3003,6 +3003,14 @@ if ($dismissible) { ?>
      * is the function for content that should rotate unattended, and it
      * carries the pause control that decision requires.
      *
+     * `wsu-carousel__status` is where that same script announces the slide
+     * Previous and Next just moved to: those two buttons keep focus on
+     * themselves rather than moving it to a dot, so without this a screen
+     * reader user who presses one hears nothing change. It renders empty and
+     * is filled only once a control here is used, never turned into the live
+     * region itself, which would announce on every autoplay tick if this
+     * carousel ever grew one.
+     *
      * @param  array<int, array{id?: string|int, label: string, content: string}>  $slides
      */
     function wsu_carousel(array $slides, string $label): string
@@ -3027,6 +3035,7 @@ if ($dismissible) { ?>
 
         return '<div class="wsu-carousel" data-wsu-carousel role="region" aria-roledescription="carousel" aria-label="'.wsu_e($label).'">'
             .'<div class="wsu-carousel__slides">'.$panels.'</div>'
+            .'<p class="wsu-carousel__status wsu-sr-only" role="status" data-wsu-carousel-status></p>'
             .'<div class="wsu-carousel__controls">'
             .'<button type="button" class="wsu-carousel__prev" aria-label="Previous slide">'.wsu_icon('chevron-left').'</button>'
             .'<div class="wsu-carousel__dots" role="tablist" aria-label="Slides in '.wsu_e($label).'">'.$tabs.'</div>'

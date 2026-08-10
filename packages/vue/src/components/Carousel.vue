@@ -20,8 +20,26 @@
  * `initTabs()`: Vue already owns `aria-selected` here, and a plain DOM
  * listener bound to the same dot would race it, selecting and immediately
  * reverting.
+ *
+ * Previous and Next keep focus on themselves rather than moving it to a dot,
+ * so nothing else on the page tells a screen reader user the slide changed.
+ * Reported externally against the deployed 2.0.7 showcase: pressing either
+ * button announced nothing. `select()` is the one function every control here
+ * calls to change the slide, so it is also where the hidden status paragraph
+ * is filled in, with the same text the current dot already carries for its
+ * own name. It starts empty and stays that way until a control here is
+ * actually used, rather than reflecting `modelValue` reactively, so mounting
+ * the carousel or a parent setting the initial slide announces nothing. It is
+ * never the carousel region itself that is marked live, only this paragraph:
+ * a live region on the whole track would announce on every autoplay tick if
+ * this carousel ever grew one.
+ *
+ * `data-wsu-carousel-status` on that paragraph carries no behavior of its own
+ * here, the same as `data-wsu-carousel="component"` above it: it is present
+ * so the markup this component emits matches the hook the other three paths
+ * carry, which is what the markup contract checks.
  */
-import { computed, nextTick, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import Icon from './Icon.vue'
 
 const props = defineProps({
@@ -40,12 +58,17 @@ const dotRefs = useTemplateRef('dotRefs')
 
 const selected = computed(() => props.modelValue || props.slides[0]?.id || '')
 const activeIndex = computed(() => Math.max(props.slides.findIndex((slide) => slide.id === selected.value), 0))
+const announcement = ref('')
 
 const slideId = (id) => `${uid}-slide-${id}`
 const tabId = (id) => `${uid}-tab-${id}`
 
 function select(id) {
   emit('update:modelValue', id)
+
+  const index = props.slides.findIndex((slide) => slide.id === id)
+  const slide = props.slides[index]
+  announcement.value = slide ? `Slide ${index + 1}: ${slide.label}` : ''
 }
 
 async function focusDot(index) {
@@ -95,6 +118,8 @@ function step(delta) {
         <slot :name="slide.id" :slide="slide" />
       </div>
     </div>
+
+    <p class="wsu-carousel__status wsu-sr-only" role="status" data-wsu-carousel-status>{{ announcement }}</p>
 
     <div class="wsu-carousel__controls">
       <button type="button" class="wsu-carousel__prev" aria-label="Previous slide" @click="step(-1)">

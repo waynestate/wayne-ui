@@ -1,5 +1,9 @@
 ---
-title: WayneUI
+# Not "WayneUI": titleTemplate below appends " | WayneUI" to every page, and
+# that title turned this page's own tab into "WayneUI | WayneUI", which said
+# nothing about it being documentation. The showcase site at / carries the
+# WayneUI name already; the tab that names the docs has to say so.
+title: Documentation
 description: The Wayne State University design system. One set of brand tokens, one set of components, four ways to use them.
 ---
 

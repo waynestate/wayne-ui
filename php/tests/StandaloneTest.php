@@ -588,6 +588,21 @@ it('renders a carousel with its dots handed to the shared runtime, and no autopl
     expect($html)->not->toContain('aria-pressed');
 });
 
+it('carries a status paragraph for the shared runtime to announce a slide change into, and it starts empty', function () {
+    // Previous and Next keep focus on themselves, so nothing else on the
+    // page tells a screen reader user the slide changed. Reported externally
+    // against the deployed 2.0.7 showcase: pressing either button announces
+    // nothing. The paragraph is what packages/css/src/theme.js writes the
+    // new slide's name into; it is not the region itself, which would
+    // announce on every autoplay tick if this carousel ever grew one.
+    $html = wsu_carousel([
+        ['id' => 'aid', 'label' => 'Apply for financial aid', 'content' => '<p>The priority deadline for Fall 2027 is March 1.</p>'],
+        ['id' => 'advising', 'label' => 'Extended advising hours', 'content' => '<p>Advising is open until 7 PM on Tuesdays this month.</p>'],
+    ], 'Campus highlights');
+
+    expect($html)->toContain('<p class="wsu-carousel__status wsu-sr-only" role="status" data-wsu-carousel-status></p>');
+});
+
 it('never lets a status dot carry its status by colour alone', function () {
     expect(wsu_status_dot('Registration open', ['variant' => 'success']))->toBe(
         '<span class="wsu-status-dot wsu-status-dot--success">'
@@ -1966,4 +1981,19 @@ it('renders a string footer_mark as a real img with alt, not the themed div', fu
         // image with no alt of its own; a real <img> already has one.
         ->not->toContain('role="img"')
         ->not->toContain('aria-label="College of Engineering"');
+});
+
+it('carries the release version in WSU_WAYNE_UI, matching package.json', function () {
+    // The constant's own comment says it exists for detection and version
+    // checks, and it shipped saying 2.0.0 through seven releases because the
+    // bump ritual edited every package.json and no gate ever read this line.
+    // A 2.0.7 acceptance run against the really published package found it.
+    // Comparing against the root package.json makes the next bump fail here
+    // until this file is bumped with it.
+    $manifest = json_decode(
+        (string) file_get_contents(dirname(__DIR__, 2).'/package.json'),
+        true,
+    );
+
+    expect(WSU_WAYNE_UI)->toBe($manifest['version']);
 });

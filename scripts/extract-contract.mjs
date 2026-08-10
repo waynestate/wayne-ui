@@ -90,6 +90,7 @@ const COMPONENTS = [
   'wsu-carousel__tab',
   'wsu-carousel__prev',
   'wsu-carousel__next',
+  'wsu-carousel__status',
   'wsu-field',
   'wsu-stat',
   'wsu-pagination',

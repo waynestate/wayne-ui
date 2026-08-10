@@ -272,7 +272,14 @@
            packages/css/src/theme.js, so aria-selected, tabindex and hidden
            only ever change together. It never advances on its own, so unlike
            the rotator just below it needs no pause control for WCAG 2.2.2:
-           nothing here moves unless someone presses Previous, Next or a dot. -->
+           nothing here moves unless someone presses Previous, Next or a dot.
+           The status paragraph is where that same script announces the slide
+           Previous and Next just moved to: those two buttons keep focus on
+           themselves rather than moving it to a dot, so without this a screen
+           reader user who presses one hears nothing change. It starts empty
+           and is filled only once a control here is used, never turned into
+           the live region itself, which would announce on every autoplay
+           tick if this carousel ever grew one. -->
       <div class="wsu-carousel" data-wsu-carousel role="region" aria-roledescription="carousel" aria-label="Campus highlights" style="margin-block-end:var(--wsu-space-6)">
         <div class="wsu-carousel__slides">
           <div class="wsu-carousel__slide" role="tabpanel" aria-roledescription="slide" id="highlight-panel-1" aria-labelledby="highlight-tab-1" tabindex="0">
@@ -285,6 +292,7 @@
             <p class="wsu-prose"><strong>Career fair, February 3.</strong> Meet employers from more than 40 regional companies in the Student Center.</p>
           </div>
         </div>
+        <p class="wsu-carousel__status wsu-sr-only" role="status" data-wsu-carousel-status></p>
         <div class="wsu-carousel__controls">
           <button type="button" class="wsu-carousel__prev" aria-label="Previous slide">
             <svg class="wsu-icon" aria-hidden="true"><use href="/v2/icons.svg#wsu-chevron-left"/></svg>

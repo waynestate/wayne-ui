@@ -1,5 +1,5 @@
 /*!
- * WayneUI 2.0.7: Wayne State University design system
+ * WayneUI 2.0.8: Wayne State University design system
  *
  * Self-contained: this file plus ./fonts, ./marks and ./icons.svg need no
  * network access and no build step. Link it and write HTML.
@@ -816,6 +816,29 @@
 
   .wsu-skip-link:focus {
     translate: 0 0;
+  }
+
+  /**
+   * The generic focus ring is unreadable here. In the light theme
+   * --wsu-focus-ring resolves to the exact value of --wsu-brand, which is also
+   * this control's own background and the masthead's it sits above: a ring
+   * declared in the stylesheet and absent on screen, in one theme only, which is
+   * why source inspection alone did not find it.
+   *
+   * The fix is the same pairing chrome.css already uses for a control whose own
+   * surface is brand-coloured, extended so the painted halo covers the ring's
+   * own footprint rather than only the gap beside it. Without that widening the
+   * ring still fails wherever this link is shown outside the masthead, such as
+   * its own entry in the component gallery, because the halo would stop short
+   * of the ring and the page's true background would touch it directly.
+   */
+  .wsu-skip-link:focus-visible {
+    outline-color: var(--wsu-chrome-on-chrome-focus);
+    box-shadow:
+      var(--wsu-shadow-lg),
+      0 0 0
+        calc(var(--wsu-size-focus-ring-offset) + var(--wsu-size-focus-ring-width) + 0.0625rem)
+        var(--wsu-chrome-bar);
   }
 
   /** Force-colors / Windows High Contrast mode. */

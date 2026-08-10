@@ -6,7 +6,7 @@
  *
  *   dist/wayne-ui.css        tokens + fonts + base + chrome + components
  *   dist/wayne-ui-theme.js   theme switching and the drawer, no dependencies
- *   dist/icons.svg           Lucide sprite, subset to what the components use
+ *   dist/icons.svg           icon sprite, subset to what the components use
  *   dist/fonts/*.woff2       self-hosted Lato
  *   dist/marks/*.svg         the university marks
  *
@@ -166,7 +166,8 @@ cpSync(join(SRC, 'theme.js'), join(DIST, 'wayne-ui-theme.js'))
 
 /**
  * Lucide, subset to the icons the components actually reference and emitted as
- * a single <symbol> sprite.
+ * a single <symbol> sprite. A name that also exists in assets/icons is drawn
+ * here instead; see localIconDir below.
  *
  * WayneUI 1.x shipped Font Awesome 4.7, six font files, about 1.2 MB, to draw
  * a handful of glyphs. A sprite of the icons in use is a couple of kilobytes and
@@ -184,16 +185,35 @@ const ICONS = [
 ]
 
 const lucideDir = join(ROOT, 'node_modules', 'lucide-static', 'icons')
+
+/**
+ * Icons drawn here rather than taken from Lucide.
+ *
+ * One so far, and it needed a reason: `accessibility` is the link to the page
+ * that argues this system's accessibility case, and Lucide draws that as a
+ * figure in a wheelchair mid push, which is both narrower than the idea and
+ * unreadable at the 16px the app bar renders it at. assets/icons/accessibility.svg
+ * is the universal access mark instead, and its own comment carries the
+ * reasoning and the provenance.
+ *
+ * A file here wins over the Lucide icon of the same name, so the sprite id and
+ * every `<Icon name="...">` already written stay exactly as they were. Comments
+ * are stripped: they are for whoever opens the source, and the sprite is
+ * redistributed to every consumer.
+ */
+const localIconDir = join(ROOT, 'assets', 'icons')
 const symbols = []
 const missing = []
 
 for (const name of ICONS) {
-  const file = join(lucideDir, `${name}.svg`)
+  const local = join(localIconDir, `${name}.svg`)
+  const file = existsSync(local) ? local : join(lucideDir, `${name}.svg`)
   if (!existsSync(file)) {
     missing.push(name)
     continue
   }
-  const raw = readFileSync(file, 'utf8')
+  const source = readFileSync(file, 'utf8')
+  const raw = file === local ? source.replace(/<!--[\s\S]*?-->/g, '') : source
   const inner = raw
     .replace(/<svg[^>]*>/, '')
     .replace('</svg>', '')
@@ -225,11 +245,13 @@ if (missing.length) {
 
 const sprite = `<?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Lucide icon sprite, subset to the icons WayneUI components reference.
+  Icon sprite, subset to the icons WayneUI components reference.
   Use as: <svg class="wsu-icon" aria-hidden="true"><use href="icons.svg#wsu-menu"/></svg>
   An icon that carries meaning on its own needs a name: drop aria-hidden and
   add role="img" with an <title>, or label the control around it.
-  Lucide is ISC licensed.
+  Lucide, ISC licensed, except wsu-accessibility, which is the universal access
+  mark drawn for WayneUI and carries this package's own MIT license.
+  See packages/css/assets/icons/accessibility.svg.
 
   The root carries width="0" height="0" aria-hidden="true" rather than a
   style attribute. Presentation attributes are not governed by style-src-attr,

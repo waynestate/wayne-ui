@@ -286,41 +286,26 @@
 }
 
 /**
- * Search sits at the right end, after the navigation.
+ * No `order` on the toolbar. This used to read search-appearance-overflow
+ * after the navigation, moved there with `order`, and the comment here said
+ * plainly that `order` moves the boxes and not the document: search stayed
+ * first in the DOM and therefore first in the tab sequence, which put it two
+ * stops before the nav links it now sat visually after. An outside review of
+ * 2.0.7 tabbed the bar and found exactly that, jumping from search on the far
+ * left back to the nav links visually to its right, then forward past search
+ * again to reach appearance and the Showcase link: a 2.4.3 failure, not a
+ * cosmetic one.
  *
- * The default theme puts it first and lets it grow, which pushes the nav to the
- * right and leaves the bar reading search-then-links. The application bar puts
- * the search next to the other controls at the end, so this matches it: the
- * menu takes the free space instead, and search, appearance and the overflow
- * menu line up after it.
- *
- * A caveat worth writing down. This is `order`, so it moves the boxes and not
- * the document: search is still first in the DOM and therefore still first in
- * the tab sequence, which is now the fourth control from the left. Within a
- * single toolbar of six controls that stays operable, and the alternative is
- * overriding VitePress's navbar component to move the node itself. If the gap
- * between reading order and focus order is judged too much, that override is
- * the fix rather than a positive tabindex.
+ * The fix the old comment offered was overriding the navbar component to move
+ * the node itself. `VPNavBar.vue` is the component that hardcodes this
+ * sequence, and `vitepress/theme` does not export it, only the leaf
+ * `VPNavBarSearch`; reaching it means vendoring the chain above it too
+ * (`Layout`, `VPNav`, `NavBar`) and re-implementing the scroll-driven
+ * background and sidebar-aware width it already carries, to move five
+ * elements. Dropping `order` instead means the toolbar reads in the same
+ * sequence VitePress ships it in, search first, which is a sequence already
+ * known to pass 2.4.3 rather than one being asserted here for the first time.
  */
-#app .VPNavBar .VPNavBarMenu {
-  order: 1;
-  margin-left: auto;
-}
-
-#app .VPNavBar .VPNavBarSearch {
-  order: 2;
-  flex-grow: 0;
-  padding-left: 24px;
-}
-
-#app .VPNavBar .VPNavBarAppearance {
-  order: 3;
-}
-
-#app .VPNavBar .VPNavBarExtra,
-#app .VPNavBar .VPNavBarHamburger {
-  order: 4;
-}
 
 /**
  * VitePress leaves the bar transparent in three states: the home page before it

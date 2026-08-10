@@ -935,6 +935,7 @@
         "wsu-carousel__prev",
         "wsu-carousel__slide",
         "wsu-carousel__slides",
+        "wsu-carousel__status",
         "wsu-carousel__tab",
         "wsu-checkbox",
         "wsu-codeblock",
@@ -1038,6 +1039,7 @@
       ],
       "dataAttributes": [
         "data-wsu-carousel",
+        "data-wsu-carousel-status",
         "data-wsu-codeblock",
         "data-wsu-codeblock-copy",
         "data-wsu-codeblock-label",
@@ -1607,6 +1609,15 @@
           ],
           "a11y": [
             "aria-label"
+          ],
+          "count": 1
+        },
+        "wsu-carousel__status": {
+          "tags": [
+            "p"
+          ],
+          "a11y": [
+            "role"
           ],
           "count": 1
         },

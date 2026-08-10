@@ -968,6 +968,29 @@ it('throws rather than render a carousel region with no name', function () {
     $this->render('<x-wsu::carousel :slides="$slides" />', ['slides' => [['id' => 'a', 'label' => 'A']]]);
 })->throws(ViewException::class, 'must be given a `label`');
 
+it('carries a status paragraph for the shared runtime to announce a slide change into, and it starts empty', function () {
+    // Previous and Next keep focus on themselves, so nothing else on the
+    // page tells a screen reader user the slide changed. Reported externally
+    // against the deployed 2.0.7 showcase: pressing either button announces
+    // nothing. The paragraph is what packages/css/src/theme.js writes the
+    // new slide's name into; it is not the region itself, which would
+    // announce on every autoplay tick if this carousel ever grew one.
+    $html = $this->render(
+        '<x-wsu::carousel :slides="$slides" label="Campus highlights">'
+        .'<x-slot:aid>The priority deadline for Fall 2027 is March 1.</x-slot:aid>'
+        .'<x-slot:advising>Advising is open until 7 PM on Tuesdays this month.</x-slot:advising>'
+        .'</x-wsu::carousel>',
+        [
+            'slides' => [
+                ['id' => 'aid', 'label' => 'Apply for financial aid'],
+                ['id' => 'advising', 'label' => 'Extended advising hours'],
+            ],
+        ]
+    );
+
+    expect($html)->toContain('<p class="wsu-carousel__status wsu-sr-only" role="status" data-wsu-carousel-status></p>');
+});
+
 /*
 |--------------------------------------------------------------------------
 | Forms

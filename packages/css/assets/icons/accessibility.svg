@@ -1,0 +1,43 @@
+<!--
+  The universal access symbol, drawn for WayneUI.
+
+  Lucide's `accessibility` glyph is a figure in a wheelchair caught mid push. It
+  is a fine drawing and it is not the mark the web uses: at the 16px the app bar
+  renders it at, the wheel, the arm and the head resolve into a smudge, and a
+  reader who does recognise it reads "wheelchair" rather than "accessibility",
+  which is narrower than what the page behind the link is about.
+
+  This is the person in a circle that W3C/WAI, the ISO 7001 access sign and
+  every major icon set use for the same idea: arms out, legs apart, head
+  separate, inside a ring. The geometry is original to this file. No path data
+  was taken from Font Awesome, Material, Lucide or any other set, because the
+  sprite is redistributed with the package and provenance has to be answerable.
+
+  Conventions match the rest of the sprite, which is what build.mjs assumes when
+  it inlines this file: a 24 by 24 grid, no fill, `currentColor` stroke at width
+  2, round caps and joins. The head is the one exception and says so on the
+  element: at width 2 a stroked circle small enough to read as a head at 16px
+  has no interior left, so it is filled and unstroked instead, the same way the
+  palette icon's four dots are.
+
+  Sizes it has to survive: 16px in the app bar, 20px in the drawer, and whatever
+  a consumer asks for with `.wsu-icon--lg` (32px). Measured at all three in both
+  themes before it landed.
+-->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <circle cx="12" cy="7" r="1.4" fill="currentColor" stroke="none" />
+  <path d="M7 10.5h10" />
+  <path d="M12 10.5v3.2" />
+  <path d="m9.7 18 2.3-4.3 2.3 4.3" />
+</svg>

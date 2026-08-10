@@ -1,6 +1,6 @@
 {
   "name": "wayne-ui",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "private": true,
   "description": "Wayne State University design system. Brand tokens, CSS, Vue components and Laravel/PHP integrations.",
   "license": "MIT",

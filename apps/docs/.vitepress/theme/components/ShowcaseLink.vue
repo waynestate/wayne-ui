@@ -22,6 +22,18 @@
  * one level inside the site it documents, and finding where `/docs` starts
  * in the address bar answers the question without deciding which guess was
  * right.
+ *
+ * This is why the fix for "no obvious way back" is this link's own
+ * visibility rather than `themeConfig.logoLink`. Unlike a `nav` entry,
+ * `logoLink` is not passed through VitePress's `normalizeLink`, so it can
+ * carry a raw `/` and would reach the showcase's root. It would also be
+ * wrong the moment this site is not the flat deployment, because it is
+ * written once at build time and cannot ask the address bar what it is
+ * running under the way the computed href above does. Losing the logo as
+ * the way back to the docs landing page for a guess that breaks on the one
+ * deployment shape this file already accounts for was not worth it, so the
+ * logo still opens `/docs/` and this link, made harder to miss below, is
+ * still the one that leaves it.
  */
 import { computed } from 'vue'
 
@@ -47,21 +59,59 @@ const href = computed(() => {
   const at = path.indexOf(DOCS_BASE)
   return at === -1 ? '/' : path.slice(0, at + 1)
 })
+
+/**
+ * Lucide's `house`, inlined rather than pulled from the sprite.
+ *
+ * The sprite this icon comes from is `packages/css`'s, built for a page that
+ * links `wayne-ui.css`. This site deliberately does not, per the note at the
+ * top of custom.css, so the one glyph that earns its keep here is copied
+ * rather than fetched. It is decorative, both marked `aria-hidden` and
+ * outside the link text, so the accessible name stays the word "Showcase":
+ * an outside review found this link once already and the fix for a link
+ * that is not obvious enough is a stronger visual cue, not a longer name.
+ */
+const HOUSE_PATHS = [
+  'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8',
+  'M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+]
 </script>
 
 <template>
   <a v-if="variant === 'bar'" class="wsu-showcase-link wsu-showcase-link--bar" :href="href">
+    <svg class="wsu-showcase-link__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path v-for="d in HOUSE_PATHS" :key="d" :d="d" />
+    </svg>
     Showcase
   </a>
-  <a v-else class="wsu-showcase-link wsu-showcase-link--screen" :href="href">Showcase</a>
+  <a v-else class="wsu-showcase-link wsu-showcase-link--screen" :href="href">
+    <svg class="wsu-showcase-link__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path v-for="d in HOUSE_PATHS" :key="d" :d="d" />
+    </svg>
+    Showcase
+  </a>
 </template>
 
 <style scoped>
 .wsu-showcase-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
   transition: color 0.25s;
+}
+
+.wsu-showcase-link__icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /**
@@ -97,7 +147,6 @@ const href = computed(() => {
    the page's own colors rather than the bar's, so --vp-c-text-1 is the
    right token here, the same one VPNavScreenMenuLink uses unmodified. */
 .wsu-showcase-link--screen {
-  display: block;
   border-bottom: 1px solid var(--vp-c-divider);
   padding: 12px 0 11px;
   line-height: 24px;

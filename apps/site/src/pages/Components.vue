@@ -209,21 +209,34 @@ onMounted(() => {
       </EmptyState>
     </div>
 
+    <!--
+      The list is conditional because the answer is currently "none", and an
+      empty <ul> is not a way of saying that. It is announced as a list of zero
+      items to a screen reader and it is nothing at all on screen, which is how
+      it survived here from 2.0.5, when the last unstyled hook was removed,
+      until an outside reviewer found it in the DOM. The section stays: the
+      count being zero is the finding, and it is only worth reading if the page
+      also says what was counted.
+    -->
     <section class="site-section" aria-labelledby="hooks">
       <h2 id="hooks">Classes the components emit that the stylesheet does not define</h2>
       <p class="site-section__lede">
-        Found by the same check that validates every sample on this page. Both are block
-        wrappers with no visual treatment of their own, so nothing renders wrong. It is listed
-        because a class you can write in your own stylesheet and get nothing underneath is worth
-        knowing about, and because "a hook we chose not to style" and "a rule somebody deleted"
-        look identical from the markup.
+        Found by the same check that validates every sample on this page. A class you can write
+        in your own stylesheet and get no design system behavior underneath is worth knowing
+        about, and "a hook we chose not to style" and "a rule somebody deleted" look identical
+        from the markup, so the build refuses to run on one that is not justified by name.
       </p>
-      <ul class="site-notes">
+      <ul v-if="gallery.unstyledHooks.length" class="site-notes">
         <li v-for="hook in gallery.unstyledHooks" :key="hook.name">
           <code class="site-inline-code">.{{ hook.name }}</code>
           {{ hook.why }}
         </li>
       </ul>
+      <p v-else>
+        There are none. Every <code class="site-inline-code">wsu-</code> class the
+        {{ gallery.counts.components }} samples above emit is one that wayne-ui.css or the
+        markup contract defines, and a sample emitting anything else stops the build.
+      </p>
     </section>
   </SiteShell>
 </template>

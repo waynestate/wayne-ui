@@ -666,6 +666,33 @@ describe('Carousel', () => {
     expect(wrapper.find('[aria-pressed]').exists()).toBe(false)
   })
 
+  /**
+   * Previous and Next keep focus on themselves, so nothing else on the page
+   * tells a screen reader user the slide changed. Reported externally
+   * against the deployed 2.0.7 showcase: pressing either button announces
+   * nothing.
+   */
+  it('carries a status paragraph that starts empty and is not the whole region', () => {
+    const wrapper = mountInPage(Carousel, { props: { slides, modelValue: 'aid', label: 'Campus highlights' }, slots: carouselSlots })
+    const status = wrapper.find('.wsu-carousel__status')
+    expect(status.exists()).toBe(true)
+    expect(status.attributes('role')).toBe('status')
+    expect(status.text()).toBe('')
+    expect(wrapper.attributes('aria-live')).toBeUndefined()
+  })
+
+  it('announces the new slide when Next is pressed', async () => {
+    const wrapper = mountInPage(Carousel, { props: { slides, modelValue: 'aid', label: 'Campus highlights' }, slots: carouselSlots })
+    await wrapper.find('.wsu-carousel__next').trigger('click')
+    expect(wrapper.find('.wsu-carousel__status').text()).toBe('Slide 2: Extended advising hours')
+  })
+
+  it('announces the new slide when a dot is clicked', async () => {
+    const wrapper = mountInPage(Carousel, { props: { slides, modelValue: 'aid', label: 'Campus highlights' }, slots: carouselSlots })
+    await wrapper.findAll('[role="tab"]')[2].trigger('click')
+    expect(wrapper.find('.wsu-carousel__status').text()).toBe('Slide 3: Career fair, February 3')
+  })
+
   it('has no accessibility violations', async () => {
     expect(
       await auditComponent(Carousel, { props: { slides, modelValue: 'aid', label: 'Campus highlights' }, slots: carouselSlots }),
