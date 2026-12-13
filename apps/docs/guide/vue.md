@@ -49,7 +49,8 @@ import '@waynestate/wayne-ui-css'
 That import is already-built CSS. `wayne-ui-css`'s entry point is tokens
 through components with no `@apply` and no Tailwind-only syntax anywhere in
 it, so Vite bundles it as plain CSS and your own build never needs to know
-Tailwind exists to get the full result. Building this exact page with only
+Tailwind exists to get the full result. If you do use Tailwind, import it
+first. Building this exact page with only
 that one import produced a 96.66 kB stylesheet (gzip 31.48 kB), measured from
 `dist/assets/*.css` after `npm run build`: fonts, base, chrome and every
 component, the entire brand.
@@ -410,6 +411,11 @@ finished loading, for markup Vue has just mounted. A drawer opens, traps
 focus inside it, closes on Escape and returns focus to the button that opened
 it identically on all four paths, because it is the same code running on
 each one, not a Vue reimplementation of it.
+
+`AppShell` and `Sidebar` also close an open drawer as they unmount, so a link
+in the drawer that changes the page never leaves the rest of it `inert`. If you
+remove a drawer's markup yourself, `releaseDrawers()` from the same module does
+the same, from 2.1.0.
 
 ```js
 import { useTheme } from '@waynestate/wayne-ui-vue'

@@ -19,8 +19,11 @@
 # a regressed colour pair, component, example app, documentation page or
 # showcase page stops it.
 #
-# Publishing is manual by design. A published package version is effectively
-# permanent on npm and Packagist.
+# Publishing is automatic from a pushed vX.Y.Z tag, and it goes only to the
+# public GitHub mirror (job release:github), which is where the npm and
+# Packagist publish starts. It stays safe because the tag pattern must be
+# protected, the token is protected, the job refuses a commit that is not on
+# the default branch, and it never force pushes.
 #
 # There is no Pages job. The showcase and the documentation are one Citadel
 # application, deployed from the committed artefact under apps/site/citadel,
@@ -32,6 +35,7 @@ stages:
   - test
   - build
   - a11y
+  - release
 
 default:
   image: node:22-bookworm
@@ -80,9 +84,13 @@ variables:
     - pnpm install --frozen-lockfile
 
 .php:
-  image: php:8.2-cli
+  image: php:${PHP_VERSION}-cli
+  variables:
+    PHP_VERSION: "8.2"
   before_script:
-    - apt-get update -qq && apt-get install -y -qq git unzip libzip-dev
+    - apt-get update -qq && apt-get install -y -qq git unzip libzip-dev libonig-dev
+    # The php:8.6 image ships without mbstring (8.5 and 8.2 have it); the suite needs it.
+    - php -m | grep -qi '^mbstring$' || docker-php-ext-install mbstring
     - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
     - composer install --no-interaction --prefer-dist
 
@@ -121,10 +129,24 @@ test:vue:
   script:
     - pnpm --filter @waynestate/wayne-ui-vue test
 
+# The standalone PHP tests read the official Wayne State chrome from
+# packages/css/dist, which only build:packages produces, so this job runs after
+# it and takes its artifacts.
+#
+# It runs on the lowest supported PHP (8.2, the lock as committed), on 8.5, and on
+# 8.6. Laravel 12 and earlier call spl_object_hash(), which PHP 8.6 deprecates,
+# and the Blade and Inertia tests turn that into a failure, so the 8.6 leg runs
+# the suite against Laravel 13 (orchestra/testbench 11), which fixed it. The lock
+# stays on Laravel 12 so 8.2 installs; the 8.6 leg swaps it in place.
 test:php:
-  stage: test
+  stage: a11y
   extends: .php
+  needs: ["build:packages"]
+  parallel:
+    matrix:
+      - PHP_VERSION: ["8.2", "8.5", "8.6"]
   script:
+    - if [ "$PHP_VERSION" = "8.6" ]; then composer config --unset platform.php && composer require --dev -W "orchestra/testbench:^11.0" --no-interaction; fi
     - composer test
 
 build:packages:
@@ -166,6 +188,11 @@ build:site:
   stage: build
   extends: .node
   needs: ["build:packages"]
+  # pack-citadel.mjs checks every published release under v2/releases/ against
+  # its tag (scripts/php-releases.mjs), so this job needs the tags, which the
+  # default shallow clone leaves out. A full clone fetches them.
+  variables:
+    GIT_DEPTH: "0"
   before_script:
     - >
       apt-get update -qq && apt-get install -y -qq --no-install-recommends
@@ -262,14 +289,30 @@ a11y:visual:
 # It serves the build under /docs, which is the path it is deployed at, and the
 # suite drives it there. A run against the origin root would load the showcase
 # site's pages instead and mostly pass.
+#
+# Split in two by Playwright's own sharding. The first time this job ran (pipeline
+# 4334) GitLab killed it at its 30 minute limit with 694 of 765 tests done, so
+# it reported nothing, including the two failures it had already seen. Two
+# things changed. The suite now loads each page once rather than twice (the
+# page and its live previews are asked about in one test), which took a local
+# run in this image from 8.9 to 6.2 minutes. That alone would still leave the
+# arm64 runner, about three and a half times slower here, finishing with only a
+# few minutes to spare, so the tests are also divided between two jobs that run
+# side by side. Each one is well inside the limit, and a slower day on the
+# shared runner does not turn into a killed job with no report. Raising the
+# job timeout was the alternative, and was rejected: it holds one runner slot
+# for longer without telling anybody anything sooner.
+#
+# Lighthouse runs once, on the first shard, because it is not divided.
 a11y:docs:
   stage: a11y
   extends: .a11y
   needs: ["build:packages"]
+  parallel: 2
   script:
     - pnpm --filter @waynestate/wayne-ui-docs build
-    - pnpm --filter @waynestate/wayne-ui-docs test:a11y
-    - pnpm --filter @waynestate/wayne-ui-docs test:lighthouse
+    - pnpm --filter @waynestate/wayne-ui-docs test:a11y --shard="$CI_NODE_INDEX/$CI_NODE_TOTAL"
+    - if [ "$CI_NODE_INDEX" = "1" ]; then pnpm --filter @waynestate/wayne-ui-docs test:lighthouse; fi
   artifacts:
     when: always
     paths:
@@ -344,3 +387,50 @@ a11y:site:
 #
 # This file keeps the lint, test, build and a11y stages, which are the ones
 # worth running here on the day this instance gets a runner.
+
+# RELEASE TO THE PUBLIC MIRROR: ONE SQUASHED COMMIT AND THE TAG, AUTOMATED.
+#
+# Pushing a release tag here runs scripts/ci-github-release.sh, which does what
+# scripts/release-mirror.mjs does by hand: builds one commit on top of the
+# current main at github.com/waynestate/wayne-ui, proves it blob by blob, and
+# pushes that commit and the tag. The tag push is what starts
+# .github/workflows/release.yml (npm, by OIDC) and what Packagist sees. History
+# on GitHub stays one commit per release, and nothing is ever force pushed.
+#
+# Needs one CI/CD variable, created by a person and never committed:
+#   GITHUB_RELEASE_TOKEN   masked and protected; a fine-grained token with
+#                          Contents and Workflows: write on waynestate/wayne-ui
+#                          only (Workflows, because the release commit touches
+#                          .github/workflows/).
+# Because it is protected, it is only exposed to pipelines on protected refs,
+# so the release tag pattern v* must be a protected tag.
+# Re-running the job for a tag that is already fully published fails red by
+# design (nothing to publish; never move a tag), and a half-finished release
+# (main pushed, tag missing) is finished by re-running.
+#
+# Optional variables: GITHUB_RELEASE_AUTHOR_NAME / GITHUB_RELEASE_AUTHOR_EMAIL
+# for the commit identity, and GITHUB_RELEASE_DRY_RUN (any value) to build and
+# check the release commit without pushing anything.
+#
+# This job sits in the last stage, so a red lint, test, build or a11y job stops
+# a release. That is deliberate: nothing here has run before, and a published
+# version is effectively permanent.
+#
+# The image is multi-arch and pinned by its manifest list digest, because the
+# shared runner is linux/arm64 and an image with no arm64 variant fails before
+# the script starts, with an error that does not name the architecture. To
+# refresh the pin: docker buildx imagetools inspect node:22-bookworm
+release:github:
+  stage: release
+  image: node:22-bookworm@sha256:18a6d90fd60542269850c80ca03b29b1d9b14d6b221ac7ee8e35b0d33ef904bd
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
+  variables:
+    # The script checks the tagged commit is an ancestor of main, which needs
+    # the whole history rather than the default shallow clone.
+    GIT_DEPTH: "0"
+  cache: []
+  interruptible: false
+  resource_group: github-release
+  script:
+    - sh scripts/ci-github-release.sh

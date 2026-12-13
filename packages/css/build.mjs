@@ -42,10 +42,16 @@ if (!existsSync(TOKENS)) {
  * Tokens and @font-face stay unlayered: custom properties and font
  * registrations are not subject to the cascade in a way layering would help,
  * and layering @font-face is a common source of confusion.
+ *
+ * form-reset.css is the one part whose layer differs between the two entries.
+ * `entry` is the layer src/index.css must give it: Tailwind's own `base`,
+ * below daisyUI. Nothing but WayneUI is in this bundle, so here it nests at the
+ * bottom of wsu.base. form-reset.css says why it matters.
  */
 const LAYERS = ['base', 'components', 'chrome']
 const PARTS = [
   { file: 'fonts.css', layer: null },
+  { file: 'form-reset.css', layer: 'base.base', entry: 'base' },
   { file: 'base.css', layer: 'base' },
   { file: 'components.css', layer: 'components' },
   { file: 'chrome.css', layer: 'chrome' },
@@ -287,7 +293,7 @@ if (external.length) {
  */
 const PRIMITIVE = /var\(\s*(--wsu-(?:green|gold|neutral|white|black|functional)-?[\w-]*)/g
 for (const { file, layer } of PARTS) {
-  if (!layer || layer === 'base') continue
+  if (!layer || layer.startsWith('base')) continue
   const body = readFileSync(join(SRC, file), 'utf8')
   const leaks = [...new Set([...body.matchAll(PRIMITIVE)].map((m) => m[1]))]
   if (leaks.length) {
@@ -307,6 +313,39 @@ const used = new Set([...css.matchAll(/var\(\s*(--wsu-[\w-]+)/g)].map((m) => m[1
 const undefinedVars = [...used].filter((v) => !defined.has(v)).sort()
 if (undefinedVars.length) {
   throw new Error(`Undefined token(s) referenced in CSS: ${undefinedVars.join(', ')}`)
+}
+
+/**
+ * The bundler entry must declare the layers this bundle does.
+ *
+ * src/index.css is what `@import "@waynestate/wayne-ui-css"` resolves to, and
+ * it is assembled by the consumer's bundler, not by this script. For a release
+ * it imported the parts unlayered, so components.css came after chrome.css and
+ * `.wsu-btn`'s display beat the chrome's desktop `display: none`: the drawer's
+ * close button and the app bar's menu button showed above the breakpoint for
+ * every bundler user, and for nobody linking this file. Checked here so the
+ * two entries cannot drift apart again without the build saying so.
+ */
+{
+  const entry = readFileSync(join(SRC, 'index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const declared = entry.match(/@layer\s+([^;{]+);/)?.[1].split(',').map((l) => l.trim())
+  const expected = ['base', ...LAYERS.map((l) => `wsu.${l}`)]
+  const imports = [...entry.matchAll(/@import\s+"\.\/([\w.-]+)"(?:\s+layer\(([\w.-]+)\))?/g)].map(
+    (m) => ({ file: m[1], layer: m[2] ?? null }),
+  )
+  const problems = []
+  if (JSON.stringify(declared) !== JSON.stringify(expected)) {
+    problems.push(`declares @layer ${declared?.join(', ') ?? '(none)'}, expected ${expected.join(', ')}`)
+  }
+  for (const { file, layer, entry: entryLayer } of PARTS) {
+    const found = imports.find((i) => i.file === file)
+    const want = entryLayer ?? (layer ? `wsu.${layer}` : null)
+    if (!found) problems.push(`does not import ${file}`)
+    else if (found.layer !== want) problems.push(`imports ${file} into ${found.layer ?? 'no layer'}, expected ${want ?? 'no layer'}`)
+  }
+  if (problems.length) {
+    throw new Error(`src/index.css disagrees with dist/wayne-ui.css: ${problems.join('; ')}.`)
+  }
 }
 
 const kb = (p) => `${(statSync(p).size / 1024).toFixed(1)} kB`

@@ -1,0 +1,7 @@
+{
+  "site": "site",
+  "readme": "../../README.md",
+  "base": "https://wayneui.apps.wayne.edu/",
+  "source": "https://github.com/waynestate/wayne-ui",
+  "exclude": ["components/index.html", "templates/index.html", "tokens/index.html", "accessibility/index.html", "examples/index.html", "examples/public-app.html", "v2/official-footer.html", "v2/official-header.html"]
+}

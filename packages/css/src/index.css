@@ -14,8 +14,27 @@
  *   @import "@waynestate/wayne-ui-css/shadcn";
  */
 
+/*
+ * The same cascade layers dist/wayne-ui.css declares, in the same order, so
+ * the two entries cannot disagree about what wins. Chrome outranks components:
+ * that is what lets a docked sidebar hide its own close button, and the app
+ * bar its menu button, above the breakpoint, when both are also `.wsu-btn`.
+ * Imported unlayered, as this file used to, source order decided instead and
+ * components.css won, so a bundler build showed both buttons on desktop while
+ * the prebuilt file did not. build.mjs checks this list against its own and
+ * fails the build if they drift. Tokens and fonts stay unlayered, as in dist.
+ *
+ * `base` is Tailwind's name for the layer its preflight goes in, and it is
+ * declared first so that the preflight and form-reset.css stay below WayneUI
+ * whichever of the two an application imports first. With Tailwind imported
+ * first, as the guides show, its own order is already set and this changes
+ * nothing. Without Tailwind it holds form-reset.css and nothing else.
+ */
+@layer base, wsu.base, wsu.components, wsu.chrome;
+
 @import "@waynestate/wayne-ui-tokens/css";
 @import "./fonts.css";
-@import "./base.css";
-@import "./chrome.css";
-@import "./components.css";
+@import "./form-reset.css" layer(base);
+@import "./base.css" layer(wsu.base);
+@import "./components.css" layer(wsu.components);
+@import "./chrome.css" layer(wsu.chrome);

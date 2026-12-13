@@ -44,10 +44,10 @@
    *   #3f3f46 on #ffffff  10.44:1   secondary
    *   #71717a on #ffffff   4.83:1   tertiary, which the default theme put under 3:1
    */
-  --vp-c-bg: #ffffff;
+  --vp-c-bg: #fff;
   --vp-c-bg-alt: #fafafa;
   --vp-c-bg-soft: #fafafa;
-  --vp-c-bg-elv: #ffffff;
+  --vp-c-bg-elv: #fff;
 
   --vp-c-divider: #d4d4d8;
   --vp-c-gutter: #d4d4d8;
@@ -70,7 +70,7 @@
 
   /* The gold is PMS 1225c and sits at 1.5:1 against white, so it is never a
      text colour here. It is used as a rule and a marker only. */
-  --wsu-docs-accent: #ffcc33;
+  --wsu-docs-accent: #fc3;
 
   --vp-c-tip-1: var(--vp-c-brand-1);
   --vp-c-tip-soft: var(--vp-c-brand-soft);
@@ -78,7 +78,7 @@
   --vp-home-hero-name-color: var(--vp-c-brand-1);
 
   --wsu-docs-focus: #0c5449;
-  --wsu-docs-focus-offset: #ffffff;
+  --wsu-docs-focus-offset: #fff;
 
   /**
    * Secondary text in the components on this site.
@@ -279,7 +279,7 @@
   --vp-nav-bg-color: #0c5449;
 
   --wsu-docs-bar: #0c5449;
-  --wsu-docs-bar-text: #ffffff;
+  --wsu-docs-bar-text: #fff;
   --wsu-docs-bar-muted: #f2f7f6;
   --wsu-docs-bar-hover: #0b4a40;
   --wsu-docs-bar-focus: #ffd65c;
@@ -508,7 +508,7 @@
 }
 
 #app .VPNavBar .VPSwitchAppearance .check {
-  background-color: #ffffff;
+  background-color: #fff;
 }
 
 /**

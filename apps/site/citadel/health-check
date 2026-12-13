@@ -10,6 +10,7 @@ cd "$(dirname "$0")"
 test -r ./public/index.html
 test -r ./public/components/index.html
 test -r ./public/v2/wayne-ui.css
+test -r ./public/v2/wayne-ui.php
 test -r ./public/examples/index.html
 test -r ./public/docs/index.html
 test -r ./public/docs/guide/static-html/index.html

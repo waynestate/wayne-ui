@@ -148,10 +148,24 @@ async function runInFrame(preview, tags) {
   )
 }
 
+/**
+ * One test per page, theme and width, asking both questions of one load.
+ *
+ * The page and its live previews used to be two tests, and each navigated to
+ * the same URL and waited for the network to go quiet before asking anything.
+ * At 63 pages, two themes and three widths that was 378 page loads spent
+ * loading a page a second time, and it is what took a11y:docs past GitLab's 30
+ * minute job limit on the shared runner (pipeline 4334, killed at test 694 of
+ * 765). The questions are unchanged and both are still asked of every page:
+ * the host run is a soft assertion, so a host violation is reported and the
+ * frames are still measured in the same run rather than hidden behind it.
+ */
 for (const theme of ['light', 'dark']) {
   test.describe(`${theme} theme`, () => {
     for (const path of PAGES) {
-      test(`/docs/${path} has no axe violations`, async ({ page }) => {
+      test(`/docs/${path} has no axe violations, on the page or in its live previews`, async ({
+        page,
+      }) => {
         await setTheme(page, theme)
         await page.goto(path)
         await page.waitForLoadState('networkidle')
@@ -169,22 +183,21 @@ for (const theme of ['light', 'dark']) {
           .exclude(['iframe', 'body'])
           .analyze()
 
-        expect(
-          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`),
-        ).toEqual([])
+        expect
+          .soft(
+            results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`),
+            `axe violation(s) on /docs/${path} itself (${theme})`,
+          )
+          .toEqual([])
 
         const undecided = results.incomplete.filter((r) => !UNDECIDABLE.has(r.id))
-        expect(
-          undecided.map((r) => `${r.id}: ${r.nodes.map((n) => n.target).join(' ')}`),
-          `axe could not decide ${undecided.length} result(s) on /docs/${path}. An undecided ` +
-            `result is a question, not a pass.`,
-        ).toEqual([])
-      })
-
-      test(`/docs/${path} live previews have no axe violations`, async ({ page }) => {
-        await setTheme(page, theme)
-        await page.goto(path)
-        await page.waitForLoadState('networkidle')
+        expect
+          .soft(
+            undecided.map((r) => `${r.id}: ${r.nodes.map((n) => n.target).join(' ')}`),
+            `axe could not decide ${undecided.length} result(s) on /docs/${path}. An undecided ` +
+              `result is a question, not a pass.`,
+          )
+          .toEqual([])
 
         const previews = await previewFrames(page)
         const expected = EXPECTED_PREVIEWS.get(path) ?? 0
@@ -220,7 +233,10 @@ for (const theme of ['light', 'dark']) {
   })
 }
 
-test('@visual the page body does not scroll sideways at 320px', async ({ page }) => {
+test('@visual the page body does not scroll sideways at 320px', async ({ page }, testInfo) => {
+  // It sets its own 320px viewport, so every project would measure the same
+  // thing. Once is enough.
+  test.skip(testInfo.project.name !== 'mobile', 'sets its own viewport; measured once')
   await page.setViewportSize({ width: 320, height: 720 })
 
   for (const path of ['', 'tokens', 'components/data-table', 'migrating']) {

@@ -42,6 +42,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: page('./index.html'),
+        overview: page('./overview/index.html'),
         components: page('./components/index.html'),
         templates: page('./templates/index.html'),
         tokens: page('./tokens/index.html'),

@@ -89,7 +89,7 @@ declare(strict_types=1);
 
 if (! defined('WSU_WAYNE_UI')) {
     /** The WayneUI release this file belongs to. */
-    define('WSU_WAYNE_UI', '2.0.8');
+    define('WSU_WAYNE_UI', '2.1.0');
 }
 
 if (! function_exists('wsu_e')) {
@@ -1388,8 +1388,11 @@ if (! function_exists('wsu_e')) {
 <?php foreach ((array) $o['nav'] as $item) {
     $item = (array) $item; ?>
         <a class="wsu-app-bar__item" href="<?= wsu_url($item['url'] ?? null) ?>"<?= wsu_attrs(['aria-current' => wsu_current($item, $route)]) ?>><?php
+    // wsu-app-bar__item-icon sizes the glyph to its label and sets its resting
+    // strength. AppBar.vue and <x-wsu::app-bar> add the same class, and
+    // scripts/extract-contract.mjs fails if any of the three stops.
     if (isset($item['icon'])) {
-        echo wsu_icon((string) $item['icon']);
+        echo wsu_icon((string) $item['icon'], ['class' => 'wsu-app-bar__item-icon']);
     }
     echo wsu_e($item['label'] ?? ''); ?></a>
 <?php } ?>

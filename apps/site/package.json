@@ -10,7 +10,7 @@
     "predev": "pnpm run generate",
     "dev": "vite",
     "prebuild": "pnpm run generate",
-    "build": "vite build && pnpm --filter @waynestate/wayne-ui-docs build && node scripts/pack-docs.mjs && node scripts/pack-citadel.mjs",
+    "build": "vite build && node scripts/prerender.mjs && pnpm --filter @waynestate/wayne-ui-docs build && node scripts/pack-docs.mjs && node scripts/pack-citadel.mjs",
     "preview": "vite preview --port 4180",
     "serve": "node scripts/serve.mjs"
   },

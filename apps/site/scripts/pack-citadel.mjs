@@ -26,6 +26,7 @@
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { verifyReleases } from '../../../scripts/php-releases.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const APP = join(HERE, '..')
@@ -51,10 +52,32 @@ if (!existsSync(join(DIST, 'docs', 'index.html'))) {
   )
 }
 
+/**
+ * Earlier PHP releases stay published.
+ *
+ * The wipe below replaces this directory wholesale, and the released files
+ * under public/v2/releases are committed precisely so they survive it. They
+ * are moved out of the way for the duration of the replace and put back after
+ * it, the same bargain copy-assets.mjs makes for public/. A crashed run leaves
+ * the stash behind; the next run clears it before stashing again.
+ */
+const RELEASES_OUT = join(OUT, 'public', 'v2', 'releases')
+const RELEASE_STASH = join(APP, '.citadel-releases-stash')
+if (existsSync(RELEASES_OUT)) {
+  rmSync(RELEASE_STASH, { recursive: true, force: true })
+  cpSync(RELEASES_OUT, RELEASE_STASH, { recursive: true })
+}
+
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(join(OUT, 'logs'), { recursive: true })
 cpSync(DIST, join(OUT, 'public'), { recursive: true })
 writeFileSync(join(OUT, 'logs', '.gitkeep'), '')
+
+if (existsSync(RELEASE_STASH)) {
+  cpSync(RELEASE_STASH, RELEASES_OUT, { recursive: true })
+  rmSync(RELEASE_STASH, { recursive: true, force: true })
+}
+verifyReleases(RELEASES_OUT)
 
 /**
  * A no-op build step.
@@ -96,6 +119,7 @@ echo "wayne-ui-site: static build, nothing to compile on PHP $(php -v | head -1)
  *   public/index.html                        the Vite build
  *   public/components/index.html             a second page of it
  *   public/v2/wayne-ui.css                   the CDN copy, from packages/css
+ *   public/v2/wayne-ui.php                   the standalone PHP, pinned per release under /v2/releases/
  *   public/examples/index.html               the verbatim template demo
  *   public/docs/index.html                   the documentation build
  *   public/docs/guide/static-html/index.html a folded documentation page
@@ -133,6 +157,7 @@ cd "$(dirname "$0")"
 test -r ./public/index.html
 test -r ./public/components/index.html
 test -r ./public/v2/wayne-ui.css
+test -r ./public/v2/wayne-ui.php
 test -r ./public/examples/index.html
 test -r ./public/docs/index.html
 test -r ./public/docs/guide/static-html/index.html
@@ -277,10 +302,11 @@ AddType image/svg+xml .svg
  * CORS for the one directory this site serves to other origins.
  *
  * public/v2/ is not a page of this site, it is the built output of
- * packages/css, copied in verbatim by copy-assets.mjs. It is also what a
- * consumer links from the CDN, at `https://wayneui.apps.wayne.edu/v2/`, so the
- * file they link is byte for byte the file this site serves and there is no
- * second copy to keep in step.
+ * packages/css, copied in verbatim by copy-assets.mjs, which also publishes
+ * the standalone PHP file beside it, floating and per release. It is also
+ * what a consumer links from the CDN, at
+ * `https://wayneui.apps.wayne.edu/v2/`, so the file they link is byte for
+ * byte the file this site serves and there is no second copy to keep in step.
  *
  * The version sits in the path rather than in the hostname. That was the other
  * way around while this hostname was only ever going to serve assets, and it
@@ -308,12 +334,28 @@ AddType image/svg+xml .svg
  * CORS says the server permits it, `connect-src` on the consumer's page says
  * the browser will attempt it at all. That is a note for the consumer's docs,
  * not a header this site can set on someone else's page.
+ *
+ * The .php files under v2/ are downloads, not pages: other apps fetch them
+ * and keep the source in their own repositories. They are therefore served as
+ * plain text and never executed. mod_php would otherwise run wayne-ui.php,
+ * answer with an empty 200, and the consumer would commit a blank file to
+ * their repository with a straight face.
  */
 writeFileSync(
   join(OUT, 'public', 'v2', '.htaccess'),
   `<IfModule mod_headers.c>
     Header set Access-Control-Allow-Origin "*"
 </IfModule>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\\.php$">
+    SetHandler default-handler
+    ForceType text/plain
+</FilesMatch>
 `,
 )
 

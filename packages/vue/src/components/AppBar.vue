@@ -146,6 +146,9 @@ const themeLabel = computed(() =>
           <!--
             aria-current drives the styling as well as the semantics, so the
             highlighted item and the announced item cannot disagree.
+            wsu-app-bar__item-icon sizes the glyph to its label; Blade and
+            wsu_app_bar() add the same class, and scripts/extract-contract.mjs
+            fails if any of the three stops.
           -->
           <component
             :is="linkAs"

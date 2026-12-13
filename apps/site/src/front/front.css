@@ -1,0 +1,1386 @@
+/**
+ * The front page.
+ *
+ * Same rules as site.css: this file never styles a `.wsu-*` class. Where the
+ * page needs something a component does not do, the page gets its own class.
+ * Every color, size and space comes from a --wsu-* token, except the three
+ * brand fixings under :root, which are the green and gold of the mark itself.
+ *
+ * The idea is a gallery wall. WayneUI's mark is a frame with a gold tab, so the
+ * page hangs every application in the same frame and lets the picture change.
+ *
+ * File map:
+ *   1. tokens and shell        5. the party (journey and the hang)
+ *   2. hero and the wall       6. paths, gate, upgrade, agents
+ *   3. facts and sections      7. responsive
+ *   4. four paths, one markup  8. motion (only under .motion)
+ */
+
+
+/* ===================================================== 1. tokens and shell */
+
+:root {
+  --front-frame: #0c5449; /* Wayne State green, the frame itself */
+  --front-frame-edge: #073a32;
+  --front-mat: #fff4cc; /* the mat stays cream in both themes, as paper does */
+  --front-tab: #fc3; /* the gold tab on the lower edge, as in the mark */
+  --front-tab-ink: #1b1b1b;
+  --front-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --front-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --front-wrap: 72rem;
+}
+
+/* The agent kit's tokens, mapped onto WayneUI's. */
+:root {
+  --ar-accent: var(--wsu-brand);
+  --ar-on-accent: var(--wsu-on-brand);
+  --ar-display: var(--wsu-font-family-display);
+  --ar-body: var(--wsu-font-family-body);
+  --ar-mono: var(--wsu-font-family-mono);
+}
+
+.front {
+  max-inline-size: none;
+  padding: 0;
+}
+
+.front__wrap {
+  inline-size: 100%;
+  max-inline-size: var(--front-wrap);
+  margin-inline: auto;
+  padding-inline: var(--wsu-size-gutter);
+}
+
+.front__link {
+  color: var(--wsu-brand);
+  font-weight: var(--wsu-font-weight-bold);
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+
+.front__link:hover {
+  text-decoration-thickness: 0.18em;
+}
+
+.front__link--button {
+  padding: 0;
+  font: inherit;
+  font-weight: var(--wsu-font-weight-bold);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.eyebrow {
+  margin: 0 0 var(--wsu-space-3);
+  color: var(--wsu-text-muted);
+  font-family: var(--wsu-font-family-mono);
+  font-size: var(--wsu-font-size-sm);
+  font-weight: var(--wsu-font-weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ============================================================ 2. hero, wall */
+
+.hero {
+  /* The picture rail: the wall stops at a thin line, like the molding in a gallery. */
+  background-color: var(--wsu-surface-sunken);
+  border-block-end: calc(var(--wsu-size-border-width) * 2) solid var(--wsu-border-strong);
+}
+
+.hero__grid {
+  display: grid;
+  gap: var(--wsu-space-10);
+  align-items: center;
+  padding-block: var(--wsu-space-12) var(--wsu-space-10);
+}
+
+.hero__title {
+  margin: 0;
+  font-family: var(--wsu-font-family-display);
+  font-size: clamp(2.75rem, 1.4rem + 6vw, 5.5rem);
+  font-weight: var(--wsu-font-weight-black);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.hero__line {
+  display: block;
+}
+
+.hero__word {
+  display: inline-block;
+}
+
+/* The gold is a highlighter stroke behind the word, never gold text on the wall. */
+.hero__word--gold {
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
+  box-shadow: inset 0 -0.3em 0 var(--front-tab);
+}
+
+/* On dark the page text is near-white, and near-white over a gold stroke is
+   1.4:1. There the word itself is gold (about 12:1 on the dark page) and the
+   stroke steps aside. */
+[data-theme='wsu-dark'] .hero__word--gold {
+  color: var(--front-tab);
+  box-shadow: none;
+}
+
+.hero__lede {
+  max-inline-size: 38rem;
+  margin: var(--wsu-space-6) 0 0;
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-lg);
+  line-height: var(--wsu-font-lineHeight-relaxed);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-3);
+  margin-block: var(--wsu-space-6) var(--wsu-space-4);
+}
+
+.hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-2) var(--wsu-space-5);
+  margin: 0 0 var(--wsu-space-5);
+}
+
+.hero__agent {
+  margin-block-start: var(--wsu-space-2);
+}
+
+/* ---- the wall */
+
+.wall {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.wall__stage {
+  --px: 0;
+  --py: 0;
+  position: relative;
+  padding: var(--wsu-space-6) var(--wsu-space-2) 13rem;
+}
+
+.frame {
+  position: relative;
+  margin: 0;
+  transform-origin: 50% -1.2rem; /* swings from the nail */
+}
+
+.frame--big {
+  inline-size: min(100%, 38rem);
+  margin-inline: auto 0;
+  rotate: -0.7deg;
+  translate: calc(var(--px) * -0.4rem) calc(var(--py) * -0.3rem);
+}
+
+/* The phone hangs over the big frame's lower-left corner, 3rem out from the frame's own edge at every
+   width. The big frame is min(100%, 38rem) wide and pushed to the right, so its left edge is found from
+   the stage's width rather than assumed to be the stage's: in the two-column hero they coincide and this
+   is the old -2.5rem, but in the single column (40rem to 62rem) the frame stops growing at 38rem and
+   leaves room on its left, and a phone pinned to the stage hung off the screen there, cut by the window
+   edge and nowhere near the frame it belongs to. */
+.frame--phone {
+  --phone-x: calc(100% - var(--wsu-space-2) - min(100% - 2 * var(--wsu-space-2), 38rem) - 3rem);
+
+  position: absolute;
+  inset-block-end: -0.5rem;
+  inset-inline-start: var(--phone-x);
+  inline-size: 7.05rem;
+  rotate: 1.4deg;
+  translate: calc(var(--px) * -0.9rem) calc(var(--py) * -0.7rem);
+}
+
+.is-straight .frame {
+  rotate: 0deg;
+}
+
+.frame__nail {
+  position: absolute;
+  inset-block-start: -1.35rem;
+  inset-inline: 12%;
+  block-size: 1.3rem;
+  color: var(--wsu-text-subtle);
+  pointer-events: none;
+}
+
+.frame__nail::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-start: -0.25rem;
+  background: currentcolor;
+  border-radius: 50%;
+  content: '';
+}
+
+/* The wire: an inverted V, from the nail down to both top corners. */
+.frame__nail::after {
+  position: absolute;
+  inset: 0.15rem 0 0;
+  background: currentcolor;
+  clip-path: polygon(50% 0, 100% 100%, 99.4% 100%, 50% 3px, 0.6% 100%, 0 100%);
+  content: '';
+}
+
+/* The green frame and the cream mat. The window component sits inside both. */
+.frame__window {
+  position: relative;
+  padding: 0;
+  margin: 0;
+}
+
+/* The phone keeps the component's own padding and radius. */
+.frame__phone {
+  position: relative;
+  margin: 0;
+}
+
+.frame--big,
+.frame--phone {
+  --frame-pad: 0.7rem;
+}
+
+.frame--big::before {
+  position: absolute;
+  inset: 0;
+  background: var(--front-frame);
+  border: 1px solid var(--front-frame-edge);
+  border-radius: 0.85rem;
+  box-shadow: 0 1.1rem 2rem -1.1rem rgb(0 0 0 / 0.45);
+  content: '';
+}
+
+.frame--big > .frame__window {
+  margin: var(--frame-pad);
+  border-radius: 0.4rem;
+  box-shadow: 0 0 0 0.4rem var(--front-mat);
+}
+
+.frame--big > .frame__window {
+  margin: calc(var(--frame-pad) + 0.4rem);
+  inline-size: calc(100% - (var(--frame-pad) + 0.4rem) * 2);
+}
+
+/* The phone hangs bare: no green card, no cream mat, no radius of its own. It is the stock wsu-phone,
+   laid out at its stock width (28.875rem) and shrunk whole with zoom, so the bezel, the corner radius
+   and the notch keep the proportions the component ships with. zoom = 7.05rem / 28.875rem. */
+.frame--phone > .frame__phone {
+  inline-size: 28.875rem;
+  max-inline-size: none;
+  zoom: 0.244;
+  /* The case's own bezel colour, once more outside the border: the stock border shrinks to about a pixel
+     at this size, and the ring keeps the frame readable without changing the component's proportions. */
+  outline: 0.2rem solid var(--wsu-mockup-bezel);
+  box-shadow: 0 1.1rem 2rem -1.1rem rgb(0 0 0 / 0.45);
+}
+
+/* The gold label tab, centered on the lower edge. This is the one thing that
+   tells you which picture is hanging. */
+.frame__tab {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  translate: -50% 50%;
+  padding: 0.3rem 1.1rem;
+  color: var(--front-tab-ink);
+  font-size: var(--wsu-font-size-sm);
+  font-weight: var(--wsu-font-weight-bold);
+  white-space: nowrap;
+  background: var(--front-tab);
+  border-radius: 0.3rem;
+  box-shadow: 0 0.35rem 0.7rem -0.4rem rgb(0 0 0 / 0.5);
+}
+
+.frame__tab--small {
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+}
+
+/* ---- the pictures */
+
+.scenes {
+  display: grid;
+}
+
+.scene {
+  grid-area: 1 / 1;
+  padding: var(--wsu-space-3) var(--wsu-space-4) var(--wsu-space-4);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.scene.is-active {
+  visibility: visible;
+  opacity: 1;
+}
+
+.scene > * + * {
+  margin-block-start: var(--wsu-space-3);
+}
+
+.scene__title {
+  margin: 0;
+  font-size: var(--wsu-font-size-lg);
+  font-weight: var(--wsu-font-weight-bold);
+}
+
+.scene__stats {
+  display: grid;
+  gap: var(--wsu-space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.scene__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-2);
+  align-items: center;
+  margin: 0;
+}
+
+.scenes--phone .scene {
+  padding: var(--wsu-space-2);
+  font-size: 0.75rem;
+}
+
+.scenes--phone .scene p {
+  margin: 0;
+}
+
+.wall__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-2) var(--wsu-space-3);
+  align-items: center;
+  justify-content: flex-end;
+  margin-block-start: var(--wsu-space-3);
+}
+
+.wall__controls[hidden] {
+  display: none;
+}
+
+.wall__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.wall__dot {
+  min-block-size: var(--wsu-size-tap-compact);
+  padding: 0.25rem 0.75rem;
+  color: var(--wsu-text);
+  font: inherit;
+  font-size: var(--wsu-font-size-sm);
+  cursor: pointer;
+  background: transparent;
+  border: var(--wsu-size-border-width) solid var(--wsu-border-strong);
+  border-radius: var(--wsu-radius-full);
+}
+
+.wall__dot:hover {
+  background: var(--wsu-surface-raised);
+}
+
+.wall__dot[aria-pressed='true'] {
+  color: var(--front-tab-ink);
+  font-weight: var(--wsu-font-weight-bold);
+  background: var(--front-tab);
+  border-color: var(--front-tab);
+}
+
+/* ============================================================ 3. facts */
+
+.facts {
+  display: grid;
+  gap: var(--wsu-space-5) var(--wsu-space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  padding-block: var(--wsu-space-8);
+  margin: 0;
+}
+
+.facts__item {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end; /* column-reverse: flex-end is the top, so every number starts on the same line */
+  gap: var(--wsu-space-1);
+}
+
+.facts__item dt {
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-sm);
+}
+
+.facts__item dd {
+  margin: 0;
+  color: var(--wsu-brand);
+  font-family: var(--wsu-font-family-display);
+  font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+  font-weight: var(--wsu-font-weight-black);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.section {
+  padding-block: var(--wsu-space-16) 0;
+}
+
+.section:last-child {
+  padding-block-end: var(--wsu-space-16);
+}
+
+.section__head {
+  max-inline-size: 46rem;
+  margin-block-end: var(--wsu-space-8);
+}
+
+.section__head h2,
+.gate__copy h2 {
+  margin: 0 0 var(--wsu-space-3);
+  font-family: var(--wsu-font-family-display);
+  font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem);
+  font-weight: var(--wsu-font-weight-black);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.section__head p,
+.gate__copy p {
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-lg);
+  line-height: var(--wsu-font-lineHeight-relaxed);
+}
+
+/* ================================================ 4. four paths, one markup */
+
+.trio {
+  display: grid;
+  gap: var(--wsu-space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  margin-block-end: var(--wsu-space-10);
+}
+
+.trio__item {
+  padding-block-start: var(--wsu-space-3);
+  border-block-start: calc(var(--wsu-size-border-width) * 3) solid var(--front-tab);
+}
+
+.trio__item h3 {
+  margin: 0 0 var(--wsu-space-2);
+  font-size: var(--wsu-font-size-lg);
+}
+
+.trio__item p {
+  margin: 0;
+  color: var(--wsu-text-muted);
+}
+
+.same {
+  max-inline-size: 44rem;
+}
+
+.same__code {
+  padding: var(--wsu-space-4);
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--wsu-font-family-mono);
+  font-size: var(--wsu-font-size-sm);
+  line-height: 1.6;
+  color: var(--wsu-text);
+  background: var(--wsu-surface-sunken);
+  border-radius: var(--wsu-radius-field);
+}
+
+.same__result {
+  max-inline-size: 44rem;
+  padding: var(--wsu-space-5);
+  margin-block-start: var(--wsu-space-4);
+  background: var(--wsu-surface-raised);
+  border: var(--wsu-size-border-width) solid var(--wsu-border);
+  border-radius: var(--wsu-radius-box);
+}
+
+.same__result-label {
+  margin: 0 0 var(--wsu-space-3);
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-sm);
+}
+
+.same__result-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-3) var(--wsu-space-4);
+  align-items: center;
+  margin: 0 0 var(--wsu-space-4);
+}
+
+.same__markup {
+  font-size: var(--wsu-font-size-sm);
+}
+
+.agree {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* ====================================================== 5. the party */
+
+.section--party {
+  margin-block-start: var(--wsu-space-16);
+  padding-block: var(--wsu-space-12) var(--wsu-space-16);
+  background: var(--wsu-surface-sunken);
+  border-block: calc(var(--wsu-size-border-width) * 2) solid var(--wsu-border-strong);
+}
+
+.section--party + .section {
+  padding-block-start: var(--wsu-space-16);
+}
+
+.journey {
+  --gap: var(--wsu-space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  padding: 0;
+  margin: 0 0 var(--wsu-space-12);
+  list-style: none;
+}
+
+.journey__stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 7.5rem;
+  padding: var(--wsu-space-3) var(--wsu-space-4);
+  background: var(--wsu-surface-raised);
+  border: var(--wsu-size-border-width) solid var(--wsu-border-strong);
+  border-radius: var(--wsu-radius-box);
+}
+
+/* The connector lives only in the gap between two stops, never behind either. */
+.journey__stop:not(:last-child)::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 100%;
+  inline-size: var(--gap);
+  block-size: 3px;
+  margin-block-start: -1.5px;
+  background: var(--wsu-border-strong);
+  content: '';
+  transform-origin: left center;
+}
+
+.journey__name {
+  font-weight: var(--wsu-font-weight-black);
+}
+
+.journey__role {
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-sm);
+}
+
+.journey__stop--us {
+  background: var(--front-tab);
+  border-color: var(--front-tab);
+}
+
+.journey__stop--us .journey__name,
+.journey__stop--us .journey__role {
+  color: var(--front-tab-ink);
+}
+
+.hang {
+  display: grid;
+  gap: var(--wsu-space-10) var(--wsu-space-6);
+  grid-template-columns: repeat(auto-fill, minmax(min(12.5rem, 100%), 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.hang__link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  block-size: 100%;
+  color: inherit;
+  text-decoration: none;
+  transform-origin: 50% -0.4rem;
+}
+
+.hang__frame {
+  position: relative;
+  display: block;
+  padding: 0.5rem;
+  background: var(--front-frame);
+  border: 1px solid var(--front-frame-edge);
+  border-radius: 0.6rem;
+  box-shadow: 0 0.9rem 1.2rem -1rem rgb(0 0 0 / 0.5);
+  transform-origin: 50% -0.5rem;
+  rotate: calc((var(--i) - 6) * 0.12deg);
+}
+
+.hang__frame img {
+  display: block;
+  inline-size: 6rem;
+  block-size: 6rem;
+  padding: 0.45rem;
+  background: var(--front-mat);
+  border-radius: 0.2rem;
+}
+
+.hang__tab {
+  position: relative;
+  z-index: 1;
+  padding: 0.2rem 0.8rem;
+  margin-block-start: -0.7rem;
+  margin-inline-start: 0.9rem;
+  color: var(--front-tab-ink);
+  font-size: var(--wsu-font-size-sm);
+  font-weight: var(--wsu-font-weight-bold);
+  background: var(--front-tab);
+  border-radius: 0.25rem;
+}
+
+.hang__line {
+  margin-block-start: var(--wsu-space-3);
+  color: var(--wsu-text-muted);
+  font-size: var(--wsu-font-size-sm);
+  line-height: 1.5;
+}
+
+.hang__link:hover .hang__frame {
+  rotate: 0deg;
+}
+
+.hang__link:hover .hang__tab {
+  text-decoration: underline;
+}
+
+.hang__item--us .hang__frame {
+  outline: 3px solid var(--front-tab);
+  outline-offset: 3px;
+}
+
+/* ============================================ 6. paths, gate, upgrade, agents */
+
+.paths {
+  display: grid;
+  gap: var(--wsu-space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+}
+
+.path {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wsu-space-3);
+  align-items: flex-start;
+  padding: var(--wsu-space-5);
+  background: var(--wsu-surface-raised);
+  border: var(--wsu-size-border-width) solid var(--wsu-border);
+  border-radius: var(--wsu-radius-box);
+}
+
+.path h3 {
+  margin: 0;
+  font-size: var(--wsu-font-size-xl);
+}
+
+.path p {
+  margin: 0;
+  color: var(--wsu-text-muted);
+}
+
+.path .wsu-terminal {
+  inline-size: 100%;
+  margin-block: auto 0;
+}
+
+.paths__more {
+  max-inline-size: 46rem;
+  margin-block-start: var(--wsu-space-6);
+  color: var(--wsu-text-muted);
+}
+
+.gate {
+  display: grid;
+  gap: var(--wsu-space-10);
+  align-items: center;
+}
+
+.gate__figures {
+  display: grid;
+  gap: var(--wsu-space-4);
+  margin: var(--wsu-space-6) 0 0;
+}
+
+.gate__figures div {
+  padding-block-start: var(--wsu-space-3);
+  border-block-start: var(--wsu-size-border-width) solid var(--wsu-border);
+}
+
+.gate__figures dt {
+  font-weight: var(--wsu-font-weight-black);
+}
+
+.gate__figures dd {
+  margin: 0;
+  color: var(--wsu-text-muted);
+}
+
+/* A spirit level. Gold body, a glass vial, a bubble that settles to the middle. */
+.level {
+  display: flex;
+  gap: var(--wsu-space-3);
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: 34rem;
+  padding: 0.6rem 0.7rem;
+  background: var(--front-tab);
+  border-radius: 0.7rem;
+  box-shadow: 0 0.9rem 1.2rem -1rem rgb(0 0 0 / 0.5);
+}
+
+.level__cap {
+  flex: none;
+  inline-size: 1.1rem;
+  block-size: 1.9rem;
+  background: var(--front-tab-ink);
+  border-radius: 0.25rem;
+  opacity: 0.85;
+}
+
+.level__vial {
+  position: relative;
+  flex: 1;
+  block-size: 2.6rem;
+  overflow: hidden;
+  background: #f3f6df;
+  border: 3px solid var(--front-tab-ink);
+  border-radius: var(--wsu-radius-full);
+}
+
+.level__ticks {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 1.6rem);
+  border-inline: 2px solid var(--front-tab-ink);
+}
+
+.level__bubble {
+  position: absolute;
+  inset-block: 0.35rem;
+  inset-inline-start: 50%;
+  inline-size: 2.6rem;
+  margin-inline-start: -1.3rem;
+  background: var(--front-frame);
+  border-radius: var(--wsu-radius-full);
+}
+
+.wipe {
+  position: relative;
+  display: grid;
+  max-inline-size: 46rem;
+  margin-block-end: var(--wsu-space-8);
+  overflow: hidden;
+  background: var(--wsu-surface-raised);
+  border: calc(var(--wsu-size-border-width) * 2) solid var(--front-frame);
+  border-radius: var(--wsu-radius-box);
+  --wipe: 50%;
+}
+
+.wipe__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wsu-space-3);
+  padding: var(--wsu-space-5);
+  min-inline-size: 0;
+}
+
+.wipe__panel > * {
+  margin: 0;
+}
+
+.wipe__label {
+  font-family: var(--wsu-font-family-mono);
+  font-size: var(--wsu-font-size-sm);
+  font-weight: var(--wsu-font-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wipe__title {
+  font-size: var(--wsu-font-size-xl);
+  font-weight: var(--wsu-font-weight-bold);
+}
+
+.wipe__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wsu-space-3);
+  align-items: center;
+}
+
+/* What 1.x looked like, as a depiction: Bootstrap 3.2.0's own default colors. */
+.wipe__panel--old {
+  color: #333;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  background: #fff;
+}
+
+.old-btn {
+  padding: 6px 12px;
+  color: #fff;
+  background: #428bca;
+  border: 1px solid #357ebd;
+  border-radius: 4px;
+}
+
+.old-label {
+  padding: 0.2em 0.6em 0.3em;
+  color: #fff;
+  font-size: 75%;
+  font-weight: 700;
+  background: #5cb85c;
+  border-radius: 0.25em;
+}
+
+.old-label--warn {
+  background: #f0ad4e;
+}
+
+.old-alert {
+  padding: 15px;
+  color: #8a6d3b;
+  background: #fcf8e3;
+  border: 1px solid #faebcc;
+  border-radius: 4px;
+}
+
+.wipe__range {
+  appearance: none;
+  display: none;
+}
+
+.wipe__handle {
+  display: none;
+}
+
+/* With JavaScript the two panels share one cell and the divider reveals one over the other. */
+.wipe--live .wipe__panel {
+  grid-area: 1 / 1;
+}
+
+.wipe--live .wipe__panel--old {
+  clip-path: inset(0 calc(100% - var(--wipe)) 0 0);
+}
+
+.wipe--live .wipe__range {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  cursor: ew-resize;
+  background: transparent;
+  opacity: 0;
+}
+
+.wipe--live .wipe__handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--wipe);
+  z-index: 2;
+  display: block;
+  inline-size: 4px;
+  margin-inline-start: -2px;
+  pointer-events: none;
+  background: var(--front-tab);
+}
+
+.wipe__grip {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin: -1.25rem 0 0 -1.25rem;
+  background: var(--front-tab);
+  border: 3px solid var(--front-frame);
+  border-radius: 50%;
+}
+
+.wipe__grip::before,
+.wipe__grip::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 0;
+  block-size: 0;
+  margin-block-start: -5px;
+  border: 5px solid transparent;
+  content: '';
+}
+
+.wipe__grip::before {
+  inset-inline-start: 5px;
+  border-inline-end-color: var(--front-tab-ink);
+}
+
+.wipe__grip::after {
+  inset-inline-end: 5px;
+  border-inline-start-color: var(--front-tab-ink);
+}
+
+.wipe--live .wipe__range:focus-visible + .wipe__handle .wipe__grip {
+  outline: 3px solid var(--wsu-focus-ring);
+  outline-offset: 3px;
+}
+
+.changed {
+  min-inline-size: 36rem;
+}
+
+.upgrade {
+  max-inline-size: 46rem;
+  margin-block-start: var(--wsu-space-8);
+}
+
+.agents {
+  max-inline-size: 52rem;
+}
+
+.agents__more {
+  margin-block-start: var(--wsu-space-5);
+  color: var(--wsu-text-muted);
+}
+
+.front__level {
+  position: fixed;
+  inset-block-end: var(--wsu-space-5);
+  inset-inline-start: 50%;
+  z-index: 50;
+  padding: 0.4rem 1rem;
+  color: var(--front-tab-ink);
+  font-weight: var(--wsu-font-weight-bold);
+  background: var(--front-tab);
+  border-radius: 0.3rem;
+  box-shadow: 0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.5);
+  translate: -50% 0;
+}
+
+/* ============================================================ 7. responsive */
+
+/* One column: the wall starts at the page gutter, so the phone never goes further left than the stage. */
+@media (max-width: 61.999rem) {
+  .frame--phone {
+    inset-inline-start: max(0rem, var(--phone-x));
+  }
+}
+
+@media (min-width: 62rem) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .gate {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .wipe--live {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 40rem) {
+  .wipe:not(.wipe--live) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 40rem) {
+  .frame--phone {
+    display: none;
+  }
+
+  .hero__grid {
+    padding-block-start: var(--wsu-space-8);
+  }
+
+  .wall__stage {
+    padding-inline: 0;
+    padding-block-end: var(--wsu-space-6);
+  }
+
+  .scene__stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .scene .wsu-table th,
+  .scene .wsu-table td {
+    padding-inline: var(--wsu-space-2);
+  }
+
+  /* The journey runs down the page, and each connector fills the gap below its stop. */
+  .journey {
+    flex-direction: column;
+    --gap: var(--wsu-space-4);
+  }
+
+  .journey__stop:not(:last-child)::after {
+    inset-block-start: 100%;
+    inset-inline-start: 1.5rem;
+    inline-size: 3px;
+    block-size: var(--gap);
+    margin: 0;
+    transform-origin: center top;
+  }
+
+  .wall__controls {
+    justify-content: flex-start;
+  }
+}
+
+/* ============================================================== 8. motion */
+
+/* If the script never starts, nothing stays hidden. */
+@keyframes front-failsafe {
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+.motion:not(.js-ready) [data-reveal],
+.motion:not(.js-ready) .hang__item {
+  animation: front-failsafe 0.01s 3s forwards;
+}
+
+.motion .hero__word {
+  animation: front-rise 0.9s var(--front-ease) both;
+  animation-delay: calc(var(--i) * 110ms + 120ms);
+}
+
+@keyframes front-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+  }
+}
+
+.motion .hero__lede,
+.motion .hero__actions,
+.motion .hero__links,
+.motion .hero__agent,
+.motion .eyebrow:first-child {
+  animation: front-rise 0.9s var(--front-ease) both;
+  animation-delay: 0.55s;
+}
+
+.motion .hero .facts__item {
+  animation: front-rise 0.9s var(--front-ease) both;
+  animation-delay: calc(0.9s + var(--n, 0) * 70ms);
+}
+
+/* The frames are hung: they drop in from the nail, swing once and settle. */
+@keyframes front-hang {
+  0% {
+    opacity: 0;
+    translate: 0 -1.6rem;
+    rotate: -4deg;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  55% {
+    rotate: 2.2deg;
+  }
+
+  78% {
+    rotate: -1.1deg;
+  }
+
+  100% {
+    rotate: var(--settle, 0deg);
+  }
+}
+
+.motion .frame--big {
+  --settle: -0.7deg;
+  animation: front-hang 1.5s var(--front-ease) 0.2s both;
+}
+
+.motion .frame--phone {
+  --settle: 1.4deg;
+  animation: front-hang 1.5s var(--front-ease) 0.45s both;
+}
+
+.motion.is-straight .frame {
+  --settle: 0deg;
+}
+
+.motion .frame {
+  transition: rotate 0.6s var(--front-spring);
+}
+
+.motion .scene {
+  transition:
+    opacity 0.55s var(--front-ease),
+    translate 0.55s var(--front-ease),
+    visibility 0s 0.55s;
+  translate: 0 0.6rem;
+}
+
+.motion .scene.is-active {
+  transition-delay: 0s;
+  translate: 0 0;
+}
+
+.motion .wall__stage[data-live] .frame--big,
+.motion .wall__stage[data-live] .frame--phone {
+  transition: translate 0.35s ease-out;
+}
+
+/* Scroll reveals. */
+.motion [data-reveal] {
+  transition:
+    opacity 0.8s var(--front-ease),
+    translate 0.8s var(--front-ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+.motion.js-ready [data-reveal]:not(.is-in) {
+  opacity: 0;
+  translate: 0 1.5rem;
+}
+
+/* Four paths, one markup. */
+@keyframes front-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.motion .same__panel:not([hidden]) code {
+  display: inline-block;
+  animation: front-type 0.9s steps(34) both;
+}
+
+@keyframes front-pulse {
+  50% {
+    scale: 1.08;
+  }
+}
+
+.motion [data-pulse].is-pulsing {
+  animation: front-pulse 0.5s var(--front-spring);
+}
+
+.motion.js-ready .agree__item {
+  transition:
+    opacity 0.4s ease-out,
+    scale 0.5s var(--front-spring);
+  transition-delay: calc(var(--i) * 140ms + 0.3s);
+}
+
+.motion.js-ready .agree:not(.is-in) .agree__item {
+  opacity: 0;
+  scale: 0.7;
+}
+
+/* The party. */
+.motion.js-ready .journey__stop {
+  transition:
+    opacity 0.5s ease-out,
+    translate 0.6s var(--front-ease);
+  transition-delay: calc(var(--i) * 160ms);
+}
+
+.motion.js-ready .journey:not(.is-in) .journey__stop {
+  opacity: 0.25;
+  translate: 0 0.6rem;
+}
+
+.motion.js-ready .journey__stop::after {
+  transition: transform 0.5s var(--front-ease);
+  transition-delay: calc(var(--i) * 160ms + 0.25s);
+}
+
+.motion.js-ready .journey:not(.is-in) .journey__stop::after {
+  transform: scaleX(0);
+}
+
+@media (max-width: 40rem) {
+  .motion.js-ready .journey:not(.is-in) .journey__stop::after {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes front-hang-small {
+  0% {
+    opacity: 0;
+    translate: 0 -1rem;
+    rotate: -5deg;
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  60% {
+    rotate: 2deg;
+  }
+
+  80% {
+    rotate: -1deg;
+  }
+}
+
+.motion.js-ready .hang:not(.is-in) .hang__item {
+  opacity: 0;
+}
+
+.motion.js-ready .hang.is-in .hang__frame {
+  animation: front-hang-small 1.1s var(--front-ease) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.motion .hang__frame {
+  transition: rotate 0.5s var(--front-spring);
+}
+
+/* The level. */
+@keyframes front-settle {
+  0% {
+    translate: -8rem 0;
+  }
+
+  30% {
+    translate: 6rem 0;
+  }
+
+  52% {
+    translate: -3.4rem 0;
+  }
+
+  72% {
+    translate: 1.6rem 0;
+  }
+
+  88% {
+    translate: -0.5rem 0;
+  }
+
+  100% {
+    translate: 0 0;
+  }
+}
+
+.motion.js-ready .level:not(.is-in) .level__bubble {
+  translate: -8rem 0;
+}
+
+.motion.js-ready .level.is-in .level__bubble {
+  animation: front-settle 3s ease-in-out both;
+}
+
+/* The wipe. */
+.motion .wipe--live .wipe__panel--old {
+  transition: clip-path 0.12s linear;
+}
+
+/* The theme flip, a circular reveal where the browser can do one. */
+:root.is-flipping::view-transition-old(root),
+:root.is-flipping::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+:root.is-flipping::view-transition-new(root) {
+  animation: front-flip 0.8s var(--front-ease) both;
+}
+
+@keyframes front-flip {
+  from {
+    clip-path: circle(0 at var(--flip-x, 50%) var(--flip-y, 0));
+  }
+
+  to {
+    clip-path: circle(150vmax at var(--flip-x, 50%) var(--flip-y, 0));
+  }
+}
+
+/* Nothing here moves for anyone who asked it not to: .motion is never set, and a
+   late change to "reduce" removes it. This is the belt to that script's braces. */
+@media (prefers-reduced-motion: reduce) {
+  .hero__word,
+  .frame,
+  .scene,
+  [data-reveal],
+  .hang__frame,
+  .level__bubble {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* The front page is a marketing page, not a docked-sidebar app: the shell's main loses its gutter and
+   width cap so the sections can run edge to edge, and above the medium breakpoint the sidebar column
+   is dropped (the bar's links do that job). Below it the drawer still opens from the bar. */
+.wsu-shell__main:has(> .front) {
+  inline-size: 100%;
+  max-inline-size: none;
+  padding: 0;
+}
+
+@media (min-width: 48rem) {
+  .wsu-shell:has(.front) .wsu-shell__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wsu-shell:has(.front) .wsu-sidebar {
+    display: none;
+  }
+}
+
+/* The phone's screen shows one picture and clips the rest; it is not a scroll region. */
+.frame__phone .wsu-phone__screen {
+  overflow: hidden;
+}
+
+/* Inside the zoomed phone, lay the pictures out at a design width, then scale them up to fill the
+   screen: 13.5rem * 2 = 27rem, just inside the screen's 27.5rem. The picture sits centered. */
+.frame--phone .scenes--phone {
+  inline-size: 13.5rem;
+  zoom: 2;
+}

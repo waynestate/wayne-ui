@@ -21,16 +21,11 @@ stylesheet, the runtime and the sprite do not have to be:
 
 ```bash
 curl -o wayne-ui.php \
-  https://git.wayne.edu/enterprise-apps/wayne-ui/-/raw/main/php/standalone/wayne-ui.php
+  https://wayneui.apps.wayne.edu/v2/releases/2.1.0/wayne-ui.php
 ```
 
-The GitLab project is private, so that `curl` only works from a session
-already signed in to `git.wayne.edu` with at least Reporter on
-`enterprise-apps/wayne-ui`. If you do not have that
-yet, ask whoever administers the group rather than guessing at a public URL:
-there is no unauthenticated way to fetch this file today, and
-`https://wayneui.apps.wayne.edu/v2` serves the built stylesheet, runtime and
-sprite but not the PHP source.
+Pin a release and bump it on purpose: the bytes under `/v2/releases/` are
+fixed once published, while `/v2/wayne-ui.php` follows the latest 2.x.
 
 ```php
 echo wsu_shell_start([

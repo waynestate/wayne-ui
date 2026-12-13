@@ -101,8 +101,13 @@
                     <a class="wsu-app-bar__item"
                        href="{{ $wsuItem['url'] ?? '#' }}"
                        @if ($wsuCurrent) aria-current="{{ $wsuCurrent }}" @endif>
+                        {{-- wsu-app-bar__item-icon is what sizes the glyph to its
+                             label and sets its resting strength. AppBar.vue and
+                             wsu_app_bar() add the same class, and
+                             scripts/extract-contract.mjs fails if any of them
+                             stops doing so. --}}
                         @isset($wsuItem['icon'])
-                            <x-wsu::icon :name="$wsuItem['icon']" />
+                            <x-wsu::icon :name="$wsuItem['icon']" class="wsu-app-bar__item-icon" />
                         @endisset
                         {{ $wsuItem['label'] ?? '' }}
                     </a>

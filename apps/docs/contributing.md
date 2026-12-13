@@ -25,6 +25,9 @@ The token package has to build before anything else, because the CSS build reads
 `packages/tokens/dist/tokens.css` and fails if it is missing. `pnpm build` gets
 the order right.
 
+Every change adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the same
+branch, saying what changed for someone using WayneUI.
+
 ## The two templates are the contract
 
 `apps/examples/static-html/index.html` and `public-app.html` are the source of

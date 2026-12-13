@@ -454,7 +454,14 @@ function openDrawer(drawer, trigger, backdrop) {
   // `restoreFocus` is off when the drawer is closed by something other than the
   // user, such as the layout crossing the breakpoint under them. The opener is
   // display:none by then, so focusing it puts focus on nothing.
+  let closed = false
   function close({ restoreFocus = true } = {}) {
+    // A drawer can be closed from more than one place in the same instant (an
+    // unmount and a breakpoint crossing, say): the second call must not
+    // restore a scroll lock or an inert state the first one already released.
+    if (closed) return
+    closed = true
+    openDrawers.delete(drawer)
     drawer.hidden = true
     if (backdrop) backdrop.hidden = true
     trigger?.setAttribute('aria-expanded', 'false')
@@ -477,7 +484,55 @@ function openDrawer(drawer, trigger, backdrop) {
     b.addEventListener('click', close),
   )
 
+  openDrawers.set(drawer, close)
   return close
+}
+
+/**
+ * Every drawer open right now, keyed by its element, with the close() that
+ * undoes it.
+ *
+ * Only openDrawer's own close() knows which elements it inerted, so a drawer
+ * whose markup is torn down while it is open has to be closed through that
+ * function or its inert attributes outlive it. Inside the drawer's own branch
+ * that does not matter, the elements go with it; outside it, it does. A Vue or
+ * Inertia application mounts into one element of <body>, and everything else at
+ * body level (a toast region, a skip link, a dialog portal, Inertia's progress
+ * bar) is a sibling of that branch and so was inerted on open. A link in the
+ * drawer is the ordinary way to leave the page below the breakpoint, and an
+ * Inertia visit unmounts the shell without any of the four paths that call
+ * close() ever running, so those siblings stayed inert on the page that
+ * arrived: there, but answering neither pointer nor keyboard.
+ */
+const openDrawers = new Map()
+
+/**
+ * Close every open drawer inside `root`, or every open drawer at all, without
+ * moving focus.
+ *
+ * For a component about to remove the drawer's markup: AppShell and Sidebar
+ * call this as they unmount. Focus is left alone because the control that
+ * opened the drawer is going away with it, and whatever replaces the page
+ * decides where focus goes next.
+ */
+export function releaseDrawers(root = document) {
+  for (const [drawer, close] of [...openDrawers]) {
+    if (root === document || root?.contains?.(drawer)) close({ restoreFocus: false })
+  }
+}
+
+/**
+ * Close any open drawer whose markup is no longer in the document.
+ *
+ * The same failure as above for the paths with no component to tell us: a
+ * Turbo, Livewire or htmx swap that replaces the shell while the drawer is
+ * open. Each of those calls init() again for the page that arrives, which is
+ * where this runs, the same as releaseStaleLock and for the same reason.
+ */
+function releaseDetachedDrawers() {
+  for (const [drawer, close] of [...openDrawers]) {
+    if (!drawer.isConnected) close({ restoreFocus: false })
+  }
 }
 
 /**
@@ -529,6 +584,7 @@ function releaseStaleLock() {
  * as the runtime runs rather than only reacting to a later resize.
  */
 function initDrawers(root = document) {
+  releaseDetachedDrawers()
   releaseStaleLock()
 
   root.querySelectorAll('[data-wsu-drawer-toggle]').forEach((trigger) => {
@@ -1786,4 +1842,4 @@ if (typeof document !== 'undefined') {
   }
 }
 
-export default { init, setTheme, toggleTheme, applyTheme, resolveTheme }
+export default { init, setTheme, toggleTheme, applyTheme, resolveTheme, releaseDrawers }

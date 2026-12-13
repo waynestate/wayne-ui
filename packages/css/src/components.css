@@ -690,6 +690,21 @@
   color: var(--wsu-text);
 }
 
+/**
+ * A caption that is visually hidden stays a one pixel box.
+ *
+ * `.wsu-table caption` outranks `.wsu-sr-only` on specificity, so the padding
+ * above used to win against the utility's `padding: 0`. The caption was then a
+ * 33 by 25 pixel box clipped to nothing, which still hid the text, but as an
+ * ordinary clipped container rather than as the visually hidden idiom: anything
+ * measuring content loss (1.4.4, 1.4.12) saw a container cutting off its own
+ * text and reported it, correctly, as lost. Measured on the showcase home page
+ * at 200% and 400% zoom.
+ */
+.wsu-table caption.wsu-sr-only {
+  padding: 0;
+}
+
 .wsu-table th,
 .wsu-table td {
   padding: var(--wsu-space-3) var(--wsu-space-4);

@@ -25,6 +25,60 @@ const run = (cmd, args, cwd) =>
 
 const step = (message) => process.stdout.write(`examples: ${message}\n`)
 
+const LARAVEL_APPS = ['laravel-blade', 'laravel-inertia']
+
+/* ------------------------------------------------- the Laravel locks */
+
+/**
+ * Where a Composer file says waynestate/wayne-ui came from, or null.
+ *
+ * Reads both shapes: composer.lock (`packages`, `packages-dev`) and
+ * vendor/composer/installed.json (`packages`, or a bare list from Composer 1).
+ */
+const wayneUiSource = (file) => {
+  if (!existsSync(file)) return null
+  const json = JSON.parse(readFileSync(file, 'utf8'))
+  const packages = Array.isArray(json) ? json : [...(json.packages ?? []), ...(json['packages-dev'] ?? [])]
+  const entry = packages.find((p) => p.name === 'waynestate/wayne-ui')
+  return entry ? (entry.dist?.type ?? entry.source?.type ?? 'unknown') : null
+}
+
+/**
+ * The example apps test this checkout, never a published release.
+ *
+ * composer.json points waynestate/wayne-ui at the repository root through a
+ * path repository, and the lock has to agree. A `composer update` run where
+ * `../../..` was not the repository (a container that mounted only the app,
+ * say) cannot see the path repository, so Composer quietly resolves the package
+ * from Packagist instead and writes that into the lock. That happened on
+ * 2026-12-09: both locks pinned the v2.0.0 dist, and every gate then measured
+ * four-month-old components. Sixteen PHP tests failed on markup the repository
+ * no longer renders, Lighthouse scored the old app bar, and the axe job ran 194
+ * slow failures into its 30 minute timeout, so nothing in any of the three logs
+ * said "wrong package". This says it before anything is built.
+ */
+const wrongLocks = LARAVEL_APPS.map((id) => ({
+  id,
+  source: wayneUiSource(join(EXAMPLES, id, 'composer.lock')),
+})).filter(({ id, source }) => existsSync(join(EXAMPLES, id)) && source !== 'path')
+
+if (wrongLocks.length) {
+  process.stderr.write(
+    wrongLocks
+      .map(
+        ({ id, source }) =>
+          `\napps/examples/${id}/composer.lock resolves waynestate/wayne-ui from ` +
+          `${source ?? 'nowhere'}, not from this checkout.`,
+      )
+      .join('') +
+      `\n\nThe example apps must test the code next to them. Re-lock with the whole repository\n` +
+      `visible, so that the path repository "../../.." resolves, from each app's directory:\n\n` +
+      `    composer update waynestate/wayne-ui --no-install\n\n` +
+      `then check that the lock entry's dist type is "path".\n`,
+  )
+  process.exit(1)
+}
+
 /* ------------------------------------------------------------- vue-spa */
 
 /**
@@ -42,9 +96,18 @@ run('pnpm', ['--filter', '@waynestate/wayne-ui-example-vue-spa', 'build'], REPO_
  * assets published into public/ before that answer is styled. None of the four
  * is committed, and all four are one-time.
  */
-for (const id of ['laravel-blade', 'laravel-inertia']) {
+for (const id of LARAVEL_APPS) {
   const app = join(EXAMPLES, id)
   if (!existsSync(app)) continue
+
+  // A vendor directory installed from an earlier, wrong lock would keep serving
+  // the published package after the lock is fixed, because the install below
+  // only runs when there is no vendor directory at all.
+  const installed = wayneUiSource(join(app, 'vendor', 'composer', 'installed.json'))
+  if (installed !== null && installed !== 'path') {
+    step(`reinstalling ${id} dependencies (waynestate/wayne-ui was installed from ${installed})`)
+    run('composer', ['install', '--no-interaction', '--prefer-dist', '--quiet'], app)
+  }
 
   if (!existsSync(join(app, 'vendor', 'autoload.php'))) {
     step(`installing ${id} dependencies`)

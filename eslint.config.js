@@ -33,6 +33,11 @@ export default [
       // apps/site's deployment artefact: the built site plus the shape Citadel
       // serves it from. Same reasoning as dist/, which it is a copy of.
       'apps/site/citadel/**',
+      // Copied verbatim from Squire's kit (kit/site/assets/); its bytes are
+      // pinned by `php bin/agent-ready.php --check`. Linting it here would
+      // report on Squire's code, so the findings belong upstream, not in a
+      // forked copy.
+      'apps/site/static/assets/agent-ready.js',
       // Staged into apps/site/public by scripts/copy-assets.mjs. The theme
       // module is packages/css's build output and the two templates are
       // apps/examples/static-html, both linted where they are authored.

@@ -1843,6 +1843,41 @@ it('renders no drawer toggle for a sidebar that does not exist', function () {
     wsu_reset();
 });
 
+/* -------------------------------------------------------- wsu_app_bar() */
+
+it('gives a nav item icon the class the contract records, as Vue and Blade do', function () {
+    // The same value AppBar.vue's and <x-wsu::app-bar>'s tests assert. Through
+    // 2.0.8 this path drew a bare wsu-icon: 1.25em at full strength, where the
+    // other two drew 1.15em at 0.85.
+    wsu_reset();
+
+    $class = wsuContract()['decisions']['appBarItemIcon']['class'];
+
+    $bar = wsu_app_bar(['nav' => [
+        ['label' => 'Select courses', 'url' => '/courses', 'icon' => 'clipboard-list'],
+        ['label' => 'Catalog', 'url' => '/catalog'],
+    ]]);
+
+    preg_match_all('/<a class="wsu-app-bar__item"[^>]*>(.*?)<\/a>/s', $bar, $items);
+
+    expect($items[1])->toHaveCount(2)
+        ->and($items[1][0])->toContain('<svg class="wsu-icon '.$class.'" aria-hidden="true">')
+        ->and($items[1][0])->toContain('#wsu-clipboard-list"')
+        ->and($items[1][0])->toEndWith('Select courses')
+        // An item without an icon gets no glyph and no empty placeholder.
+        ->and($items[1][1])->toBe('Catalog');
+
+    // The sidebar's icons are sized by their own rule and take no item class.
+    $sidebar = wsu_sidebar(['sidebar' => [
+        ['label' => 'Select courses', 'url' => '/courses', 'icon' => 'clipboard-list'],
+    ]]);
+
+    expect($sidebar)->toContain('#wsu-clipboard-list"')
+        ->not->toContain($class);
+
+    wsu_reset();
+});
+
 /* -------------------------------------------------------- wsu_masthead() */
 
 it('does not wrap the official masthead in its own header landmark', function () {

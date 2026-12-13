@@ -65,12 +65,20 @@ declare module '@waynestate/wayne-ui-css/theme' {
    */
   export function init(root?: Document | Element): void
 
+  /**
+   * Close every open drawer inside `root` (the whole document by default) and
+   * give back what it held: the inert page behind it and the scroll lock.
+   * Focus is left where it is. Call it before removing a drawer's markup.
+   */
+  export function releaseDrawers(root?: Document | Element): void
+
   const theme: {
     init: typeof init
     setTheme: typeof setTheme
     toggleTheme: typeof toggleTheme
     applyTheme: typeof applyTheme
     resolveTheme: typeof resolveTheme
+    releaseDrawers: typeof releaseDrawers
   }
 
   export default theme

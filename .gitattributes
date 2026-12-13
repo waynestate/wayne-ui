@@ -28,6 +28,13 @@
 # consumer, so this removes weight and no capability.
 /php/tests           export-ignore
 
+# The deploy layer for WayneUI's own site. The Squire shell scripts inside it
+# must stay LF on Windows checkouts, and a Composer consumer of
+# waynestate/wayne-ui is not deploying WayneUI's site, so the whole directory
+# stays out of the dist archive.
+deploy/**             text eol=lf
+/deploy               export-ignore
+
 # Internal working documents, addressed to whoever maintains this repository
 # rather than to somebody consuming it.
 #

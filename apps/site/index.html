@@ -3,10 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WayneUI, the Wayne State design system for C&amp;IT applications</title>
-<meta name="description" content="One set of brand tokens, one set of components, four consumer paths, and an accessibility bar that CI enforces rather than a README claims.">
-
+<title>WayneUI: Same frame, every app.</title>
+<meta name="description" content="WayneUI is the Wayne State design system for C&amp;IT applications: one set of brand tokens, one set of components, four consumer paths, and an accessibility bar that CI enforces rather than a README claims.">
+<meta name="theme-color" content="#0c5449">
+<link rel="canonical" href="https://wayneui.apps.wayne.edu/">
+<!-- For agents (ADR-0019): this page as Markdown. The agent-ready kit writes the twin from this file. -->
+<link rel="alternate" type="text/markdown" href="index.md">
 <link rel="icon" href="/brand/mark.svg">
+<!-- Which environment the cross-project links point at; stack-env.js reads it. Pages ship with "auto". -->
+<meta name="stack-env" content="auto">
 
 <!--
   Resolve the theme before first paint.
@@ -35,10 +40,22 @@
     } catch (e) {}
   })()
 </script>
+<!--
+  Motion only for people who are happy with it. Without .motion the page is the
+  finished one: every picture hung, every number final, every word present.
+-->
+<script>
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    document.documentElement.classList.add("motion")
+  }
+</script>
+<link rel="stylesheet" href="assets/agent-ready.css">
+<!-- The kit tag is literal so the generator can see it; src/entries/home.js runs the kit again after the mount. -->
+<script type="module" src="/src/entries/home.js"></script>
+<script src="assets/agent-ready.js" defer></script>
 </head>
 
 <body>
 <div id="app"></div>
-<script type="module" src="/src/entries/home.js"></script>
 </body>
 </html>

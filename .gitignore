@@ -24,6 +24,10 @@ blob-report/
 .env
 .env.*
 !.env.example
+# SQUIRE's kit file is a template of names with no secrets, and the parity
+# scripts copy it to .env.squire, so it must be committed. Without this line
+# .env.* above swallowed it and deploy/ went out one file short.
+!deploy/.env.squire.example
 .phpunit.result.cache
 .pest/
 

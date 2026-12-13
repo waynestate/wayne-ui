@@ -12,6 +12,30 @@ purpose: it retints the VitePress theme and shows components in isolated
 frames, so the two sites fail differently and neither hides what the other
 would.
 
+## The front page
+
+`/` is a marketing front page in the family of the other stack members' (ADR-0016):
+`src/pages/Home.vue`, with its look in `src/front/front.css` and its motion in
+`src/front/front.js`. The idea is the frame, and every control on it is a WayneUI
+component. Motion is gated on `prefers-reduced-motion` twice and the page is
+complete without it. The previous landing page lives at `/overview/`.
+
+Static files for the root of the site (`stack-env.js`, the agent-ready kit's
+`agent-ready.css` and `.js`, the marks on the wall, and the agent-ready set:
+`index.md`, `overview/index.md`, `llms.txt`, `llms-full.txt`, `robots.txt`,
+`sitemap.xml`) live in `static/` and are copied by `scripts/copy-assets.mjs`.
+
+`/` and `/overview/` are prerendered at build time (`scripts/prerender.mjs`, which
+server-renders the same Vue pages and writes the markup into the built HTML), so
+the pages are complete without JavaScript and Squire's generator reads the real
+text. The Markdown twins and the other agent-ready files are generated, not
+written: after the page's text changes, build, then run
+`php scripts/agent-ready.php --root=<dir>` on a folder holding the built `site/`
+(from `dist/`, without `docs/`), the README, `composer.json` and
+`agent-ready.json`, and copy the six written files back into `static/`. Add
+`--check` to see drift. The kit script and `assets/agent-ready.*` are Squire's
+bytes; do not edit them.
+
 ## Running it
 
 ```bash
@@ -155,6 +179,61 @@ docker run --rm -p 8080:80 wayne-ui-site
 It uses `php:8.3-apache` rather than `citadel/php-apache:8.3`, which is built
 on the deployment hosts and is not on any registry. Both are Debian with Apache
 and mod_php, and nothing this site serves is PHP.
+
+## Deploying behind HELMET (deploy/)
+
+`deploy/` is the Squire raw deploy layer (ADR-0017): it serves the same
+committed `apps/site/citadel/public/` through `deploy/public/index.php`, a
+front controller that boots HELMET. The work the old `.htaccess` files did by
+hand now lives in that one file: the CORS answers on `/v2/`, the
+`wayne-ui.php` download rule, the fingerprint cache headers and the
+Content-Security-Policy, with the security headers on every answer coming
+from HELMET rather than from Apache.
+
+Switching the Citadel app over is a dashboard change, made by a Citadel admin
+of the app; nothing in this repository changes it. The settings that switch
+it:
+
+| Field | Value |
+|---|---|
+| Public path | `./deploy/public/` |
+| Build script | `./deploy/build.sh` |
+| Deployments | `./deploy/deployments/` |
+| Health check | `["php","deploy/health.php"]` |
+| Quick Update post-script | `./deploy/scripts/release.sh` (user `citadel`) |
+
+The dashboard has no environment field, so the value
+`SQUIRE_STATIC_ROOT=../../apps/site/citadel/public` cannot be set there. The
+controller defaults to that path when the variable is unset or empty, which
+is the value the local check runs with. Until the switch happens, the old
+`apps/site/citadel/` settings above keep working unchanged.
+
+The layer is pinned like the other stack member sites: HELMET `^1.3`,
+PROCTOR `^0.18` and CREED `^0.1`, stable releases only, with the Squire 0.5.0
+kit. `deploy/.squire.json` records every kit file's hash, so drift is one
+command away. From `deploy/`, with Squire installed anywhere (it is not a
+dependency of the layer):
+
+```sh
+# Linux and macOS
+mkdir -p /tmp/squire
+composer require --working-dir=/tmp/squire waynestate/squire:0.5.0
+php /tmp/squire/vendor/bin/squire init --check
+```
+
+```powershell
+# Windows
+New-Item -ItemType Directory -Force "$env:TEMP\squire" | Out-Null
+composer require --working-dir="$env:TEMP\squire" waynestate/squire:0.5.0
+php "$env:TEMP\squire\vendor\bin\squire" init --check
+```
+
+`RESULT: pass` means every kit file matches its template. `index.php` and
+`.htaccess` are reported as `app-owned`, which is not drift: they are this
+site's own, and Squire never overwrites them. The root `pint.json` keeps Pint
+away from `health.php` and `public/up.php`, because a reformat there is drift
+too, and `.gitignore` lets `.env.squire.example` through its `.env.*` rule:
+the parity scripts copy it to `.env.squire` and stop without it.
 
 ## Why it is a multi-page build and not a single-page application
 

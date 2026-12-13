@@ -43,6 +43,7 @@ export const REPO = 'https://git.wayne.edu/enterprise-apps/wayne-ui'
  * glance, not to replace the labels. An icon-only bar is a memory test.
  */
 export const NAV = [
+  { label: 'Overview', href: '/overview/', icon: 'info' },
   { label: 'Components', href: '/components/', icon: 'component' },
   { label: 'Templates', href: '/templates/', icon: 'layout-template' },
   { label: 'Tokens', href: '/tokens/', icon: 'palette' },
@@ -117,6 +118,7 @@ export const PATHS = [
 
 export const FOOTER_LINKS = [
   { label: 'Documentation', href: DOCS },
+  { label: 'Part of the WSU stack', href: '/#party' },
   { label: 'Repository', href: REPO },
   { label: 'wayne.edu', href: 'https://wayne.edu/' },
   { label: 'Accessibility', href: 'https://wayne.edu/accessibility/' },

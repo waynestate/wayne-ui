@@ -154,11 +154,14 @@ export const components = [
       'One bar, not three. Stacking a full university masthead, a wayne.edu search box and an application bar spends roughly 140px of vertical space before the user reaches anything they came for. On the internal template the shield establishes Wayne State, the application name establishes the tool, and the rest of the bar belongs to the tool.',
       'On the public template the official masthead sits above this bar, so the shield and divider are dropped rather than being the second and third WSU marks on the page, and the application search becomes an expanding field rather than a second permanent box next to wayne.edu\'s.',
       'The current item is marked with aria-current and styled off that attribute. There is no parallel .active class, so the visible state and the announced state are one fact.',
+      'Between 48rem and 64rem the navigation items show their labels without their icons. That band is where the navigation first appears and has the least room, and the icons are what pushed a six-item bar past a 768px window. From 64rem the icons return. An item whose only visible content is its icon (named by .wsu-sr-only text or aria-label) keeps it at every width.',
+      'A navigation item can carry an icon, given as icon (a sprite symbol name) in the item. Vue, Blade and the framework-free wsu_app_bar() render it before the label as <svg class="wsu-icon wsu-app-bar__item-icon" aria-hidden="true">, and wsu-app-bar__item-icon is what sizes the glyph to its label and rests it a little lighter until the item is hovered or current, so the bar looks the same whichever path drew it. In hand-written HTML, add the same class to the icon. wsu_app_bar() draws the class from 2.1.0; a wayne-ui.php from 2.0.8 or earlier draws a bare wsu-icon (larger, at full strength).',
     ],
     a11y: [
       'aria-current="page" on the current item, never a class (1.4.1, 4.1.2).',
       'The menu button and the search toggle are icon-only and each carries a .wsu-sr-only name. The theme toggle is named by aria-label instead, since its text changes with the theme and wayne-ui-css/theme keeps one attribute in sync rather than swapping a text node; verified live that this is also what a screen reader gets on every path, including Blade, whose markup additionally carries a .wsu-sr-only span that the shared runtime\'s aria-label supersedes the moment it runs, since aria-label always wins the accessible name over element content (4.1.2).',
       'nav is labeled "Primary" so a screen reader\'s landmark list distinguishes it from the sidebar.',
+      'When the items no longer fit on one line, the navigation wraps onto a second row of the same pills instead of running past the window. At 768px under the WCAG 1.4.12 text spacing override six items no longer fit, and a single-line nav pushed the last one and the trailing controls up to 48px off screen (1.4.10, 1.4.12).',
     ],
     preview: `<header class="wsu-app-bar wsu-app-bar--compact">
   <div class="wsu-app-bar__inner">
@@ -250,7 +253,7 @@ export const components = [
         ['template', "config('wayne-ui.template')", '"internal" or "public". Drops the shield and divider on the public template, since the masthead above already carries one.'],
         ['brand', 'application name', 'The tool\'s name. Links to `home`.'],
         ['home', "config('wayne-ui.home')", 'Where `brand` links to.'],
-        ['nav', "config('wayne-ui.nav')", 'Array of items. `route` decides which is current, via WSU\\WayneUi\\Support\\Nav.'],
+        ['nav', "config('wayne-ui.nav')", 'Array of items. `route` decides which is current, via WSU\\WayneUi\\Support\\Nav. An optional `icon` names a sprite symbol, drawn before the label.'],
         ['search', "config('wayne-ui.search.enabled')", 'Application search, not wayne.edu search.'],
         ['user', 'the signed-in user', 'Resolved from the auth user using the attribute list in config.'],
         ['themeToggle', 'true', 'The light and dark switch.'],
@@ -262,7 +265,7 @@ export const components = [
         ['variant', "String, 'compact'", '"compact" for internal, "default" when a masthead sits above.'],
         ['title / titleHref', 'String', 'The application, not the university.'],
         ['mark / markHref / markAlt', "String, '' / 'https://wayne.edu/' / 'Wayne State University'", 'University mark, shown only by the compact bar; elsewhere a masthead already carries one.'],
-        ['nav / navLabel', "Array, [] / 'Primary'", '[{ label, href, current }].'],
+        ['nav / navLabel', "Array, [] / 'Primary'", '[{ label, href, current, icon }]. `icon` is optional and names a sprite symbol, drawn before the label.'],
         ['linkAs', "String, 'a'", 'Inertia Link or RouterLink.'],
         ['drawer', "String, 'app-sidebar'", 'id of the Sidebar the menu button opens. Empty hides the button.'],
         ['search / searchVariant', "Boolean, false / 'inline'", '"expandable" where a wayne.edu search box is already on the page.'],

@@ -21,7 +21,21 @@
  * those links have to live too, or they are simply gone for anyone below
  * 768px: not a smaller menu, no menu.
  */
+import { onBeforeUnmount, useTemplateRef } from 'vue'
+import { releaseDrawers } from '@waynestate/wayne-ui-css/theme'
 import Icon from './Icon.vue'
+
+/**
+ * Close this drawer if it is open when it goes away.
+ *
+ * AppShell does the same for everything inside it; this covers a Sidebar
+ * rendered conditionally, or outside a shell, so the inert state it put on the
+ * rest of the page never outlives it.
+ */
+const nav = useTemplateRef('nav')
+onBeforeUnmount(() => {
+  if (nav.value) releaseDrawers(nav.value)
+})
 
 defineProps({
   /** Must match AppBar's `drawer` prop. */
@@ -46,7 +60,7 @@ defineProps({
 <template>
   <div class="wsu-drawer-backdrop" :data-wsu-drawer-backdrop="id" hidden />
 
-  <nav class="wsu-sidebar" :id="id" :aria-label="label" hidden tabindex="-1">
+  <nav ref="nav" class="wsu-sidebar" :id="id" :aria-label="label" hidden tabindex="-1">
     <div class="wsu-sidebar__inner">
       <!-- Hidden by the stylesheet where the sidebar is docked and there is
            nothing to close. -->

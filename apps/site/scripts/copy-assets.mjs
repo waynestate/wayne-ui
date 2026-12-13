@@ -7,7 +7,7 @@
  * tell you it is stale. That is exactly how WayneUI 1.x ended up shipping a
  * 2017 snapshot of the university masthead for nine years (ADR-0004).
  *
- * Three things get copied:
+ * Four things get copied:
  *
  *   packages/css/dist/{icons.svg,marks}  ->  public/assets/wayne-ui/
  *       The site's own chrome uses these, the same way an application would.
@@ -16,6 +16,14 @@
  *       The template gallery and the component preview frames link the real
  *       stylesheet from here, so what they render is the file a consumer
  *       downloads rather than a bundled copy Vite has rewritten.
+ *
+ *   php/standalone/wayne-ui.php          ->  public/v2/wayne-ui.php
+ *                                            public/v2/releases/<version>/wayne-ui.php
+ *       The raw-PHP path's one file, published beside the CSS. The versioned
+ *       folder takes its number from the WSU_WAYNE_UI constant in the file,
+ *       stays committed once written, and is kept out of the wipe below: a
+ *       published release never changes, so a folder whose bytes no longer
+ *       match its tag fails the build.
  *
  *   apps/examples/static-html/*.html     ->  public/examples/
  *       The two templates, served verbatim so the gallery can show them
@@ -48,6 +56,7 @@ import {
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { currentBytes, currentVersion, publishRelease, verifyReleases } from '../../../scripts/php-releases.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const APP = join(HERE, '..')
@@ -88,7 +97,47 @@ for (const f of ['mark.svg', 'mark-mono.svg', 'mark-reverse.svg', 'avatar.png'])
 
 /* ------------------------------------- the stylesheet, served as a consumer gets it */
 
-replace(CSS_DIST, join(APP, 'public', 'v2'))
+const V2 = join(APP, 'public', 'v2')
+const RELEASES = join(V2, 'releases')
+const STASH = join(APP, '.v2-releases-stash')
+
+/**
+ * Earlier releases stay published.
+ *
+ * The wipe below replaces public/v2 wholesale, and the released files under
+ * releases/ are committed precisely so they survive. They are moved out of the
+ * way for the duration of the replace and put back after it, rather than
+ * re-copied from somewhere that could drift. A crashed run leaves the stash
+ * behind; the next run clears it before stashing again.
+ */
+if (existsSync(RELEASES)) {
+  rmSync(STASH, { recursive: true, force: true })
+  cpSync(RELEASES, STASH, { recursive: true })
+  rmSync(RELEASES, { recursive: true, force: true })
+}
+
+replace(CSS_DIST, V2)
+
+if (existsSync(STASH)) {
+  cpSync(STASH, RELEASES, { recursive: true })
+  rmSync(STASH, { recursive: true, force: true })
+}
+
+/**
+ * The standalone PHP, published beside the CSS.
+ *
+ * /v2/wayne-ui.php floats with the latest 2.x, the way wayne-ui.css does.
+ * /v2/releases/<version>/wayne-ui.php is the same bytes under the release
+ * number the file stamps itself with, so an application can pin a release at
+ * a static URL and a tool can read the version off the URL. Bytes are
+ * normalized to the line endings git stores, so a CRLF checkout publishes the
+ * same file as an LF one.
+ */
+const phpBytes = currentBytes()
+const phpVersion = currentVersion()
+verifyReleases(RELEASES)
+publishRelease(RELEASES, phpVersion, phpBytes)
+writeFileSync(join(V2, 'wayne-ui.php'), phpBytes)
 
 /* ------------------------------------------------------------- the templates */
 
@@ -158,8 +207,18 @@ if (existsSync(REGISTRY_DIST)) {
   )
 }
 
+/**
+ * The front page's own static files: the marks hung on its wall, stack-env.js,
+ * and the agent-ready set (index.md, llms.txt, llms-full.txt, robots.txt,
+ * sitemap.xml). They live in static/ because public/ is generated and this
+ * folder is authored. Copied over, never replacing a whole directory, so the
+ * generated assets next to them stay.
+ */
+const STATIC = join(APP, 'static')
+if (existsSync(STATIC)) cpSync(STATIC, join(APP, 'public'), { recursive: true, force: true })
+
 const bytes = readFileSync(join(CSS_DIST, 'wayne-ui.css')).byteLength
 console.log(
   `site: copied wayne-ui.css (${(bytes / 1024).toFixed(1)} kB), the sprite, the marks, ` +
-    `2 templates and ${registryItems} registry items`,
+    `2 templates, ${registryItems} registry items and the standalone PHP (release ${phpVersion})`,
 )

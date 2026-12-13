@@ -75,6 +75,20 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
+  /**
+   * In CI, stop after 40 failures rather than run all of them.
+   *
+   * A green a11y:axe run takes about 14 minutes of a 30 minute job. A failing
+   * test is slower than a passing one, because open() waits out its 10 second
+   * settle timeout before it can say what is wrong, so a cause shared by a
+   * whole example app turns into hundreds of 11 second failures. On 2026-12-10
+   * that was 194 of them, the job hit the runner's timeout two thirds of the
+   * way through, and the log ended in a timeout instead of a summary. Forty
+   * failures is enough to see the pattern, ends the job in minutes, and still
+   * fails it: this changes how fast the gate says no, never whether it does.
+   * Locally the whole suite runs, so a fix can be checked against every page.
+   */
+  maxFailures: process.env.CI ? 40 : 0,
   workers: process.env.CI ? 2 : undefined,
   timeout: 120_000,
   expect: {

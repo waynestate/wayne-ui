@@ -26,12 +26,12 @@
         "php": "^8.2"
     },
     "require-dev": {
-        "orchestra/testbench": "^9.0 || ^10.0",
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
         "pestphp/pest": "^3.0",
         "laravel/pint": "^1.18"
     },
     "suggest": {
-        "laravel/framework": "Enables the Blade components, breadcrumb service, Inertia middleware and wayne-ui:install command (^11.0 || ^12.0).",
+        "laravel/framework": "Enables the Blade components, breadcrumb service, Inertia middleware and wayne-ui:install command (^11.0 || ^12.0 || ^13.0).",
         "inertiajs/inertia-laravel": "Enables shared Inertia props for the Vue app shell."
     },
     "autoload": {
@@ -63,6 +63,9 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true
+        },
+        "platform": {
+            "php": "8.2.0"
         }
     },
     "minimum-stability": "stable",

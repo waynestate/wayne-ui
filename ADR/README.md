@@ -69,6 +69,7 @@ rather than inventing one that sounds plausible.
 | [0013](./ADR-0013-the-built-site-is-committed.md) | The built site is committed, because Citadel cannot build it |
 | [0014](./ADR-0014-releases-go-out-from-a-public-github-mirror.md) | Releases go out from a public GitHub mirror, by OIDC |
 | [0015](./ADR-0015-vendored-official-chrome-may-diverge.md) | The official chrome is vendored, and its two artifacts may diverge |
+| [0016](./ADR-0016-the-front-page-is-a-stack-member-front-page.md) | The front page is a stack member's front page, and the old one is the overview |
 
 The first nine were written after the fact, from the commit history and the
 token and CSS sources. Anything decided from 0010 on gets its ADR at the time,

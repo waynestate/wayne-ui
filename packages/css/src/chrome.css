@@ -771,10 +771,28 @@
   flex-shrink: 0;
 }
 
+/**
+ * The bar's own navigation wraps rather than running off the bar.
+ *
+ * Same reasoning as `.wsu-app-bar__inner`: a single-line flex row cannot shrink
+ * below the sum of its items, so a nav that no longer fits overflows, and the
+ * sticky bar takes the whole document's horizontal scrolling with it. The
+ * medium breakpoint is where it bites. At 768px the showcase's six items fill
+ * the bar's second line with a few pixels to spare, and the WCAG 1.4.12 text
+ * spacing override (wider letters and words) pushed the last item and the
+ * trailing controls 31 to 48px past the viewport on every page.
+ *
+ * Wrapping keeps every item visible and in reading order, as a second row of
+ * the same pills. When the items fit, which is every bar at its normal spacing,
+ * nothing changes. (The showcase's six items fit at 768px since the glyphs
+ * stand down below 64rem; see the rule after `.wsu-app-bar__item-icon`.)
+ */
 .wsu-app-bar__nav {
   display: none;
+  flex-wrap: wrap;
   gap: var(--wsu-space-1);
   align-items: center;
+  min-inline-size: 0;
 }
 
 @media (min-width: 48rem) {
@@ -828,6 +846,35 @@
 .wsu-app-bar__item:hover .wsu-app-bar__item-icon,
 .wsu-app-bar__item[aria-current='page'] .wsu-app-bar__item-icon {
   opacity: 1;
+}
+
+/**
+ * Between the medium and large breakpoints, items keep their words and drop
+ * their glyphs.
+ *
+ * The nav appears at 48rem, which is exactly where the bar has the least room
+ * it will ever have for it. A glyph and its gap cost about 24px per item, so on
+ * a bar with six labelled items the glyphs alone were what pushed the row past
+ * a 768px window. The bar then wrapped wherever it happened to run out: the
+ * brand alone on a tall green first line with the nav beneath it, or, a little
+ * wider, everything on one line except the theme toggle, stranded on a second
+ * line of its own. Neither was a layout anyone chose.
+ *
+ * Dropping the glyphs is the cut that loses nothing. They are decorative (the
+ * label is the item's name, and every path renders the glyph aria-hidden), so
+ * the accessible names, the tab order and the reading order are untouched, and
+ * the current item is still the seated pill at black weight. From 64rem there is
+ * room again and the glyphs come back.
+ *
+ * Targets `.wsu-icon` rather than `.wsu-app-bar__item-icon` so that markup
+ * without the item class, a hand-written page for one, still behaves. An item
+ * that is nothing but a glyph (its name in `.wsu-sr-only` text or
+ * `aria-label`) keeps it, since hiding that would leave an empty pill.
+ */
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .wsu-app-bar__item:not([aria-label], :has(.wsu-sr-only)) > .wsu-icon {
+    display: none;
+  }
 }
 
 /**

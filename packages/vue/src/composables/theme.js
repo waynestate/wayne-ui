@@ -10,8 +10,15 @@
  * theme so a template can react to it, and a mount-time hook that wires up the
  * data-attribute behavior for markup Vue has only just put in the document.
  */
-import { computed, onMounted, onUnmounted, readonly, ref } from 'vue'
-import { applyTheme, init, resolveTheme, setTheme, toggleTheme } from '@waynestate/wayne-ui-css/theme'
+import { computed, onBeforeUnmount, onMounted, onUnmounted, readonly, ref } from 'vue'
+import {
+  applyTheme,
+  init,
+  releaseDrawers,
+  resolveTheme,
+  setTheme,
+  toggleTheme,
+} from '@waynestate/wayne-ui-css/theme'
 
 export { applyTheme, init, resolveTheme, setTheme, toggleTheme }
 
@@ -65,11 +72,24 @@ export function useTheme() {
  * layout, a component mounted in response to a click) the runtime has already
  * had its one pass and anything new needs wiring, so we do it, scoped to the
  * element that just appeared.
+ *
+ * Unmounting is the other half. A drawer open when its subtree goes away (an
+ * Inertia visit from a link inside it is the everyday case) has inerted
+ * everything outside the app's own mount point, and only the runtime's close()
+ * knows what it touched. So the subtree's open drawers are closed just before
+ * Vue removes them, while they are still in the document to be found.
  */
 export function useChromeRuntime(rootRef) {
   onMounted(() => {
     if (typeof document === 'undefined') return
     if (document.readyState === 'loading') return
     init(rootRef?.value ?? document)
+  })
+
+  onBeforeUnmount(() => {
+    if (typeof document === 'undefined') return
+    // A missing ref releases every open drawer rather than none: a page with
+    // no root to scope to is the page being replaced.
+    releaseDrawers(rootRef?.value ?? document)
   })
 }

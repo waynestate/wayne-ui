@@ -346,6 +346,72 @@ contract.decisions = {
   note:
     'Both are APPLICATION templates. The difference is who can reach them, and ' +
     'therefore how much university identity they carry, not what they are for.',
+  /*
+   * Recorded here rather than read from a template, because neither template
+   * puts an icon on an app bar item: the fact exists only in the paths that
+   * render items from data. Each path's tests assert its rendered output
+   * against this value, and PATH_SOURCES below holds its source to it, so this
+   * check fails on its own when one path drifts.
+   */
+  appBarItemIcon: {
+    class: 'wsu-app-bar__item-icon',
+    markup: '<svg class="wsu-icon wsu-app-bar__item-icon" aria-hidden="true"><use href=".../icons.svg#wsu-NAME"/></svg>',
+    why:
+      'The class sizes the glyph to its label (1.15em) and sets its resting ' +
+      'strength. Without it a bare wsu-icon renders larger and at full ' +
+      'strength, so an item icon looked different depending on which path drew it.',
+  },
+}
+
+/**
+ * Where each path renders an app bar item's icon, and what the call must carry.
+ *
+ * A source probe rather than a render, because this script runs with Node alone
+ * (the lint:contract job has no PHP) and the rendered output is already held to
+ * the same value by each path's own tests (packages/vue/test/chrome.test.js,
+ * php/tests/Feature/BladeComponentsTest.php, php/tests/StandaloneTest.php).
+ * This is the one place that sees them all at once.
+ *
+ * A probe that stops matching is a failure too, not a skip: it means the line
+ * moved or was rewritten, and the class may have gone with it.
+ */
+const PATH_SOURCES = [
+  {
+    path: 'packages/vue/src/components/AppBar.vue',
+    find: /<Icon\b[^>]*:name="item\.icon"[^>]*\/>/,
+  },
+  {
+    path: 'php/resources/views/components/app-bar.blade.php',
+    find: /<x-wsu::icon\b[^>]*:name="\$wsuItem\['icon'\]"[^>]*\/>/,
+  },
+  {
+    // `echo` keeps this on wsu_app_bar(): the sidebar concatenates its icon
+    // and takes no item class on any path.
+    path: 'php/standalone/wayne-ui.php',
+    find: /echo wsu_icon\(\(string\) \$item\['icon'\][^;]*;/,
+  },
+]
+
+const itemIconClass = contract.decisions.appBarItemIcon.class
+const drift = []
+for (const { path, find } of PATH_SOURCES) {
+  const source = readFileSync(join(ROOT, path), 'utf8')
+  const call = source.match(find)
+  if (!call) {
+    drift.push(
+      `${path}: could not find where it renders an app bar item's icon. ` +
+        'If that line moved or was rewritten, update PATH_SOURCES in scripts/extract-contract.mjs.',
+    )
+  } else if (!new RegExp(`\\b${itemIconClass}\\b`).test(call[0])) {
+    drift.push(`${path}: the app bar item icon is missing ${itemIconClass}:\n    ${call[0]}`)
+  }
+}
+if (drift.length) {
+  throw new Error(
+    'An app bar item icon has drifted between the consumer paths.\n  ' +
+      drift.join('\n  ') +
+      `\nEvery path adds ${itemIconClass} to the glyph, so every path renders it at the same size and strength.`,
+  )
 }
 
 const OUT = join(ROOT, 'contract', 'markup-contract.json')

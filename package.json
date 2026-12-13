@@ -1,6 +1,6 @@
 {
   "name": "wayne-ui",
-  "version": "2.0.8",
+  "version": "2.1.0",
   "private": true,
   "description": "Wayne State University design system. Brand tokens, CSS, Vue components and Laravel/PHP integrations.",
   "license": "MIT",
@@ -18,7 +18,7 @@
     "test:visual": "pnpm --filter @waynestate/wayne-ui-a11y test:visual",
     "test:lighthouse": "pnpm --filter @waynestate/wayne-ui-a11y test:lighthouse",
     "test:docs": "pnpm --filter @waynestate/wayne-ui-docs build && pnpm --filter @waynestate/wayne-ui-docs test:a11y && pnpm --filter @waynestate/wayne-ui-docs test:lighthouse",
-    "lint": "eslint . && stylelint \"packages/**/*.css\"",
+    "lint": "eslint . && stylelint \"packages/**/*.css\" \"apps/site/src/**/*.css\" \"apps/docs/.vitepress/theme/*.css\"",
     "format": "prettier --write .",
     "dev": "pnpm --filter @waynestate/wayne-ui-docs dev",
     "verify": "pnpm check:contract && pnpm lint && pnpm build && pnpm check:assets && pnpm check:docs && pnpm check:previews && pnpm test && pnpm test:php && pnpm test:examples:php && pnpm test:a11y && pnpm test:showcase && pnpm test:visual && pnpm test:lighthouse && pnpm test:docs",

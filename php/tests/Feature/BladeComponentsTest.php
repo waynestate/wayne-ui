@@ -188,6 +188,35 @@ it('drops the shield and uses the expanding search on the public template', func
         ->toContain('class="wsu-app-bar__search-trigger"');
 });
 
+it('gives a nav item icon the same class AppBar.vue does, so it renders at the same size', function () {
+    // The class is read from the contract, the same value AppBar.vue's test
+    // asserts, so the two paths cannot settle on different answers. Before
+    // this, Blade drew a bare wsu-icon: 1.25em at full strength beside Vue's
+    // 1.15em at 0.85, on the same bar.
+    $contract = json_decode(
+        (string) file_get_contents(dirname(__DIR__, 3).'/contract/markup-contract.json'),
+        true,
+        512,
+        JSON_THROW_ON_ERROR,
+    );
+    $class = $contract['decisions']['appBarItemIcon']['class'];
+
+    $html = $this->render(<<<'BLADE'
+        <x-wsu::app-bar brand="Course Registration" :nav="[
+            ['label' => 'Select courses', 'url' => '/courses', 'icon' => 'clipboard-list'],
+            ['label' => 'Catalog', 'url' => '/catalog'],
+        ]" />
+        BLADE);
+
+    preg_match_all('/<a class="wsu-app-bar__item"[^>]*>(.*?)<\/a>/s', $html, $items);
+
+    expect($items[1])->toHaveCount(2)
+        ->and($items[1][0])->toContain('<svg class="wsu-icon '.$class.'" aria-hidden="true">')
+        ->and($items[1][0])->toContain('#wsu-clipboard-list"')
+        // An item without an icon gets no glyph and no empty placeholder.
+        ->and($items[1][1])->not->toContain('<svg');
+});
+
 it('flips the whole chrome with one template key', function () {
     Config::set('wayne-ui.template', 'public');
 

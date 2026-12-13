@@ -7,6 +7,9 @@
  * runtime binds to. If any of them changes here without changing there, one of
  * the four consumer paths stops matching the others.
  */
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { auditComponent, mountInPage } from './helpers.js'
@@ -24,6 +27,13 @@ import Sidebar from '../src/components/Sidebar.vue'
 import SidebarNav from '../src/components/SidebarNav.vue'
 import SkipLink from '../src/components/SkipLink.vue'
 import UniversityFooter from '../src/components/UniversityFooter.vue'
+
+const contract = JSON.parse(
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'contract', 'markup-contract.json'),
+    'utf8',
+  ),
+)
 
 describe('Icon', () => {
   it('is decorative by default', () => {
@@ -126,6 +136,29 @@ describe('AppBar', () => {
     expect(items).toHaveLength(2)
     expect(items[0].attributes('aria-current')).toBe('page')
     expect(items[1].attributes('aria-current')).toBeUndefined()
+  })
+
+  it('gives a nav item icon the class the contract records, as Blade does', () => {
+    // The same value php/tests asserts for <x-wsu::app-bar>, so the glyph
+    // renders at one size and strength whichever path drew it.
+    const { class: itemIconClass } = contract.decisions.appBarItemIcon
+    const bar = mountInPage(AppBar, {
+      props: {
+        ...props,
+        nav: [
+          { label: 'Select courses', href: '/courses', icon: 'clipboard-list', current: true },
+          { label: 'Catalog', href: '/catalog' },
+        ],
+      },
+    })
+    const items = bar.findAll('.wsu-app-bar__item')
+    const icon = items[0].find('svg')
+
+    expect(icon.classes()).toEqual(['wsu-icon', itemIconClass])
+    expect(icon.attributes('aria-hidden')).toBe('true')
+    expect(icon.find('use').attributes('href')).toMatch(/#wsu-clipboard-list$/)
+    expect(items[0].text()).toBe('Select courses')
+    expect(items[1].find('svg').exists()).toBe(false)
   })
 
   it('wires the drawer and search through the shared runtime attributes', () => {

@@ -19,7 +19,7 @@
     "require": {
         "php": "^8.2",
         "waynestate/wayne-ui": "2.0.0",
-        "laravel/framework": "^12.0"
+        "laravel/framework": "^12.0 || ^13.0"
     },
     "require-dev": {
         "mockery/mockery": "^1.6",

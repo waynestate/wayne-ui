@@ -362,6 +362,35 @@ export function clippingReport(tolerance = 1) {
     return false
   }
 
+  /**
+   * A folded preview with a working control to unfold it is a disclosure, not
+   * lost text.
+   *
+   * The front pages show long agent prompts as their first ten lines and a
+   * "Show the whole prompt" button, the way a closed <details> shows only its
+   * summary. Everything past the fold is one press away, by pointer or by
+   * keyboard, which is the opposite of what this probe exists to find. So a
+   * clipped container is excused only when the page offers exactly that: a
+   * rendered, enabled control with aria-expanded="false" whose aria-controls
+   * names the clipped container or an element around it. Without that control,
+   * or with one that is hidden or points somewhere else, the clipping is still
+   * reported.
+   */
+  const folded = [...document.querySelectorAll('[aria-expanded="false"][aria-controls]')]
+    .filter((control) => {
+      if (control.disabled || control.closest('[inert]')) return false
+      const style = getComputedStyle(control)
+      if (style.display === 'none' || style.visibility === 'hidden') return false
+      const r = control.getBoundingClientRect()
+      return r.width >= 1 && r.height >= 1
+    })
+    .flatMap((control) => control.getAttribute('aria-controls').trim().split(/\s+/))
+    .map((id) => document.getElementById(id))
+    // The fold is showing its preview. A closed drawer is a different thing: it
+    // shows nothing, and what is inside it is measured when it is open.
+    .filter((target) => target && !target.closest('[inert]') && target.checkVisibility?.() !== false)
+  const behindDisclosure = (el) => folded.some((target) => target === el || target.contains(el))
+
   const HIDES = new Set(['hidden', 'clip'])
   const offenders = []
 
@@ -370,6 +399,7 @@ export function clippingReport(tolerance = 1) {
     if (s.display === 'none' || s.visibility === 'hidden') continue
     if (!HIDES.has(s.overflowX) && !HIDES.has(s.overflowY)) continue
     if (visuallyHidden(el)) continue
+    if (behindDisclosure(el)) continue
 
     const r = el.getBoundingClientRect()
     // A control collapsed to nothing, which is the resting state of the
@@ -445,6 +475,48 @@ export function overlapReport(minimumOverlap = 2) {
     return true
   }
 
+  /**
+   * Overlap is a question about layout, so it is asked in layout space.
+   *
+   * A client rect is the axis-aligned box around whatever was painted, so the
+   * moment an ancestor is rotated every box in it grows by its own width times
+   * the sine of the angle, and two lines that sit flush in layout report a
+   * sliver of overlap that is nothing but the corners of their rotated boxes.
+   * Measured on the showcase home page: the picture frame hangs at -0.7deg, and
+   * a 174px alert title flush on the line below it read as overlapping it by
+   * 174x2px at every width, in both themes, before any override was applied.
+   *
+   * A transform on the shared parent or anything above it moves every child
+   * together, so it can never make two of them overlap. Those transforms are
+   * lifted for the length of the measurement and put back exactly as they were.
+   * A transform on one of the children themselves is left alone: that one does
+   * move a box relative to its siblings, and if it lands on one, that is real.
+   */
+  const MOVED = ['transform', 'rotate', 'scale', 'translate']
+  const movedCache = new Map()
+  const moved = (el) => {
+    if (!movedCache.has(el)) {
+      const s = getComputedStyle(el)
+      movedCache.set(el, MOVED.some((property) => s[property] && s[property] !== 'none'))
+    }
+    return movedCache.get(el)
+  }
+  const liftTransforms = (parent) => {
+    const lifted = []
+    for (let node = parent; node && node.nodeType === 1; node = node.parentElement) {
+      if (!moved(node)) continue
+      lifted.push([node, node.getAttribute('style')])
+      for (const property of MOVED) node.style.setProperty(property, 'none', 'important')
+      node.style.setProperty('transition', 'none', 'important')
+    }
+    return () => {
+      for (const [node, style] of lifted) {
+        if (style === null) node.removeAttribute('style')
+        else node.setAttribute('style', style)
+      }
+    }
+  }
+
   const offenders = []
   const parents = new Set()
   for (const el of document.body.querySelectorAll('*')) if (el.parentElement) parents.add(el.parentElement)
@@ -453,7 +525,12 @@ export function overlapReport(minimumOverlap = 2) {
     const kids = [...parent.children].filter((el) => inFlow(el) && hasOwnText(el))
     if (kids.length < 2) continue
 
-    const rectsOf = (el) => [...el.getClientRects()].filter((r) => r.width > 0 && r.height > 0)
+    const restore = liftTransforms(parent)
+    const rectsByKid = new Map(
+      kids.map((el) => [el, [...el.getClientRects()].filter((r) => r.width > 0 && r.height > 0)]),
+    )
+    restore()
+    const rectsOf = (el) => rectsByKid.get(el)
 
     for (let i = 0; i < kids.length; i++) {
       for (let j = i + 1; j < kids.length; j++) {

@@ -1,0 +1,31 @@
+/**
+ * Form controls take the page's font and text color.
+ *
+ * On its own, in Tailwind's `base` layer, because it needs the opposite
+ * outcome to everything in base.css. The rest of the system sits above a
+ * framework's layers so that it wins, which is what keeps WayneUI's focus ring
+ * over daisyUI's own (see daisy.css). daisyUI and shadcn-vue components built
+ * on a native `button`, `input`, `select` or `textarea` set their own
+ * `color` and `font-weight` inside a layer, and a `color: inherit` that
+ * outranks that layer leaves a filled daisyUI button with the page's text on
+ * the brand green: 2.01:1 in light for btn-primary, 1.00:1 for btn-neutral.
+ *
+ * The layer is not named in this file. index.css imports it with
+ * `layer(base)`, the name Tailwind declares for its own preflight, and puts
+ * `base` first in its order, so a daisyUI or shadcn-vue control's own color
+ * wins, a `.wsu-btn` wins, and a bare `<button>` still inherits the page's
+ * text color instead of the browser default. build.mjs nests it as
+ * `wsu.base.base` in dist/wayne-ui.css, the bottom of the same order.
+ *
+ * It must never move into `wsu.base`. It was an `@layer base` block inside
+ * base.css until base.css was itself imported with `layer(wsu.base)`, which
+ * turned it into `wsu.base.base`: above Tailwind's utilities, and above every
+ * daisyUI control. build.mjs fails if index.css imports it anywhere else.
+ */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}

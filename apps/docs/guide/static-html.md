@@ -476,6 +476,21 @@ a wheel over the backdrop cannot scroll the content the user is about to
 return to. None of that is optional behavior you can leave out, which is why
 it is in the module rather than in your page.
 
+While a drawer is open, the rest of the page is `inert`. If a script of yours
+replaces the drawer's markup in that moment, an htmx swap for one, call `init()`
+on the page that arrives and the module lets go of everything the old drawer
+held. To do it before the markup goes, call `releaseDrawers()`, from 2.1.0.
+Import both from the same URL your page already loads, so it is the same module:
+
+```html
+<script type="module">
+  import { init, releaseDrawers } from 'https://wayneui.apps.wayne.edu/v2/wayne-ui-theme.js'
+
+  document.addEventListener('htmx:beforeSwap', (event) => releaseDrawers(event.detail.target))
+  document.addEventListener('htmx:afterSwap', () => init())
+</script>
+```
+
 If the sprite ever needs to live somewhere other than next to
 `wayne-ui-theme.js`, for example the script loads from the CDN but the sprite
 is mirrored somewhere else, set `data-wsu-sprite` on `<html>` to that URL. It

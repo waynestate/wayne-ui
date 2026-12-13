@@ -19,17 +19,18 @@ export default defineConfig({
   /**
    * Two workers, not one per core.
    *
-   * There are 330 axe tests here (55 pages times 2 themes times 3 viewport
-   * projects) and one static server behind them. Saturating it has been
+   * There are 378 axe tests here (63 pages times 2 themes times 3 viewport
+   * projects, each asking about the page and its live previews in one load)
+   * and one static server behind them. Saturating it has been
    * observed to take the server down partway through a run, and a refused or
    * truncated response renders as an empty document, which axe then reports as
    * a page with no title, no lang and no main landmark. That reads as a
    * serious accessibility defect and is not one, which is worse than a slower
    * run.
    *
-   * 330 is not read from anywhere here; it is a comment, and a comment cannot
-   * execute PAGES.length. 55 pages is the 13 fixed routes in tests/a11y.spec.mjs
-   * plus one per entry in .vitepress/data/components.mjs (42 today). If either
+   * 378 is not read from anywhere here; it is a comment, and a comment cannot
+   * execute PAGES.length. 63 pages is the 13 fixed routes in tests/a11y.spec.mjs
+   * plus one per entry in .vitepress/data/components.mjs (50 on 2026-11-06). If either
    * list grows this number is stale; re-run
    * `pnpm --filter @waynestate/wayne-ui-docs test:a11y -- --list` to recount.
    */

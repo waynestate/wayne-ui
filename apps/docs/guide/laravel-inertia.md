@@ -122,6 +122,47 @@ today, because `wayneUi.app.template` is a runtime decision: [the layout
 below](#_5-a-layout) can switch a page to it without a new build, and the
 stylesheet needs to already be there when it does.
 
+### Tell Laravel where the pages are
+
+The browser side above finds `./pages/`, but Inertia's Laravel adapter looks
+for page components in `resources/js/Pages`, capital P, when a test asserts
+one with `assertInertia(fn ($page) => $page->component('Registration'))`. On
+macOS and Windows both spellings open the same folder, so the tests pass
+there; on Linux, which is what CI and the server run, every one of them fails
+with "Inertia page component file does not exist".
+
+Name the real directory once, in `config/inertia.php`. Create the file if the
+application does not have one yet (`php artisan vendor:publish
+--provider="Inertia\ServiceProvider"` writes the full default). Laravel merges
+the adapter's defaults underneath this file one level deep only, so a
+`testing` block here replaces the default one whole: keep `page_extensions` in
+it, or the page check has no extensions to try.
+
+```php
+<?php
+
+return [
+
+    'page_paths' => [
+        resource_path('js/pages'),
+    ],
+
+    'testing' => [
+        'ensure_pages_exist' => true,
+        'page_paths' => [
+            resource_path('js/pages'),
+        ],
+        'page_extensions' => ['js', 'jsx', 'svelte', 'ts', 'tsx', 'vue'],
+    ],
+
+];
+```
+
+The adapter reads `testing.page_paths` today and has said it will move to the
+root `page_paths`, so setting both keeps this correct across that change. The
+[Inertia example](https://git.wayne.edu/enterprise-apps/wayne-ui/-/tree/main/apps/examples/laravel-inertia)
+ships exactly this file.
+
 ### Pointing the sprite at the CDN
 
 `sprite` is the one place icons are configured on this path, and the default

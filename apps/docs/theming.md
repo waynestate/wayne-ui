@@ -323,6 +323,11 @@ Two rules make this hold up:
 
 WayneUI's own CSS uses cascade layers, ordered `wsu.base`, `wsu.components`,
 `wsu.chrome`. Your application's unlayered CSS overrides all of it, which is the
-behavior you would expect. Inside the system, a rule that is losing belongs in a
+behavior you would expect. That includes a rule as short as `a { color: … }`,
+which then also reaches every link drawn as a button; put rules for plain
+elements in `@layer wsu.base` and they stop there. Through 2.0.8 the npm entry
+had no layers, and [the upgrade
+guide](/migrating#for-bundler-users-already-on-2-cascade-layers) says what changed.
+Inside the system, a rule that is losing belongs in a
 later layer rather than in a longer selector, and `!important` inside a layer
 inverts the layer order so a rule in `base` outranks one in `chrome`.

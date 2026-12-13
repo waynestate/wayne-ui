@@ -55,6 +55,7 @@ export const SITE_PORT = Number(process.env.WSU_SHOWCASE_PORT ?? 4182)
  */
 export const SITE_PAGES = [
   { name: 'site/home', path: '/', source: 'index.html' },
+  { name: 'site/overview', path: '/overview/', source: 'overview/index.html' },
   { name: 'site/components', path: '/components/', source: 'components/index.html', previews: true },
   { name: 'site/templates', path: '/templates/', source: 'templates/index.html', previews: true },
   { name: 'site/tokens', path: '/tokens/', source: 'tokens/index.html' },

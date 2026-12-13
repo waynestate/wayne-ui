@@ -11,6 +11,7 @@
  * the things axe cannot see from the accessibility tree, such as a viewport meta
  * that disables zoom.
  */
+import { chromium } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
 import { existsSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -52,7 +53,12 @@ const config = {
         'http://127.0.0.1:4190/docs/migrating',
       ],
       numberOfRuns: 1,
-      settings: { onlyCategories: ['accessibility'] },
+      settings: {
+        onlyCategories: ['accessibility'],
+        // CI runs as root, where Chrome refuses to start without --no-sandbox.
+        // Containers get a small /dev/shm, so Chrome writes shared memory to /tmp instead.
+        chromeFlags: '--no-sandbox --headless=new --disable-dev-shm-usage',
+      },
     },
     assert: {
       assertions: {
@@ -67,10 +73,19 @@ const config = {
 const configPath = join(DOCS, 'lighthouserc.json')
 writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`)
 
+// Chrome comes from Playwright rather than from the system, the same as
+// apps/a11y/lighthouse.mjs, so this gate runs in the Playwright image with no
+// system Chrome installed. An existing CHROME_PATH still wins.
+const env = {
+  ...process.env,
+  CHROME_PATH: process.env.CHROME_PATH || chromium.executablePath(),
+}
+
 const result = spawnSync('lhci', ['autorun', `--config=${configPath}`], {
   cwd: DOCS,
   stdio: 'inherit',
   shell: true,
+  env,
 })
 
 process.exit(result.status ?? 1)

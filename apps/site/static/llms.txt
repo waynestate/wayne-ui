@@ -1,0 +1,33 @@
+# WayneUI
+
+> WayneUI is the Wayne State design system for C&IT applications: one set of brand tokens, one set of components, four consumer paths, and an accessibility bar that CI enforces rather than a README claims.
+
+The Wayne State University design system. One set of brand tokens, one set of
+components, four ways to use them, and an accessibility bar that is a command
+anyone can run rather than a claim a README makes.
+
+> **2.0 is a hard break from [`cit-web-infra/wayne-ui`](https://git.wayne.edu/cit-web-infra/wayne-ui) (1.x).**
+> 1.x was Bootstrap 3 and jQuery. It is archived and there is no compatibility
+> shim. See [MIGRATING.md](https://github.com/waynestate/wayne-ui/blob/HEAD/MIGRATING.md) for the 1.x to 2.0 mapping.
+
+Every page below is Markdown. The HTML pages send the same Markdown to a client that asks for `text/markdown`. Written by Squire's agent-ready kit from the README and the pages; do not edit.
+
+## Pages
+
+- [WayneUI: Same frame, every app.](https://wayneui.apps.wayne.edu/index.md): WayneUI is the Wayne State design system for C&IT applications: one set of brand tokens, one set of components, four consumer paths, and an accessibility bar that CI enforces rather than a README claims.
+- [WayneUI, the Wayne State design system for C&IT applications](https://wayneui.apps.wayne.edu/overview/index.md): One set of brand tokens, one set of components, four consumer paths, and an accessibility bar that CI enforces rather than a README claims.
+
+## Prompts
+
+- [Get started with WayneUI](https://wayneui.apps.wayne.edu/#prompt-get-started): Finds which of the four paths the app is on, installs WayneUI the way that path says, and renders one page in the shell. It won't touch your existing styles. The prompt itself is in https://wayneui.apps.wayne.edu/index.md.
+- [Add a WayneUI page to my app](https://wayneui.apps.wayne.edu/#prompt-add-page): Adds one page to an existing app using WayneUI's components, then runs the app's own checks. It won't restyle anything you did not ask about. The prompt itself is in https://wayneui.apps.wayne.edu/index.md.
+
+## Source
+
+- [README](https://github.com/waynestate/wayne-ui/blob/HEAD/README.md): the project's README, with install, commands and checks
+- [Everything in one file](https://wayneui.apps.wayne.edu/llms-full.txt): the README and every page above, as one Markdown file
+
+## Optional
+
+- [ADVISOR](https://advisor.apps.wayne.edu/llms.txt): the stack's MCP server: read-only tools that answer from CREED's policy and the parts' docs instead of from memory
+- [WELD](https://weld.apps.wayne.edu/llms.txt): the Wayne State application stack: every part, and the reference app
